@@ -1,0 +1,43 @@
+{
+  "userAllowedDomains": [],
+  "builtinAllowlistDisabled": [],
+  "builtinAllowlistDisabledGroups": [],
+  "allowlistOnboardingSeen": false,
+  "dashboardSeenSessionsBaselined": false,
+  "firstRunOnboardingComplete": false,
+  "onboardingScienceFields": [],
+  "skipMcpApprovals": {},
+  "ambientBackdrop": false,
+  "skipOverageCheckpoint": false,
+  "allowMcpHeadersHelper": true,
+  "autoMode": false,
+  "connectorToolPins": {},
+  "mcpToolGrants": {},
+  "hostGrants": [],
+  "approvalGrants": {
+    "always": {
+      "allow": {},
+      "deny": {},
+      "ask": {}
+    },
+    "project": {}
+  },
+  "_migratedToApprovalGrants": false,
+  "_bioSplitConsumedKeys": [],
+  "crossOrgImportDismissed": [],
+  "crossOrgImportPromptShown": false,
+  "crossOrgImportLastPartial": null,
+  "crossOrgMoves": {},
+  "_frameMessagesBackfillDone": false,
+  "_frameMessagesMsgUuidBackfillDone": false,
+  "_frameBlobBackfillV2Done": false,
+  "_fatBlobProbeHwm": null,
+  "_dbCorruption": null,
+  "_provenanceTerminalSweepDone": false,
+  "_tornProvenanceBackfillDone": false,
+  "_omnibusAttributionBackfillDone": false,
+  "_daemonBootId": null,
+  "_cleanShutdownBootId": "e3ef2880-5e94-4f62-8bd4-310638441b9b",
+  "_gcLastRunAt": null,
+  "_provenanceCensusLastRunAt": null
+}

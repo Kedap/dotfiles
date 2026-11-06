@@ -1,0 +1,66 @@
+{
+  "claude-plugins-official": {
+    "source": {
+      "source": "github",
+      "repo": "anthropics/claude-plugins-official"
+    },
+    "installLocation": "/home/d4n/.claude/plugins/marketplaces/claude-plugins-official",
+    "lastUpdated": "2026-11-05T00:45:53.338Z"
+  },
+  "everything-claude-code": {
+    "source": {
+      "source": "git",
+      "url": "https://github.com/affaan-m/everything-claude-code.git"
+    },
+    "installLocation": "/home/d4n/.claude/plugins/marketplaces/everything-claude-code",
+    "lastUpdated": "2026-04-28T22:09:00.516Z"
+  },
+  "claude-code-workflows": {
+    "source": {
+      "source": "github",
+      "repo": "wshobson/agents"
+    },
+    "installLocation": "/home/d4n/.claude/plugins/marketplaces/claude-code-workflows",
+    "lastUpdated": "2026-04-28T22:11:44.911Z"
+  },
+  "voltagent-subagents": {
+    "source": {
+      "source": "github",
+      "repo": "VoltAgent/awesome-claude-code-subagents"
+    },
+    "installLocation": "/home/d4n/.claude/plugins/marketplaces/voltagent-subagents",
+    "lastUpdated": "2026-04-28T22:15:32.166Z"
+  },
+  "frontend-slides": {
+    "source": {
+      "source": "git",
+      "url": "https://github.com/zarazhangrui/frontend-slides.git"
+    },
+    "installLocation": "/home/d4n/.claude/plugins/marketplaces/frontend-slides",
+    "lastUpdated": "2026-06-10T17:47:45.273Z"
+  },
+  "impeccable": {
+    "source": {
+      "source": "github",
+      "repo": "pbakaus/impeccable"
+    },
+    "installLocation": "/home/d4n/.claude/plugins/marketplaces/impeccable",
+    "lastUpdated": "2026-09-01T06:07:59.482Z"
+  },
+  "cloudflare": {
+    "source": {
+      "source": "github",
+      "repo": "cloudflare/skills"
+    },
+    "installLocation": "/home/d4n/.claude/plugins/marketplaces/cloudflare",
+    "lastUpdated": "2026-09-15T16:55:05.353Z"
+  },
+  "anthropic-agent-skills": {
+    "source": {
+      "source": "github",
+      "repo": "anthropics/skills"
+    },
+    "installLocation": "/home/d4n/.claude/plugins/marketplaces/anthropic-agent-skills",
+    "lastUpdated": "2026-11-05T00:45:57.153Z"
+  }
+}

@@ -1,0 +1,208 @@
+model = "gpt-6.1-sol"
+model_reasoning_effort = "low"
+plan_mode_reasoning_effort = "xhigh"
+[projects."/home/d4n/Documentos/repos/blife-hydrogen-shopify"]
+trust_level = "trusted"
+
+[projects."/home/d4n/Documentos/chamba/Migrapro"]
+trust_level = "trusted"
+
+[projects."/home/d4n/Documentos/repos/b2b-pricelist"]
+trust_level = "trusted"
+
+[projects."/home/d4n/Documentos/chamba/shopify2tiendanube"]
+trust_level = "trusted"
+
+[projects."/home/d4n/Documentos/repos/starfall"]
+trust_level = "trusted"
+
+[projects."/home/d4n/Documentos/repos/akp-store"]
+trust_level = "trusted"
+
+[projects."/home/d4n/Documentos/repos/goldship"]
+trust_level = "trusted"
+
+[projects."/home/d4n/Documentos/Skul/Automatas/primera_unidad/prac1"]
+trust_level = "trusted"
+
+[projects."/home/d4n/Documentos/repos/Mezcalero-Shiping"]
+trust_level = "trusted"
+
+[projects."/home/d4n/Documentos/repos/bundlefy"]
+trust_level = "trusted"
+
+[projects."/home/d4n/Documentos/Skul"]
+trust_level = "trusted"
+
+[projects."/home/d4n/Documentos/local/servidores/rhino"]
+trust_level = "trusted"
+
+[projects."/home/d4n/Documentos/Skul/2026-2/Bigdata/03_Tareas/Base de datos"]
+trust_level = "trusted"
+
+[projects."/home/d4n/Documentos/Skul/2026-2/Investigación/02_Material"]
+trust_level = "trusted"
+
+[projects."/home/d4n/Documentos/Skul/2026-2/gestion de proyectos/03_Tareas"]
+trust_level = "trusted"
+
+[projects."/home/d4n/Documentos/Skul/tescha/base de datos/hipotesis"]
+trust_level = "trusted"
+
+[projects."/home/d4n/Documentos/Skul/2026-2/Automatas/04_Proyectos/primera_unidad/prac2"]
+trust_level = "trusted"
+
+[projects."/home/d4n/Documentos/chamba/aguiar"]
+trust_level = "trusted"
+
+[projects."/home/d4n/Documentos/chamba/synczoho"]
+trust_level = "trusted"
+
+[projects."/home/d4n/tempo"]
+trust_level = "trusted"
+
+[projects."/home/d4n/Documentos/chamba/craft-my-bundle"]
+trust_level = "trusted"
+
+[projects."/home/d4n/Documentos/chamba/vica-replit"]
+trust_level = "trusted"
+
+[projects."/home/d4n/Documentos/chamba/rhino-ftp"]
+trust_level = "trusted"
+
+[projects."/home/d4n/Documentos/Skul/2026-2/sistemas programables/02_Material"]
+trust_level = "trusted"
+
+[projects."/home/d4n/Documentos/chamba/Vardo"]
+trust_level = "trusted"
+
+[projects."/home/d4n/Documentos/Skul/2026-2/ciencia de datos"]
+trust_level = "trusted"
+
+[projects."/home/d4n/Documentos/chamba/sitemap-doctor"]
+trust_level = "trusted"
+
+[projects."/home/d4n/Documentos/repos/robocup"]
+trust_level = "trusted"
+
+[projects."/home/d4n/Documentos/repos/Proyecto-Integrador"]
+trust_level = "trusted"
+
+[tui]
+screen_reader_detection_done = true
+
+[tui.model_availability_nux]
+"gpt-5.5" = 4
+"gpt-5.6-sol" = 4
+gpt-6-astra = 4
+"gpt-6.1-sol" = 4
+
+[mcp_servers.Sanity]
+url = "https://mcp.sanity.io"
+bearer_token_env_var = "REPLACE_LOCALLY"
+
+[mcp_servers.context7]
+url = "https://mcp.context7.com/mcp"
+
+[mcp_servers.context7.http_headers]
+CONTEXT7_API_KEY = "REPLACE_LOCALLY"
+
+[mcp_servers.playwright]
+command = "npx"
+args = ["@playwright/mcp@latest"]
+
+[mcp_servers.open-pencil]
+command = "openpencil-mcp"
+
+[mcp_servers.coolify]
+url = "https://carbon.codefy.com.mx/mcp"
+
+[mcp_servers.coolify.http_headers]
+Authorization = "REPLACE_LOCALLY"
+
+[mcp_servers.coolify.tools.get_current_team]
+approval_mode = "approve"
+
+[mcp_servers.cisco-pt-mcp]
+command = "uv"
+args = ["run", "--no-project", "--with", "cisco-pt-mcp==0.1.6", "python", "/home/d4n/Documentos/Skul/2026-2/Redes/05_Entregados/practicas-nuevas/herramientas/cisco_pt_codex.py"]
+
+[mcp_servers.cisco-pt-mcp.tools.getNetwork]
+approval_mode = "approve"
+
+[mcp_servers.cisco-pt-mcp.tools.addDevice]
+approval_mode = "approve"
+
+[mcp_servers.cisco-pt-mcp.tools.addLink]
+approval_mode = "approve"
+
+[mcp_servers.cisco-pt-mcp.tools.configurePcIp]
+approval_mode = "approve"
+
+[mcp_servers.cisco-pt-mcp.tools.configureIosDevice]
+approval_mode = "approve"
+
+[mcp_servers.cisco-pt-mcp.tools.getDeviceInfo]
+approval_mode = "approve"
+
+[mcp_servers.cisco-pt-mcp.tools.setSimulationMode]
+approval_mode = "approve"
+
+[mcp_servers.cisco-pt-mcp.tools.sendPdu]
+approval_mode = "approve"
+
+[mcp_servers.cisco-pt-mcp.tools.stepSimulation]
+approval_mode = "approve"
+
+[mcp_servers.cisco-pt-mcp.tools.getPduResults]
+approval_mode = "approve"
+
+[mcp_servers.cisco-pt-mcp.tools.getCommandLog]
+approval_mode = "approve"
+
+[mcp_servers.cisco-pt-mcp.tools.getSimulationStatus]
+approval_mode = "approve"
+
+[mcp_servers.cisco-pt-mcp.tools.moveDevice]
+approval_mode = "approve"
+
+[mcp_servers.cisco-pt-mcp.tools.removeDevice]
+approval_mode = "approve"
+
+[plugins."shopify@openai-curated"]
+enabled = true
+
+[plugins."google-drive@openai-curated"]
+enabled = true
+
+[plugins."diagram-design@diagram-design"]
+enabled = true
+
+[plugins."cloudflare@cloudflare"]
+enabled = true
+
+[marketplaces.diagram-design]
+source_type = "git"
+source = "https://github.com/cathrynlavery/diagram-design.git"
+
+[marketplaces.cloudflare]
+source_type = "git"
+source = "https://github.com/cloudflare/skills.git"
+
+[apps.connector_68df33b1a2d081918778431a9cfca8ba.tools."canva.cancel-editing-transaction"]
+approval_mode = "approve"
+
+[apps.connector_68df33b1a2d081918778431a9cfca8ba.tools."canva.commit-editing-transaction"]
+approval_mode = "approve"
+
+[apps.connector_5f3c8c41a1e54ad7a76272c89e2554fa.tools."google_drive.copy_file"]
+approval_mode = "approve"
+
+[apps.connector_5f3c8c41a1e54ad7a76272c89e2554fa.tools."google_drive.batch_update_document"]
+approval_mode = "approve"
+
+[apps.connector_5f3c8c41a1e54ad7a76272c89e2554fa.tools."google_drive.delete_file"]
+approval_mode = "approve"
+
+[apps.connector_5f3c8c41a1e54ad7a76272c89e2554fa.tools."google_drive.update_file"]
+approval_mode = "approve"

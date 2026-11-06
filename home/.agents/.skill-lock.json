@@ -1,0 +1,303 @@
+{
+  "version": 3,
+  "skills": {
+    "find-skills": {
+      "source": "vercel-labs/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/vercel-labs/skills.git",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "skillFolderHash": "3013fdeb8a11b10b1eb795ec3ae8bfca38f7c26d",
+      "installedAt": "2026-04-28T23:02:00.263Z",
+      "updatedAt": "2026-04-28T23:02:00.263Z"
+    },
+    "arduino-cli-skill": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/arduino-cli-skill/SKILL.md",
+      "skillFolderHash": "317f642a62212cb4c803f663dfcb61151acae280",
+      "installedAt": "2026-09-02T18:55:39.977Z",
+      "updatedAt": "2026-09-02T18:55:39.977Z"
+    },
+    "arduino-code-generator": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/arduino-code-generator/SKILL.md",
+      "skillFolderHash": "acafcd9bcf2d13a5f07a6e6ef38738813c4f24f6",
+      "installedAt": "2026-09-02T18:55:39.979Z",
+      "updatedAt": "2026-09-02T18:55:39.979Z"
+    },
+    "arduino-project-builder": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/arduino-project-builder/SKILL.md",
+      "skillFolderHash": "90fb1d51cef98eb3c00a75378c70c09b9e576173",
+      "installedAt": "2026-09-02T18:55:39.980Z",
+      "updatedAt": "2026-09-02T18:55:39.980Z"
+    },
+    "arduino-serial-monitor": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/arduino-serial-monitor/SKILL.md",
+      "skillFolderHash": "9ae0a300b54a8920f89f3b0b32b7e1d1ddd1d503",
+      "installedAt": "2026-09-02T18:55:39.981Z",
+      "updatedAt": "2026-09-02T18:55:39.981Z"
+    },
+    "arduino-workflow-router": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/arduino-workflow-router/SKILL.md",
+      "skillFolderHash": "e5910141ae412c89783c766bd8cb7c5543901630",
+      "installedAt": "2026-09-02T18:55:39.982Z",
+      "updatedAt": "2026-09-02T18:55:39.982Z"
+    },
+    "battery-selector": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/battery-selector/SKILL.md",
+      "skillFolderHash": "02e67ead3e9392b7c3bd73a68468d23f3287124b",
+      "installedAt": "2026-09-02T18:55:39.982Z",
+      "updatedAt": "2026-09-02T18:55:39.982Z"
+    },
+    "board-selection": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/board-selection/SKILL.md",
+      "skillFolderHash": "9055b3b2096b111ba128674a975d6a84a82c7b97",
+      "installedAt": "2026-09-02T18:55:39.983Z",
+      "updatedAt": "2026-09-02T18:55:39.983Z"
+    },
+    "board-support": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/board-support/SKILL.md",
+      "skillFolderHash": "3c8486e40d7f2ea4dca2a69e05e363176e16308b",
+      "installedAt": "2026-09-02T18:55:39.984Z",
+      "updatedAt": "2026-09-02T18:55:39.984Z"
+    },
+    "bom-generator": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/bom-generator/SKILL.md",
+      "skillFolderHash": "f0293142c8573fecad702508f6a2a02252403f6b",
+      "installedAt": "2026-09-02T18:55:39.985Z",
+      "updatedAt": "2026-09-02T18:55:39.985Z"
+    },
+    "circuit-debugger": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/circuit-debugger/SKILL.md",
+      "skillFolderHash": "933f366cfabd3ec1baabf4fcb522249168639408",
+      "installedAt": "2026-09-02T18:55:39.987Z",
+      "updatedAt": "2026-09-02T18:55:39.987Z"
+    },
+    "code-review-facilitator": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/code-review-facilitator/SKILL.md",
+      "skillFolderHash": "b26cf77c4e742f97481c180908ff32137a4fb743",
+      "installedAt": "2026-09-02T18:55:39.988Z",
+      "updatedAt": "2026-09-02T18:55:39.988Z"
+    },
+    "datasheet-interpreter": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/datasheet-interpreter/SKILL.md",
+      "skillFolderHash": "1bd3c23a69daf075626c3fed58b574a5e0453303",
+      "installedAt": "2026-09-02T18:55:39.989Z",
+      "updatedAt": "2026-09-02T18:55:39.989Z"
+    },
+    "embedded-project-loop": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/embedded-project-loop/SKILL.md",
+      "skillFolderHash": "cd9ab78832670a4aa20bd85da496570072a315a3",
+      "installedAt": "2026-09-02T18:55:39.990Z",
+      "updatedAt": "2026-09-02T18:55:39.990Z"
+    },
+    "enclosure-designer": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/enclosure-designer/SKILL.md",
+      "skillFolderHash": "338628c015b0e0aca0642e26860088d74be94b64",
+      "installedAt": "2026-09-02T18:55:39.992Z",
+      "updatedAt": "2026-09-02T18:55:39.992Z"
+    },
+    "error-message-explainer": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/error-message-explainer/SKILL.md",
+      "skillFolderHash": "18ac5b3a61ed34adf6136a26dea6cf2b5e874f8c",
+      "installedAt": "2026-09-02T18:55:39.993Z",
+      "updatedAt": "2026-09-02T18:55:39.993Z"
+    },
+    "field-power-and-connectivity-triager": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/field-power-and-connectivity-triager/SKILL.md",
+      "skillFolderHash": "64cc845bb5a714672cb4e8bca1da73352ffaebef",
+      "installedAt": "2026-09-02T18:55:39.994Z",
+      "updatedAt": "2026-09-02T18:55:39.994Z"
+    },
+    "freertos-patterns": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/freertos-patterns/SKILL.md",
+      "skillFolderHash": "bde7d0230119584bbe99944aada1898685c7c30d",
+      "installedAt": "2026-09-02T18:55:39.994Z",
+      "updatedAt": "2026-09-02T18:55:39.994Z"
+    },
+    "hardware-tdd": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/hardware-tdd/SKILL.md",
+      "skillFolderHash": "93a2427ee1f32bcd50a6231ef88f419cb99de6d5",
+      "installedAt": "2026-09-02T18:55:39.995Z",
+      "updatedAt": "2026-09-02T18:55:39.995Z"
+    },
+    "i2c-bringup-diagnostician": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/i2c-bringup-diagnostician/SKILL.md",
+      "skillFolderHash": "29c7db1c1ce16727203971914129c791812f310d",
+      "installedAt": "2026-09-02T18:55:39.996Z",
+      "updatedAt": "2026-09-02T18:55:39.996Z"
+    },
+    "library-selection": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/library-selection/SKILL.md",
+      "skillFolderHash": "8a1090c51908b4b928c4867708c1c287c6126c26",
+      "installedAt": "2026-09-02T18:55:39.996Z",
+      "updatedAt": "2026-09-02T18:55:39.996Z"
+    },
+    "memory-budgeting": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/memory-budgeting/SKILL.md",
+      "skillFolderHash": "55afa5df6dbaba5a7c47e0344512435fd77d08f5",
+      "installedAt": "2026-09-02T18:55:39.997Z",
+      "updatedAt": "2026-09-02T18:55:39.997Z"
+    },
+    "mermaid-diagram-generator": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/mermaid-diagram-generator/SKILL.md",
+      "skillFolderHash": "0df6ac1836a1e14dd53c23f6c686be978c05d260",
+      "installedAt": "2026-09-02T18:55:39.998Z",
+      "updatedAt": "2026-09-02T18:55:39.998Z"
+    },
+    "non-blocking-patterns": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/non-blocking-patterns/SKILL.md",
+      "skillFolderHash": "b08881e7fee7630aef11b4aa74643fd5f33b0b3d",
+      "installedAt": "2026-09-02T18:55:39.999Z",
+      "updatedAt": "2026-09-02T18:55:39.999Z"
+    },
+    "ota-deployment-guardian": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/ota-deployment-guardian/SKILL.md",
+      "skillFolderHash": "0af3c5f3f0d77a3da5ed12013daae2dd198b2b58",
+      "installedAt": "2026-09-02T18:55:40.000Z",
+      "updatedAt": "2026-09-02T18:55:40.000Z"
+    },
+    "pin-assignment": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/pin-assignment/SKILL.md",
+      "skillFolderHash": "d726332d6ad5387ca4ae3520f5a1b969d73a9628",
+      "installedAt": "2026-09-02T18:55:40.001Z",
+      "updatedAt": "2026-09-02T18:55:40.001Z"
+    },
+    "power-budget-calculator": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/power-budget-calculator/SKILL.md",
+      "skillFolderHash": "8b6b69d04803df2ce64628c25ae9bf1c29a12c33",
+      "installedAt": "2026-09-02T18:55:40.002Z",
+      "updatedAt": "2026-09-02T18:55:40.002Z"
+    },
+    "readme-generator": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/readme-generator/SKILL.md",
+      "skillFolderHash": "7639753738d2da0fcb5fa548432c9653eac07e0e",
+      "installedAt": "2026-09-02T18:55:40.003Z",
+      "updatedAt": "2026-09-02T18:55:40.003Z"
+    },
+    "sensor-calibration-workbench": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/sensor-calibration-workbench/SKILL.md",
+      "skillFolderHash": "6f7de77b4271f25d41bb369ad27aa884279fe56b",
+      "installedAt": "2026-09-02T18:55:40.004Z",
+      "updatedAt": "2026-09-02T18:55:40.004Z"
+    },
+    "sensor-signal-filtering": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/sensor-signal-filtering/SKILL.md",
+      "skillFolderHash": "fcd843d07b9e6016075d676927ae29eb6b28abdb",
+      "installedAt": "2026-09-02T18:55:40.005Z",
+      "updatedAt": "2026-09-02T18:55:40.005Z"
+    },
+    "wiring-safety-check": {
+      "source": "wedsamuel1230/arduino-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/wedsamuel1230/arduino-skills.git",
+      "skillPath": "skills/wiring-safety-check/SKILL.md",
+      "skillFolderHash": "9aeb3919ba20742d5d9ff586007fcac3f2996395",
+      "installedAt": "2026-09-02T18:55:40.006Z",
+      "updatedAt": "2026-09-02T18:55:40.006Z"
+    }
+  },
+  "dismissed": {
+    "findSkillsPrompt": true
+  },
+  "lastSelectedAgents": [
+    "amp",
+    "antigravity",
+    "antigravity-cli",
+    "cline",
+    "codex",
+    "cursor",
+    "deepagents",
+    "gemini-cli",
+    "github-copilot",
+    "kimi-code-cli",
+    "opencode",
+    "warp",
+    "zed",
+    "claude-code"
+  ]
+}

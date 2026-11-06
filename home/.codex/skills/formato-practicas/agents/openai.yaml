@@ -1,0 +1,4 @@
+interface:
+  display_name: "Formato de prácticas"
+  short_description: "Crea reportes en el formato institucional de prácticas"
+  default_prompt: "Usa $formato-practicas para convertir esta consigna y sus evidencias en un reporte dentro de una copia del formato institucional."
