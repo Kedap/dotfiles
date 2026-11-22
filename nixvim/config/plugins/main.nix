@@ -36,7 +36,6 @@
     repeat.enable = true;
     nabla.enable = true;
     fugitive.enable = true;
-    floaterm.enable = true;
     git-conflict.enable = true;
     fidget.enable = true;
     undotree.enable = true;

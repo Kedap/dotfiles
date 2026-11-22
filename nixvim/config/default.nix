@@ -5,9 +5,18 @@
 }: {
   imports = [
     ./options.nix
-    ./keymaps.nix
+    ./keymaps
     ./plugins/main.nix
   ];
+
+  # Arranque más rápido: Lua precompilado a bytecode y caché del loader
+  performance.byteCompileLua = {
+    enable = true;
+    nvimRuntime = true;
+    configs = true;
+    plugins = true;
+  };
+  luaLoader.enable = true;
 
   extraPackages = with pkgs; [
     ripgrep

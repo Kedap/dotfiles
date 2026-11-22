@@ -1,7 +1,7 @@
 {pkgs, ...}: let
   marker-groups-nvim = pkgs.vimUtils.buildVimPlugin {
     pname = "marker-groups-nvim";
-    version = "main";
+    version = "bc2b34a";
     src = pkgs.fetchFromGitHub {
       owner = "jameswolensky";
       repo = "marker-groups.nvim";

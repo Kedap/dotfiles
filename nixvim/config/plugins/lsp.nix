@@ -24,19 +24,14 @@ in {
           severity_sort = true,
           float = {
             border = 'rounded',
-            source = 'always',
+            source = true,
             header = "",
             prefix = "",
           },
         })
 
-        vim.lsp.handlers['textDocument/hover'] = function(err, result, ctx, config)
-          return vim.lsp.handlers.hover(err, result, ctx, vim.tbl_extend('force', config or {}, { border = 'rounded' }))
-        end
-
-        vim.lsp.handlers['textDocument/signatureHelp'] = function(err, result, ctx, config)
-          return vim.lsp.handlers.signature_help(err, result, ctx, vim.tbl_extend('force', config or {}, { border = 'rounded' }))
-        end
+        -- Neovim >= 0.11: borde redondeado para hover, signatureHelp y demás flotantes
+        vim.o.winborder = 'rounded'
 
         -- Opcional: Estilo por defecto para todas las ventanas de lspconfig
         -- require('lspconfig.ui.windows').default_options.border = 'rounded'
