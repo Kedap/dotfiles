@@ -5,8 +5,8 @@
     src = pkgs.fetchFromGitHub {
       owner = "jameswolensky";
       repo = "marker-groups.nvim";
-      rev = "main";
-      hash = "sha256-Zb0hNij65m9KB+xCwaPSP7VnnTooKjLGI/uD9lfhcTY=";
+      rev = "bc2b34abfc041143fdf423aad64cb8fcf80ef279";
+      hash = "sha256-mbOpJ4DSpfs5oZbX1wiOxTN6AYenYzEl2t7276LVTCs=";
     };
     # Descomenta y añade dependencias si el plugin las necesita
     dependencies = [
