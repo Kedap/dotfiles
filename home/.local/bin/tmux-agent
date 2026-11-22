@@ -1,0 +1,150 @@
+#!/usr/bin/env bash
+# tmux-agent: estado de agentes (Claude Code, Codex, pi) en tmux.
+# Modelo tomado de herdr (mods/agents): cada agente (pane) tiene su estado y
+# la ventana muestra el más urgente: blocked > done > working > idle.
+# "done" = terminó sin que lo vieras; pasa a "idle" al mirarlo.
+#
+# Desde hooks de agentes:  tmux-agent working|blocked|done|error|clear [Nombre]
+# Desde tmux:              tmux-agent seen <pane> | next | refresh
+# Nunca imprime en stdout (Codex interpreta la salida de algunos hooks).
+
+cmd="${1:-}"
+arg="${2:-}"
+
+# Consumir el JSON que el hook manda por stdin (solo en los hooks; sin bloquear si es una tty).
+case "$cmd" in
+  working | blocked | done | error | clear) [ -t 0 ] || timeout 2 cat >/dev/null 2>&1 ;;
+esac
+
+log="${XDG_CACHE_HOME:-$HOME/.cache}/tmux-agent.log"
+echo "$(date '+%F %T') cmd=$cmd arg=$arg pane=${TMUX_PANE:-<vacío>}" >>"$log" 2>/dev/null
+[ "$(wc -l <"$log" 2>/dev/null)" -gt 500 ] 2>/dev/null && tail -n 200 "$log" >"$log.tmp" && mv "$log.tmp" "$log"
+
+command -v tmux >/dev/null 2>&1 || exit 0
+exec >/dev/null 2>&1
+
+SND=/usr/share/sounds/freedesktop/stereo
+
+rank() {
+  case "$1" in
+    blocked) echo 4 ;; done) echo 3 ;; working) echo 2 ;; idle) echo 1 ;; *) echo 0 ;;
+  esac
+}
+
+# Estado de la ventana = el más urgente de sus panes; luego el resumen global.
+refresh() {
+  local win="$1" best="" br=0 s r
+  if [ -n "$win" ]; then
+    while read -r s; do
+      r=$(rank "$s")
+      if [ "$r" -gt "$br" ]; then br=$r; best=$s; fi
+    done < <(tmux list-panes -t "$win" -F '#{@agent_pane_state}')
+    if [ -n "$best" ]; then
+      tmux set-option -w -t "$win" @agent_state "$best"
+    else
+      tmux set-option -wu -t "$win" @agent_state
+    fi
+  fi
+
+  local b=0 d=0 w=0 sum=""
+  while read -r s; do
+    case "$s" in
+      blocked) b=$((b + 1)) ;; done) d=$((d + 1)) ;; working) w=$((w + 1)) ;;
+    esac
+  done < <(tmux list-panes -a -F '#{@agent_pane_state}')
+  [ "$b" -gt 0 ] && sum+="#[fg=#{@thm_red},bold]! $b #[nobold]"
+  [ "$d" -gt 0 ] && sum+="#[fg=#{@thm_green}]✓ $d "
+  [ "$w" -gt 0 ] && sum+="#[fg=#{@thm_yellow}]● $w "
+  [ -n "$sum" ] && sum+="#[default]"
+  tmux set-option -g @agent_summary "$sum"
+  tmux refresh-client -S
+}
+
+# Ir a un pane, aunque esté en otra sesión.
+jump() {
+  local pane="$1"
+  tmux switch-client -t "$pane"
+  tmux select-window -t "$pane"
+  tmux select-pane -t "$pane"
+  seen "$pane"
+}
+
+# Mirar un agente que terminó lo deja en idle (como herdr).
+seen() {
+  local pane="$1"
+  [ -n "$pane" ] || return
+  if [ "$(tmux display -p -t "$pane" '#{@agent_pane_state}')" = done ]; then
+    tmux set-option -p -t "$pane" @agent_pane_state idle
+    refresh "$pane"
+  fi
+}
+
+# Sonido + notificación; el botón "Ir" salta al agente (el toast de herdr hace agent.focus).
+notify() {
+  local state="$1" agent="$2" pane="$3" where title urgency sound
+  where=$(tmux display -p -t "$pane" '#S:#I #W')
+  if [ "$state" = blocked ]; then
+    title="$agent necesita tu respuesta"; urgency=critical; sound=dialog-warning
+  else
+    title="$agent terminó"; urgency=normal; sound=complete
+  fi
+  setsid -f paplay "$SND/$sound.oga"
+  local action
+  action=$(notify-send -a "$agent" -u "$urgency" -A "go=Ir al agente" "$title" "$where" 2>/dev/null)
+  [ "$action" = go ] && jump "$pane"
+}
+
+case "$cmd" in
+  working | blocked | done | error | clear)
+    pane="$TMUX_PANE"
+    [ -n "$pane" ] || exit 0
+    agent="${arg:-Agente}"
+    state="$cmd"
+    [ "$state" = error ] && state=blocked
+
+    current=$(tmux display -p -t "$pane" '#{@agent_pane_state}')
+    # PostToolUse dispara mucho: si ya está en "working", no hacer nada.
+    [ "$state" = working ] && [ "$current" = working ] && exit 0
+
+    if [ "$state" = clear ]; then
+      tmux set-option -pu -t "$pane" @agent_pane_state
+      tmux set-option -pu -t "$pane" @agent_since
+      refresh "$pane"
+      exit 0
+    fi
+
+    # ¿Lo estoy viendo? (pane activo, ventana activa, sesión conectada)
+    viewing=$(tmux display -p -t "$pane" \
+      '#{&&:#{&&:#{pane_active},#{window_active}},#{session_attached}}')
+    [ "$state" = done ] && [ "$viewing" = 1 ] && state=idle
+
+    tmux set-option -p -t "$pane" @agent_pane_state "$state"
+    tmux set-option -p -t "$pane" @agent_name "$agent"
+    tmux set-option -p -t "$pane" @agent_since "$(date +%s)"
+    refresh "$pane"
+
+    if [ "$viewing" != 1 ] && { [ "$state" = blocked ] || [ "$state" = done ]; }; then
+      setsid -f "$0" _notify "$state" "$agent" "$pane" </dev/null
+    fi
+    ;;
+
+  _notify) notify "$2" "$3" "$4" ;;
+
+  seen) seen "$arg" ;;
+
+  # Salta al agente más urgente (blocked antes que done; el más reciente primero).
+  next)
+    target=$(tmux list-panes -a -F '#{pane_id} #{@agent_pane_state} #{@agent_since} #{&&:#{pane_active},#{window_active}}' |
+      awk '$2=="blocked"{r=2} $2=="done"{r=1} $2!="blocked" && $2!="done"{next} {print r, ($3==""?0:$3), $1}' |
+      sort -k1,1nr -k2,2nr | head -n1 | awk '{print $3}')
+    if [ -n "$target" ]; then
+      jump "$target"
+    else
+      tmux display-message "Ningún agente te necesita"
+    fi
+    ;;
+
+  refresh) refresh "$arg" ;;
+esac
+
+exit 0
