@@ -5,8 +5,9 @@
 # "done" = terminó sin que lo vieras; pasa a "idle" al mirarlo.
 #
 # Desde hooks de agentes:  tmux-agent working|blocked|done|error|clear [Nombre]
-# Desde tmux:              tmux-agent seen <pane> | next | refresh
-# Nunca imprime en stdout (Codex interpreta la salida de algunos hooks).
+# Desde tmux:              tmux-agent seen <pane> | next | refresh | panel <client_tty>
+# Internos del panel:      tmux-agent list | _pick <client_tty>
+# Los hooks nunca imprimen en stdout (Codex interpreta la salida de algunos).
 
 cmd="${1:-}"
 arg="${2:-}"
@@ -21,7 +22,11 @@ echo "$(date '+%F %T') cmd=$cmd arg=$arg pane=${TMUX_PANE:-<vacío>}" >>"$log" 2
 [ "$(wc -l <"$log" 2>/dev/null)" -gt 500 ] 2>/dev/null && tail -n 200 "$log" >"$log.tmp" && mv "$log.tmp" "$log"
 
 command -v tmux >/dev/null 2>&1 || exit 0
-exec >/dev/null 2>&1
+# list y _pick usan la terminal (fzf dibuja por stderr).
+case "$cmd" in
+  list | _pick) ;;
+  *) exec >/dev/null 2>&1 ;;
+esac
 
 SND=/usr/share/sounds/freedesktop/stereo
 
@@ -60,10 +65,10 @@ refresh() {
   tmux refresh-client -S
 }
 
-# Ir a un pane, aunque esté en otra sesión.
+# Ir a un pane, aunque esté en otra sesión. Con varios clientes, indicar cuál.
 jump() {
-  local pane="$1"
-  tmux switch-client -t "$pane"
+  local pane="$1" client="${2:-}"
+  tmux switch-client ${client:+-c "$client"} -t "$pane"
   tmux select-window -t "$pane"
   tmux select-pane -t "$pane"
   seen "$pane"
@@ -77,6 +82,87 @@ seen() {
     tmux set-option -p -t "$pane" @agent_pane_state idle
     refresh "$pane"
   fi
+}
+
+# Rellena con espacios contando caracteres (printf %-Ns cuenta bytes).
+pad() {
+  local n=$(($2 - ${#1}))
+  [ "$n" -gt 0 ] || n=0
+  printf '%s%*s' "$1" "$n" ''
+}
+
+# Hace cuánto está en ese estado.
+age() {
+  [ -n "$1" ] || { echo -; return; }
+  local s=$(($(date +%s) - $1))
+  if [ "$s" -lt 60 ]; then
+    echo "${s}s"
+  elif [ "$s" -lt 3600 ]; then
+    echo "$((s / 60))m"
+  else
+    echo "$((s / 3600))h"
+  fi
+}
+
+# Filas del panel, por urgencia y luego el cambio más reciente:
+# <pane_id> TAB <icono nombre sesión:ventana.pane título tiempo>
+list_agents() {
+  local id state since running name loc title icon
+  tmux list-panes -a -F '#{pane_id}|#{@agent_pane_state}|#{@agent_since}|#{pane_current_command}|#{@agent_name}|#{session_name}:#{window_index}.#{pane_index}|#{pane_title}' |
+    while IFS='|' read -r id state since running name loc title; do
+      # De vuelta en el shell: el agente murió sin avisar y el estado es viejo.
+      case "$running" in bash | fish | zsh | sh) continue ;; esac
+      if [ -z "$state" ]; then
+        # Agente abierto que todavía no ha reportado nada.
+        case "$running" in
+          claude) name=Claude ;;
+          codex) name=Codex ;;
+          *) continue ;;
+        esac
+        since=""
+      fi
+      case "$state" in
+        blocked) icon='!' ;; done) icon='✓' ;; working) icon='●' ;;
+        idle) icon='○' ;; *) icon='?' ;;
+      esac
+      printf '%s\t%s\t%s\t%s %s %s %s %s\n' "$(rank "$state")" "${since:-0}" "$id" \
+        "$icon" "$(pad "${name:-Agente}" 7)" "$(pad "$loc" 16)" \
+        "$(pad "${title:0:40}" 40)" "$(age "$since")"
+    done |
+    sort -t $'\t' -k1,1nr -k2,2nr | cut -f3-
+}
+
+# Selector dentro del popup: Enter salta al agente, Esc cierra.
+pick() {
+  local client="$1" choice pane
+  choice=$(list_agents | fzf --reverse --tiebreak=index --delimiter=$'\t' --with-nth=2.. \
+    --header='Enter: ir al agente · Esc: cerrar' \
+    --preview='tmux capture-pane -ep -t {1}' --preview-window=down,60%,follow) || return 0
+  pane=${choice%%$'\t'*}
+  if ! tmux list-panes -a -F '#{pane_id}' | grep -qxF -- "$pane"; then
+    tmux display-message "Ese pane ya no existe"
+    return 0
+  fi
+  jump "$pane" "$client"
+}
+
+panel() {
+  local client="$1"
+  if [ -z "$(list_agents)" ]; then
+    tmux display-message ${client:+-c "$client"} "No hay agentes abiertos"
+    return
+  fi
+  tmux display-popup ${client:+-c "$client"} -w 80% -h 70% -E \
+    "$(printf '%q _pick %q' "$0" "$client")"
+}
+
+# ¿Lo estoy viendo? Pane y ventana activos y la terminal de algún cliente de su
+# sesión con el foco (si estás en otra aplicación, no cuenta).
+is_viewing() {
+  local pane="$1" session
+  [ "$(tmux display -p -t "$pane" '#{&&:#{pane_active},#{window_active}}')" = 1 ] || return 1
+  session=$(tmux display -p -t "$pane" '#{session_id}')
+  tmux list-clients -t "$session" -F '#{client_flags}' | grep -qE '(^|,)focused(,|$)'
 }
 
 # Sonido + notificación; el botón "Ir" salta al agente (el toast de herdr hace agent.focus).
@@ -102,9 +188,16 @@ case "$cmd" in
     state="$cmd"
     [ "$state" = error ] && state=blocked
 
+    # Varios hooks llegan a la vez: leer, comparar y escribir bajo candado.
+    exec 9>"${log%.log}.lock"
+    flock 9
+
     current=$(tmux display -p -t "$pane" '#{@agent_pane_state}')
     # PostToolUse dispara mucho: si ya está en "working", no hacer nada.
     [ "$state" = working ] && [ "$current" = working ] && exit 0
+
+    # PreToolUse y PermissionRequest reportan la misma espera: un solo aviso.
+    [ "$state" = blocked ] && [ "$current" = blocked ] && exit 0
 
     if [ "$state" = clear ]; then
       tmux set-option -pu -t "$pane" @agent_pane_state
@@ -113,9 +206,8 @@ case "$cmd" in
       exit 0
     fi
 
-    # ¿Lo estoy viendo? (pane activo, ventana activa, sesión conectada)
-    viewing=$(tmux display -p -t "$pane" \
-      '#{&&:#{&&:#{pane_active},#{window_active}},#{session_attached}}')
+    viewing=0
+    is_viewing "$pane" && viewing=1
     [ "$state" = done ] && [ "$viewing" = 1 ] && state=idle
 
     tmux set-option -p -t "$pane" @agent_pane_state "$state"
@@ -124,7 +216,7 @@ case "$cmd" in
     refresh "$pane"
 
     if [ "$viewing" != 1 ] && { [ "$state" = blocked ] || [ "$state" = done ]; }; then
-      setsid -f "$0" _notify "$state" "$agent" "$pane" </dev/null
+      setsid -f "$0" _notify "$state" "$agent" "$pane" </dev/null 9>&-
     fi
     ;;
 
@@ -145,6 +237,12 @@ case "$cmd" in
     ;;
 
   refresh) refresh "$arg" ;;
+
+  list) list_agents ;;
+
+  _pick) pick "$arg" ;;
+
+  panel) panel "$arg" ;;
 esac
 
 exit 0
