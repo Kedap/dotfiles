@@ -32,7 +32,22 @@ local function test_tecla()
     assert(atajos.tecla("nada") == nil)
 end
 
+-- Caelestia registra estas acciones desde sus variables: deben usar la misma tecla.
+local function test_vars_caelestia_coinciden()
+    local vars = dofile(raiz .. "/hypr/caelestia/hypr-vars.lua")
+    for var, accion in pairs({
+        kbCommunicationWs = "comunicacion",
+        kbTodoWs = "todo",
+        kbTerminal = "terminal",
+        kbShowSidebar = "notificaciones",
+    }) do
+        assert(vars[var] == atajos.tecla(accion),
+            var .. " = " .. tostring(vars[var]) .. ", esperaba " .. atajos.tecla(accion))
+    end
+end
+
 test_teclas_unicas()
 test_aplicar_subconjunto()
 test_tecla()
+test_vars_caelestia_coinciden()
 print("OK")
