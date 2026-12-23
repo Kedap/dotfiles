@@ -1,0 +1,3 @@
+@import "base.rasi"
+
+button-emoji { background-color: @acento; text-color: @sobre-acento; }

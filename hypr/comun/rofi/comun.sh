@@ -23,3 +23,6 @@ elegir() {
   i=$(rofi -dmenu -i -format i -theme "$AQUI/$tema.rasi" "$@") || rc=$?
   salida_de_rofi "$rc" "$i"
 }
+
+# escapar: texto por stdin → texto seguro para -markup-rows
+escapar() { sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'; }

@@ -1,0 +1,5 @@
+@import "base.rasi"
+
+button-apps { background-color: @acento; text-color: @sobre-acento; }
+element { spacing: 14px; }
+element-icon { size: 32px; vertical-align: 0.5; background-color: transparent; }

@@ -6,6 +6,7 @@
 
 configuration {
     show-icons: false;
+    normalize-match: true; /* "corazon" encuentra "corazón" */
     /* Un clic elige la fila. Sin hover-select: el puntero en reposo podría
      * cambiar la selección y Enter escribiría otra contraseña. */
     me-select-entry: "";

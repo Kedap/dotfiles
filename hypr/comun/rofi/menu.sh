@@ -7,11 +7,10 @@ riel=(apps proyectos calc emoji bitwarden portapapeles) # mismo orden que base.r
 modo=${1:-}
 while :; do
   case "$modo" in
-    apps) script=apps.py ;;
-    proyectos | calc | emoji | bitwarden | portapapeles | sesion | notificaciones) script=$modo.sh ;;
+    apps | proyectos | calc | emoji | bitwarden | portapapeles | sesion | notificaciones) ;;
     *) echo "menu.sh: modo desconocido: $modo" >&2; exit 2 ;;
   esac
-  "$AQUI/$script"
+  "$AQUI/$modo.sh"
   rc=$?
   if [ $rc -lt 20 ] || [ $rc -gt 25 ]; then exit $rc; fi
   modo=${riel[rc - 20]}
