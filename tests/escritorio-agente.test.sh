@@ -17,10 +17,13 @@ espera() { for _ in $(seq 40); do eval "$1" && return 0; sleep .1; done; return 
 es sin_abrir_avisa "1 1" "$rc $(grep -c 'escritorio-agente abrir' "$TMP/err")"
 [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] || { echo "se salta el resto: no hay Hyprland"; exit $fails; }
 
-foco() { hyprctl activewindow -j | jq -r '.address // "nada"'; }
-f0=$(foco); c0=$(wl-paste -n 2>/dev/null | sha1sum)
+# el usuario puede cambiar de ventana durante la prueba: solo importa que no sea la oculta
+foco() { hyprctl activewindow -j | jq -r 'if .class == "aquamarine" then "robado" else "suyo" end'; }
+c0=$(wl-paste -n 2>/dev/null | sha1sum)
 "$EA" abrir >"$TMP/abrir" 2>&1; es abre 0 $?
-es no_roba_el_foco "$f0" "$(foco)"
+# sin escritorio, "env" sale vacío y lo de abajo actuaría sobre la sesión real
+[ $fails = 0 ] || { cat "$TMP/abrir"; exit $fails; }
+es no_roba_el_foco suyo "$(foco)"
 
 "$EA" captura "$TMP/a.png" >/dev/null
 es captura_entera 1280x800 "$(magick identify -format %wx%h "$TMP/a.png" 2>/dev/null)"
@@ -42,9 +45,9 @@ es escribe_y_teclas 'ñandú & té' "$(cat "$TMP/escrito")"
 "$EA" ejecutar kitty --title hola sleep 60; espera '"$EA" ventanas | grep -q hola'
 es ventanas 1 "$("$EA" ventanas | grep -c 'kitty.*hola')"
 "$EA" ejecutar no-existe-xyz 2>"$TMP/err"; es programa_inexistente "1 1" "$? $(grep -c "^escritorio-agente: no existe no-existe-xyz" "$TMP/err")"
-(eval "$("$EA" env)"; echo secreto | wl-copy)
+(e=$("$EA" env) && eval "$e" && echo secreto | wl-copy)
 es portapapeles_aparte "$c0" "$(wl-paste -n 2>/dev/null | sha1sum)"
-es foco_intacto "$f0" "$(foco)"
+es foco_intacto suyo "$(foco)"
 
 pid=$(eval "$("$EA" env)"; echo "$ESCRITORIO_AGENTE_PID")
 "$EA" cerrar; es cierra "0 no" "$? $(kill -0 "$pid" 2>/dev/null && echo si || echo no)"

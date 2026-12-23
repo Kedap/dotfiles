@@ -56,9 +56,14 @@ modo. En todos, Escape cierra y Enter sin resultados no hace nada.
 | `bitwarden` | copia la contraseña |
 | `portapapeles` | pega la entrada; Alt+D la borra |
 | `sesion` | bloquear, suspender, salir, reiniciar o apagar; los tres últimos piden confirmación |
+| `captura` (Print) | una tecla por opción: `a` área, `v` ventana, `p` esta pantalla, `e` todo el escritorio, `r` repetir la última área |
 | `notificaciones` | historial (solo con mako, en el lab) |
 
-Necesitan además `python-gobject`, `libqalculate`, `cliphist` y `wtype`. Los
+Las capturas se copian y se guardan en `Imágenes/Capturas de pantalla`. Al elegir
+un área, un clic sin arrastrar toma la ventana de debajo.
+
+Necesitan además `python-gobject`, `libqalculate`, `cliphist`, `wtype`,
+`grim`, `slurp` e `hyprpicker`. Los
 nombres de los emoji vienen de Unicode CLDR (`comun/rofi/emoji.LICENSE`).
 
 ## Bitwarden (Super+B)

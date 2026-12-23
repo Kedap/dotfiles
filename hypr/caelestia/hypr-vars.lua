@@ -13,4 +13,7 @@ return {
     kbTodoWs          = "SUPER + SHIFT + R",
     kbTerminal        = "SUPER + Return",
     kbShowSidebar     = "SUPER + SHIFT + N",
+
+    -- Print abre el menú de capturas (hypr-user.lua)
+    kbScreenshot      = "",
 }

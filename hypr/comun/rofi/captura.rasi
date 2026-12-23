@@ -1,0 +1,4 @@
+/* Cada opción tiene su tecla, así que no hay buscador. */
+@import "sesion.rasi"
+
+principal { children: [ titulo, listview ]; }

@@ -17,6 +17,9 @@ M.teclas = {
     { tecla = "CTRL + SUPER + N", accion = "mover_der" },
 
     { tecla = "SUPER + B", accion = "bitwarden" },
+    { tecla = "Print", accion = "captura" },
+    -- En caelestia lo registra él, con su propio selector
+    { tecla = "SUPER + SHIFT + S", accion = "captura_area" },
 
     -- Movidos de caelestia por el choque con d/r/t/n
     { tecla = "SUPER + SHIFT + D", accion = "comunicacion" },

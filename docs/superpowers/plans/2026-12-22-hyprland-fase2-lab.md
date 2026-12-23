@@ -180,7 +180,7 @@ ve sin quitarle al usuario el foco, el ratón ni el portapapeles.
 - Modify: `hypr/comun/atajos.lua`, `hypr/caelestia/{hypr-user.lua,hypr-vars.lua}`, `hypr/comun/rofi/menu.sh`
 
 **Interfaces:**
-- Produces: `captura.sh [area|ventana|pantalla|escritorio|repetir]`; sin argumento, menú con una tecla por opción (a, v, p, e, r). Copia el PNG, lo guarda en `~/Imágenes/Capturas/` y avisa.
+- Produces: `captura.sh [area|ventana|pantalla|escritorio|repetir]`; sin argumento, menú con una tecla por opción (a, v, p, e, r). Copia el PNG, lo guarda en `Imágenes/Capturas de pantalla/` y avisa.
 - Super+Shift+S: `area` directa; un clic sin arrastrar toma la ventana de debajo. Print: menú.
 
 - [ ] **Step 1: Pruebas:** cada tecla del menú lanza su captura; cancelar no copia, no guarda y no avisa; `ventana` lista la activa primero y captura su geometría; `repetir` usa la última área y, si no hay, pide una; `escritorio` une todos los monitores.
