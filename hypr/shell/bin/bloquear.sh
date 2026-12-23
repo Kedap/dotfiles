@@ -4,4 +4,7 @@
 pidof hyprlock >/dev/null && exit 0
 conf="$HOME/.cache/hypr-shell/hyprlock.conf"
 [ -s "$conf" ] || conf=/usr/share/hypr/hyprlock.conf
+# hyprlock repite una sola forma en todos los puntos: que cambie en cada bloqueo
+formas=(󰝬 󰝧 󰫢 󰉊 󰠖 󰋑 󱓻)
+export FORMA=${formas[RANDOM % ${#formas[@]}]}
 exec hyprlock --config "$conf"

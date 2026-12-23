@@ -30,11 +30,12 @@ es tiempos "300 loginctl lock-session|330 hyprctl dispatch 'hl.dsp.dpms({ action
 es no_suspende_solo 0 "$(grep -c 'systemctl suspend' "$IDLE")"
 
 # --- bloquear.sh ---
-printf '#!/bin/bash\necho "hyprlock $*" >>"$TMP/log"\n' >"$TMP/bin/hyprlock"
+printf '#!/bin/bash\necho "hyprlock $*" >>"$TMP/log"; echo "$FORMA" >"$TMP/forma"\n' >"$TMP/bin/hyprlock"
 printf '#!/bin/bash\n[ -n "$YA" ]\n' >"$TMP/bin/pidof"
 chmod +x "$TMP/bin/"*
 bloquear() { : >"$TMP/log"; HOME="$TMP/$1" PATH="$TMP/bin:$PATH" "$ROOT/hypr/shell/bin/bloquear.sh"; cat "$TMP/log"; }
 es bloquea_con_su_config "hyprlock --config $CACHE/hyprlock.conf" "$(bloquear home 2>&1)"
+es forma_de_los_puntos 1 "$(wc -m <"$TMP/forma" | awk '{print $1 - 1}')"
 es bloquea_sin_colores "hyprlock --config /usr/share/hypr/hyprlock.conf" "$(bloquear vacio 2>&1)"
 es no_bloquea_dos_veces "" "$(YA=1 bloquear home 2>&1)"
 

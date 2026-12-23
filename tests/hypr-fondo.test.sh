@@ -60,6 +60,16 @@ es solo_color "0 0 si" "$rc $(grep -c ^swaybg "$TMP/log") $([ "$antes" != "$(cat
 # makoctl sin mako se cuelga, o D-Bus arranca mako con la configuración por defecto
 es sin_mako_no_lo_llama 0 "$(grep -c ^makoctl "$TMP/log")"
 
+# --- avatar del bloqueo ---
+es sin_foto_no_hay_avatar "no" "$([ -e "$CACHE/avatar.png" ] && echo si || echo no)"
+magick -size 90x60 gradient:red-blue -bordercolor black -border 20 "png:$TMP/home/.face"
+con "$ROOT/hypr/shell/bin/fondo.sh" '#33aa55' >/dev/null 2>&1; rc=$?
+es avatar_recortado "0 320x320 0 1" "$rc $(magick "$CACHE/avatar.png" -format '%wx%h %[fx:p{0,0}.a] %[fx:p{160,160}.a]' info: 2>&1)"
+es avatar_sin_marco 1 "$(magick "$CACHE/avatar.png" -format '%[fx:p{160,12}.r>0.8]' info: 2>&1)"
+rm "$CACHE/avatar.png"; echo no soy una imagen >"$TMP/home/.face"
+con "$ROOT/hypr/shell/bin/fondo.sh" '#33aa55' >/dev/null 2>&1; es foto_rota_no_estorba "0 no" "$? $([ -e "$CACHE/avatar.png" ] && echo si || echo no)"
+rm "$TMP/home/.face"
+
 # --- arranque ---
 : >"$TMP/log"; con "$ROOT/hypr/shell/bin/arranque.sh" >/dev/null 2>&1; rc=$?; sleep .5
 es arranque "0 waybar mako hypridle gammastep mpris-proxy wl-paste gnome-keyring-daemon" "$rc $(for p in waybar mako hypridle gammastep mpris-proxy wl-paste gnome-keyring-daemon; do grep -q "^$p " "$TMP/log" && printf '%s ' $p; done | sed 's/ $//')"

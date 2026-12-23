@@ -29,6 +29,16 @@ else
   if [ -n "$anterior" ] && [ "$(cat "/proc/$anterior/comm" 2>/dev/null)" = swaybg ]; then kill "$anterior"; fi
 fi
 
+# Foto de perfil para el bloqueo, sin marco y con la silueta de galleta de Material 3
+if [ ~/.face -nt "$cache/avatar.png" ]; then
+  galleta=$(awk 'BEGIN { for (i = 0; i < 360; i++) { t = i * 3.14159265 / 180
+    r = 151 + 7 * cos(9 * t); printf "%.1f,%.1f ", 160 + r * sin(t), 160 - r * cos(t) } }')
+  magick ~/.face -auto-orient -fuzz 12% -trim +repage -resize 320x320^ -gravity north -extent 320x320 \
+    \( -size 320x320 xc:black -fill white -draw "polygon $galleta" \) \
+    -alpha off -compose CopyOpacity -composite "png:$cache/avatar.tmp" 2>/dev/null &&
+    mv "$cache/avatar.tmp" "$cache/avatar.png" || rm -f "$cache/avatar.tmp"
+fi
+
 # Que cada programa lea los colores nuevos; el que no esté corriendo se ignora
 pkill -USR2 -x waybar || true
 if pgrep -x mako >/dev/null; then makoctl reload >/dev/null 2>&1 || true; fi

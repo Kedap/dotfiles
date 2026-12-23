@@ -174,7 +174,8 @@ YouTube Music.
 ### Bloqueo
 
 La pantalla se bloquea a los 5 minutos y antes de suspender; se apaga a los 5:30.
-No suspende sola. Abajo muestra la distribución del teclado.
+No suspende sola. Muestra tu foto (`~/.face`) y la distribución del teclado; los
+puntos de la contraseña cambian de forma en cada bloqueo (`shell/bin/bloquear.sh`).
 
 ### Barra
 
