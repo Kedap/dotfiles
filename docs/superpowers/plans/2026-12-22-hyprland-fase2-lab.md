@@ -159,19 +159,9 @@ hypr/sesiones/hyprland-lab.desktop
 
 ### Task 3b: Escritorio aparte para agentes (pedido por el usuario)
 
-Un agente de IA (Claude, Codex, opencode…) abre un Hyprland oculto, lo usa y lo
-ve sin quitarle al usuario el foco, el ratón ni el portapapeles.
-
-**Files:**
-- Create: `home/.local/bin/escritorio-agente`, `home/.agents/skills/escritorio-agente/SKILL.md`, `tests/escritorio-agente.test.sh`
-
-**Interfaces:**
-- Produces: `escritorio-agente abrir [--config F.lua] [--tamano 1280x800] [--env K=V]… | ejecutar CMD… | captura [ARCHIVO] [X,Y ANCHOxALTO] | ventanas | escribir TEXTO | tecla COMBO | clic X Y [izq|der|doble] | mover X Y | rueda N | mostrar | env | cerrar`. `ESCRITORIO_AGENTE=nombre` separa a varios agentes.
-- Sustituye a `tests/hypr-lab-anidado.sh` en las Tareas 7 y 8.
-
-- [ ] **Step 1: Pruebas** (se saltan fuera de Hyprland): clic en la segunda fila de un rofi la elige; `escribir` y `tecla` llegan; `captura` da un PNG del tamaño pedido; la ventana activa y el portapapeles del usuario no cambian; `cerrar` no deja procesos; sin abrir, cada orden falla con un mensaje claro.
-- [ ] **Step 2: Implementar** solo con la biblioteca estándar de Python, `grim`, `wtype` y `hyprctl`; el clic usa `zwlr_virtual_pointer_v1` hablando directamente con el socket de Wayland.
-- [ ] **Step 3: Instalar** el comando en `~/.local/bin` y el skill en `~/.agents/skills` y `~/.claude/skills`. Commit.
+Terminó como repo propio: [hyprghost](https://github.com/Kedap/hyprghost), un binario
+con línea de comandos, servidor MCP y skill. Sustituye a `tests/hypr-lab-anidado.sh`
+en las Tareas 7 y 8.
 
 ### Task 3c: Capturas con el teclado (pedido por el usuario)
 
@@ -283,7 +273,7 @@ sudo pacman -S --needed waybar mako matugen swaybg hyprlock hypridle thunderbird
 **Interfaces:**
 - Consumes: `~/.cache/hypr-shell/waybar.css`, `menu.sh apps`, `tmux-agent next`.
 - Produces: `agentes.sh` y `boveda.sh`, que imprimen una línea JSON `{text, tooltip, class}`; `agentes.sh` no imprime texto si nadie espera.
-- Consumes: `escritorio-agente abrir --config hypr/shell/lab.lua --env HYPR_SIN_SERVICIOS=1` para verlo. Usar el lab anidado a diario sigue fuera de alcance.
+- Consumes: `hyprghost open --config hypr/shell/lab.lua --env HYPR_SIN_SERVICIOS=1` para verlo. Usar el lab anidado a diario sigue fuera de alcance.
 
 - [ ] **Step 1: Escribir las pruebas** con un tmux aislado y un `rbw` falso:
   - `nadie_espera`: panes `working` y `done` → `text` vacío.

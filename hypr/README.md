@@ -124,3 +124,8 @@ hyprctl reload
 ```
 
 Quita los enlaces y restaura el respaldo más reciente de cada archivo.
+
+## Probar sin estorbar
+
+[hyprghost](https://github.com/Kedap/hyprghost) abre un Hyprland oculto para probar
+menús y configuraciones sin tocar la sesión en uso.
