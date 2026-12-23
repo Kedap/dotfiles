@@ -23,6 +23,7 @@
     "onSurface": "{{colors.on_surface.default.hex_stripped}}",
     "onSurfaceVariant": "{{colors.on_surface_variant.default.hex_stripped}}",
     "outline": "{{colors.outline.default.hex_stripped}}",
-    "outlineVariant": "{{colors.outline_variant.default.hex_stripped}}"
+    "outlineVariant": "{{colors.outline_variant.default.hex_stripped}}",
+    "lila": "{{colors.lila.default.hex_stripped}}"
   }
 }

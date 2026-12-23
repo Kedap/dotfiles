@@ -1,7 +1,7 @@
 /* Panel multimedia: sin riel ni buscador, cerca de la barra. */
 @import "base.rasi"
 
-window { location: north; anchor: north; y-offset: 60px; width: 420px; }
+window { location: north; anchor: north; y-offset: 60px; width: 420px; height: 0px; }
 cuerpo { children: [ principal ]; }
 principal { orientation: horizontal; spacing: 18px; children: [ portada, lado ]; }
 portada {

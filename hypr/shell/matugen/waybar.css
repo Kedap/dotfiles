@@ -36,8 +36,8 @@ window#waybar { background: transparent; }
   margin: 8px 0 5px;
   padding: 0 9px;
 }
-.modules-left { margin-left: 14px; }
-.modules-right { margin-right: 14px; }
+.modules-left { margin-left: 10px; }
+.modules-right { margin-right: 10px; }
 .module { padding: 0 6px; min-height: 38px; color: @onSurfaceVariant; }
 
 /* Los dibujos están en waybar/iconos; bin/fondo.sh los pone junto a este archivo con los colores del fondo */

@@ -31,7 +31,7 @@ mapfile -t repos < <(listar "$REPOS")
 i=$(for r in "${repos[@]}"; do
   rama=$(git -C "$REPOS/$r" symbolic-ref --short -q HEAD 2>/dev/null || echo "sin rama")
   printf '%s\n%s\0' "$r" "$rama" |
-    sed -z 's/&/\&amp;/g; s/</\&lt;/g; s/\(.*\)\n\(.*\)/<b>\1<\/b>\n<small>\2<\/small>/'
+    sed -z 's/&/\&amp;/g; s/</\&lt;/g; s/\(.*\)\n\(.*\)/<b>\1<\/b>\n<span size="small" alpha="70%">\2<\/span>/'
 done | elegir proyectos -p Proyectos -sep '\0' -eh 2 -markup-rows) || exit $?
 
 r=${repos[$i]}

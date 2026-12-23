@@ -9,7 +9,7 @@ cuenta="" resultado=""
 while :; do
   rc=0
   salida=$(if [ -n "$cuenta" ]; then
-    printf '<b>%s</b>&#10;<small>%s</small>\n' "$(escapar <<<"$resultado")" "$(escapar <<<"$cuenta")"
+    printf '<b>%s</b>&#10;<span size="small" alpha="70%%">%s</span>\n' "$(escapar <<<"$resultado")" "$(escapar <<<"$cuenta")"
   fi | rofi -dmenu -format 'i f' -p Calculadora -markup-rows -eh 2 -theme "$AQUI/calc.rasi" \
     -mesg '<b>Enter</b> calcular · <b>Enter</b> otra vez copia el resultado') || rc=$?
   [ $rc = 0 ] || exit $rc

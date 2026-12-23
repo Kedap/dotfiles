@@ -37,8 +37,8 @@ chmod +x "$TMP/bin/rofi-real"
 printf '%s\n' '<b>Banco & Cía</b>  ana      Personal' '<b>Wifi <casa></b>                   ' '<b>GitHub</b>       ana-dev  Dev     ' |
   ROFI_REAL="$TMP/bin/rofi-real" "$ROOT/hypr/comun/rofi/filas/rofi" -dmenu -p x
 rc=$?
-printf '%s\0' $'<b>Banco &amp; Cía</b>\n<small>ana · Personal</small>' \
-  $'<b>Wifi &lt;casa></b>\n<small></small>' $'<b>GitHub</b>\n<small>ana-dev · Dev</small>' >"$TMP/esperado"
+printf '%s\0' $'<b>Banco &amp; Cía</b>\n<span size="small" alpha="70%">ana · Personal</span>' \
+  $'<b>Wifi &lt;casa></b>' $'<b>GitHub</b>\n<span size="small" alpha="70%">ana-dev · Dev</span>' >"$TMP/esperado"
 cmp "$TMP/esperado" "$TMP/filas" && ok filas_dos_lineas || fail filas_dos_lineas
 # el código de salida indica qué atajo se pulsó: no se puede perder
 [ $rc = 12 ] && ok filas_conserva_codigo || fail "filas_conserva_codigo (rc=$rc)"

@@ -25,7 +25,7 @@ exit "$rc"
 F
 printf '#!/bin/sh\nexit 0\n' | tee "$TMP/bin/rbw" "$TMP/bin/kitty" >/dev/null
 printf '#!/bin/sh\necho "$*" >>"$TMP/avisos"\n' >"$TMP/bin/notify-send"
-printf '#!/bin/sh\n[ "$1" != list ] || printf "1\\tuno\\n"\n' >"$TMP/bin/cliphist"
+printf '#!/bin/sh\n[ "$3" != list ] || printf "1\\tuno\\n"\n' >"$TMP/bin/cliphist"
 # rofi-rbw falso: llama a rofi (el de filas/) con su tema, como el real
 cat >"$TMP/bin/rofi-rbw" <<'F'
 #!/bin/bash

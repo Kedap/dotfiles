@@ -34,7 +34,7 @@ configuration {
     seleccion: @primary-container;
     sobre-seleccion: @on-primary-container;
 
-    font: "Google Sans Flex,Rubik 12";
+    font: "Google Sans Flex,Rubik 13";
     background-color: transparent;
     text-color: @on-surface;
 }
@@ -42,7 +42,9 @@ configuration {
 window {
     location: center;
     anchor: center;
-    width: 620px;
+    /* Igual en todos los modos: al cambiar de uno a otro solo cambia el contenido */
+    width: 780px;
+    height: 600px;
     background-color: @surface-container;
     border: 1px;
     border-color: @outline-variant;
@@ -58,7 +60,7 @@ cuerpo {
 riel {
     expand: false;
     orientation: vertical;
-    padding: 14px 9px;
+    padding: 16px 10px;
     spacing: 8px;
     background-color: @surface;
     children: [ button-apps, button-proyectos, button-calc, button-emoji, aire, button-bitwarden, button-portapapeles ];
@@ -66,10 +68,10 @@ riel {
 aire { expand: true; children: []; }
 button-apps, button-proyectos, button-calc, button-emoji, button-bitwarden, button-portapapeles {
     expand: false;
-    width: 40px;
-    padding: 8px 0px;
-    border-radius: 14px;
-    font: "CaskaydiaCove Nerd Font Propo 16";
+    width: 48px;
+    padding: 9px 0px;
+    border-radius: 16px;
+    font: "CaskaydiaCove Nerd Font Propo 20";
     horizontal-align: 0.5;
     vertical-align: 0.5;
     text-color: @outline;
@@ -103,8 +105,8 @@ button-portapapeles {
 /* --- contenido --- */
 principal {
     orientation: vertical;
-    padding: 18px;
-    spacing: 12px;
+    padding: 22px;
+    spacing: 14px;
     children: [ titulo, inputbar, message, listview ];
 }
 titulo {
@@ -114,27 +116,27 @@ titulo {
     spacing: 4px;
 }
 relleno { expand: true; children: []; }
-prompt { expand: false; font: "Google Sans Flex,Rubik SemiBold 15"; }
+prompt { expand: false; font: "Google Sans Flex,Rubik SemiBold 20"; }
 num-filtered-rows, num-rows, textbox-de {
     expand: false;
     vertical-align: 0.5;
-    font: "Google Sans Flex,Rubik 10";
+    font: "Google Sans Flex,Rubik 11";
     text-color: @on-surface-variant;
 }
 textbox-de { content: "de"; }
 
 inputbar {
     expand: false;
-    padding: 12px 16px;
+    padding: 13px 18px;
     spacing: 12px;
-    border-radius: 22px;
+    border-radius: 25px;
     background-color: @surface-container-high;
     children: [ textbox-pacman, entry ];
 }
 textbox-pacman {
     expand: false;
     content: "󰮯";
-    font: "CaskaydiaCove Nerd Font Propo 14";
+    font: "CaskaydiaCove Nerd Font Propo 17";
     vertical-align: 0.5;
     text-color: @acento;
 }
@@ -146,10 +148,10 @@ entry {
 }
 
 message { expand: false; padding: 0px 6px; }
-textbox { font: "Google Sans Flex,Rubik 10"; text-color: @on-surface-variant; }
+textbox { font: "Google Sans Flex,Rubik 11"; text-color: @on-surface-variant; }
 
 listview {
-    lines: 6;
+    lines: 7;
     columns: 1;
     fixed-height: true; /* los iconos del riel no se mueven al buscar */
     scrollbar: false;

@@ -69,7 +69,7 @@ ShellRoot {
     // Bloq Mayús y distribución: con Dvorak y latam a la vez, saber cuál escribe evita errores
     Process {
         id: teclado
-        command: ["sh", "-c", "hyprctl devices -j | jq -r '(any(.keyboards[]; .capsLock)), (.keyboards[] | select(.main) | .active_keymap)'"]
+        command: [Quickshell.shellPath("../bin/teclado.sh")]
         stdout: StdioCollector {
             onStreamFinished: { const [m, d] = text.trim().split("\n"); estado.mayusculas = m === "true"; estado.distribucion = d ?? ""; }
         }
@@ -146,16 +146,16 @@ ShellRoot {
                 Column {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: -30
-                    Letra { text: Qt.formatTime(reloj.date, "HH:mm"); font.pixelSize: 128 }
+                    Letra { text: Qt.formatTime(reloj.date, "HH:mm"); color: estado.tema.acento; font { pixelSize: Math.min(208, superficie.height * 0.2); variableAxes: ({ "ROND": 100, "wdth": 125, "wght": 700 }) } } // redondo, como Pac-Man
                     Letra { text: reloj.date.toLocaleDateString(Qt.locale(), "dddd d 'de' MMMM"); color: estado.tema.suave; font.pixelSize: 23 }
-                    Item { width: 1; height: 44 }
+                    Item { width: 1; height: 30 }
                     Image { // sin ~/.face no ocupa sitio
                         anchors.horizontalCenter: parent.horizontalCenter
                         source: "file://" + Quickshell.env("HOME") + "/.cache/hypr-shell/avatar.png"
                         visible: status === Image.Ready
-                        sourceSize { width: 180; height: 180 }
+                        sourceSize { width: 220; height: 220 }
                     }
-                    Item { width: 1; height: 34 }
+                    Item { width: 1; height: 28 }
 
                     Rectangle {
                         id: campo

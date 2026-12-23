@@ -24,20 +24,33 @@ miniaturas() {
   comm -23 <(ls "$MINIATURAS" | sort) <(imagenes | sort) | (cd "$MINIATURAS" && xargs -r -d '\n' rm -f --)
 }
 
+# rofi no parte las líneas largas: van partidas para la vista. La lista solo enseña la
+# primera, y se busca en el texto entero (meta).
 filas() {
-  awk -F'\t' -v dir="$MINIATURAS" -v aqui="$AQUI" '{
-    id = $1; sub(/^[^\t]*\t/, "")
+  awk -F'\t' -v dir="$MINIATURAS" '
+  function partir(s,    linea, corte, n, todo) {
+    while (length(s) > 32 && ++n < 16) {
+      linea = substr(s, 1, 33)
+      corte = match(linea, / [^ ]*$/)
+      if (corte < 12) { corte = 33; linea = substr(s, 1, 32); s = substr(s, 33) }
+      else { linea = substr(s, 1, corte - 1); s = substr(s, corte + 1) }
+      todo = todo linea "\n"
+    }
+    return todo (length(s) > 32 ? substr(s, 1, 31) "…" : s)
+  }
+  {
+    id = $1; sub(/^[^\t]*\t/, ""); gsub(/[\x1e\x1f]/, " ")
     if (split($0, d, " ") == 8 && $0 ~ /^\[\[ binary data .* \]\]$/)
-      printf "Imagen · %s · %s %s · %s%cicon\x1f%s/%s-%s-%s-%s-%s\n", d[7], d[4], d[5], d[6], 0, dir, id, d[4], d[5], d[6], d[7]
-    else printf "%s%cicon\x1f%s/texto.svg\n", $0, 0, aqui
+      printf "Imagen · %s · %s %s · %s%cicon\x1f%s/%s-%s-%s-%s-%s\x1e", d[7], d[4], d[5], d[6], 0, dir, id, d[4], d[5], d[6], d[7]
+    else printf "%s%cmeta\x1f%s\x1e", partir($0), 0, $0
   }' "$lista"
 }
 
 while :; do
-  cliphist list >"$lista"
+  cliphist -preview-width 600 list >"$lista" # la vista enseña el texto elegido
   miniaturas
   rc=0
-  i=$(filas | elegir portapapeles -p Portapapeles -show-icons -kb-custom-1 Alt+d \
+  i=$(filas | elegir portapapeles -p Portapapeles -show-icons -sep '\x1e' -eh 1 -kb-custom-1 Alt+d \
     -mesg '<b>Enter</b> pegar · <b>Alt+D</b> borrar') || rc=$?
   case $rc in
     0) break ;;

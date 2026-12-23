@@ -15,7 +15,13 @@ PanelWindow {
     readonly property string modo: raiz.aviso && aqui ? "aviso"
         : raiz.abierto && raiz.pantalla === screen.name ? raiz.abierto : "reloj"
     readonly property var cara: ({ reloj: vReloj, aviso: vAviso, media: vMedia, historial: vHistorial })[modo]
-    readonly property bool critica: modo === "aviso" && raiz.aviso.urgency === 2
+    // Con una sola acción, el clic es esa: así los avisos de los agentes llevan a su terminal
+    readonly property var accion: {
+        const a = modo === "aviso" ? raiz.aviso.actions : [];
+        return a.find(x => x.identifier === "default") ?? (a.length === 1 ? a[0] : null);
+    }
+    readonly property bool agente: accion?.identifier === "go" // home/.local/bin/tmux-agent
+    readonly property bool critica: modo === "aviso" && raiz.aviso.urgency === 2 && !agente // rojo: solo lo grave
 
     anchors.top: true
     implicitWidth: 520
@@ -39,6 +45,10 @@ PanelWindow {
         font { family: "Google Sans Flex"; pixelSize: 15; weight: Font.Medium }
         elide: Text.ElideRight
         textFormat: Text.PlainText
+    }
+    component Dibujo: Image { // los iconos de la barra
+        property string nombre
+        source: "file://" + Quickshell.env("HOME") + "/.cache/hypr-shell/iconos/" + nombre + ".svg"
     }
     component Boton: Rectangle {
         id: boton
@@ -79,7 +89,7 @@ PanelWindow {
         width: ventana.cara.implicitWidth
         height: ventana.cara.implicitHeight
         radius: Math.min(height / 2, 28)
-        color: ventana.critica ? ventana.raiz.tema.error : ventana.raiz.tema.fondo
+        color: ventana.critica ? ventana.raiz.tema.error : ventana.agente ? Qt.tint(ventana.raiz.tema.fondo, Qt.alpha(ventana.raiz.tema.lila, 0.18)) : ventana.raiz.tema.fondo
         clip: true
         focus: true
         Keys.onEscapePressed: ventana.raiz.abierto = ""
@@ -112,8 +122,8 @@ PanelWindow {
                     visible: ventana.raiz.reproductor !== null
                     spacing: 7
                     opacity: ventana.raiz.reproductor?.isPlaying ? 1 : 0.55
-                    Image {
-                        source: "file://" + Quickshell.env("HOME") + "/.cache/hypr-shell/iconos/musica.svg"
+                    Dibujo {
+                        nombre: "musica"
                         sourceSize { width: 19; height: 19 }
                         anchors.verticalCenter: parent.verticalCenter
                     }
@@ -133,31 +143,36 @@ PanelWindow {
             property string titulo: ""
             property string texto: ""
             property string imagen: ""
+            property bool agente: false
+            readonly property bool espera: n?.urgency === 2 // no caduca: espera un clic
             function leer() {
                 if (!nueva) return;
-                n = nueva; titulo = n.summary; imagen = ventana.raiz.icono(n);
+                n = nueva; titulo = n.summary; imagen = ventana.raiz.icono(n); agente = ventana.agente;
                 texto = n.body.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
-                if (ventana.aqui) plazo.restart();
+                if (ventana.aqui) { plazo.interval = duracion; plazo.restart(); }
+                cruce.restart();
             }
             onNuevaChanged: leer()
             Component.onCompleted: leer()
             Connections { target: vAviso.nueva; function onSummaryChanged() { vAviso.leer(); } function onBodyChanged() { vAviso.leer(); } }
 
+            readonly property int duracion: n?.expireTimeout > 0 ? n.expireTimeout : n?.urgency === 0 ? 3000 : 6000
             implicitWidth: 440
-            implicitHeight: Math.max(62, filaAviso.implicitHeight + 24)
+            implicitHeight: Math.max(62, filaAviso.implicitHeight + 24) + (carril.visible ? 14 : 0)
             RowLayout {
                 id: filaAviso
-                anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 18; rightMargin: 20 }
+                anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; verticalCenterOffset: carril.visible ? -7 : 0; leftMargin: 18; rightMargin: vAviso.agente ? 12 : 20 }
                 spacing: 14
+                Dibujo { visible: vAviso.agente; nombre: "robot"; sourceSize { width: 36; height: 36 } }
                 ClippingRectangle {
-                    visible: vAviso.imagen !== ""
+                    visible: vAviso.imagen !== "" && !vAviso.agente
                     implicitWidth: 38; implicitHeight: 38; radius: 11
                     color: "transparent"
                     Image { anchors.fill: parent; source: vAviso.imagen; fillMode: Image.PreserveAspectCrop; sourceSize { width: 76; height: 76 } }
                 }
                 ColumnLayout {
                     spacing: 1
-                    Letra { Layout.fillWidth: true; text: vAviso.titulo; font.weight: Font.Bold }
+                    Letra { Layout.fillWidth: true; text: vAviso.titulo; font.weight: Font.Bold; color: vAviso.agente ? ventana.raiz.tema.lila : ventana.critica ? "#ffffff" : ventana.raiz.tema.texto }
                     Letra {
                         Layout.fillWidth: true
                         visible: text !== ""
@@ -167,12 +182,57 @@ PanelWindow {
                     }
                 }
                 Letra { visible: ventana.raiz.cola.length > 1; text: "+" + (ventana.raiz.cola.length - 1); color: ventana.raiz.tema.suave; font.pixelSize: 13 }
+                Rectangle { // el clic en cualquier parte hace lo mismo: esto dice qué
+                    visible: vAviso.agente
+                    implicitWidth: 58; implicitHeight: 36; radius: 18
+                    color: ventana.raiz.tema.lila
+                    Letra { anchors.centerIn: parent; text: "Ir"; color: ventana.raiz.tema.superficie; font.weight: Font.Bold }
+                }
             }
-            HoverHandler { id: encima }
+            // Pac-Man se come el tiempo que le queda al aviso. Si es un agente que
+            // espera, no hay tiempo: persigue una vez a un fantasma y se van los dos.
+            Item {
+                id: carril
+                property real avance: 0
+                readonly property int bolitas: 22
+                readonly property real paso: width / bolitas
+                readonly property real cabeza: avance * (width + 60) - 10
+                visible: !vAviso.espera || (vAviso.agente && avance < 1)
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 22; rightMargin: 22; bottomMargin: 7 }
+                height: 14
+                clip: true
+                NumberAnimation on avance { id: cruce; from: 0; to: 1; duration: vAviso.espera ? 3200 : vAviso.duracion; paused: running && encima.hovered && !vAviso.espera }
+                Repeater {
+                    model: carril.bolitas
+                    Rectangle {
+                        required property int index
+                        x: (index + 0.5) * carril.paso - 2; anchors.verticalCenter: parent.verticalCenter
+                        width: 4; height: 4; radius: 2
+                        color: "#fff0cc" // el de iconos/bolita.svg
+                        visible: x > carril.cabeza + 6
+                    }
+                }
+                Dibujo { nombre: "asustado-1"; visible: vAviso.espera; x: carril.cabeza + 26; width: 14; height: 14; sourceSize { width: 28; height: 28 } }
+                Item {
+                    x: carril.cabeza - 7; width: 14; height: 14
+                    // Abre y cierra la boca una vez por bolita
+                    readonly property bool cerrada: Math.floor(2 * carril.cabeza / carril.paso) % 2 !== 0
+                    Dibujo { anchors.fill: parent; nombre: "pacman"; visible: !parent.cerrada; sourceSize { width: 28; height: 28 } }
+                    Dibujo { anchors.fill: parent; nombre: "pacman-cerrado"; visible: parent.cerrada; sourceSize { width: 28; height: 28 } }
+                }
+            }
+            HoverHandler {
+                id: encima
+                // Con el puntero encima no se va; al quitarlo sigue con lo que le quedaba
+                onHoveredChanged: {
+                    if (hovered) { plazo.stop(); return; }
+                    plazo.interval = Math.max(600, (1 - carril.avance) * vAviso.duracion); plazo.start();
+                }
+            }
             // Clic: la acción de la app, si tiene; si no, la descarta. Clic derecho: descartarla.
             TapHandler {
                 onTapped: {
-                    const n = ventana.raiz.aviso, a = n?.actions.find(x => x.identifier === "default");
+                    const n = ventana.raiz.aviso, a = ventana.accion;
                     if (a) a.invoke(); else n?.dismiss();
                     if (a && ventana.raiz.aviso === n) n.dismiss();
                 }
@@ -181,12 +241,7 @@ PanelWindow {
         }
         Timer {
             id: plazo
-            // Las críticas esperan un clic. Con el puntero encima no se va.
-            interval: vAviso.n?.expireTimeout > 0 ? vAviso.n.expireTimeout : vAviso.n?.urgency === 0 ? 3000 : 6000
-            onTriggered: {
-                if (!ventana.raiz.aviso || ventana.critica) return;
-                if (encima.hovered) restart(); else ventana.raiz.aviso.expire();
-            }
+            onTriggered: if (ventana.raiz.aviso && !vAviso.espera) ventana.raiz.aviso.expire()
         }
 
         // --- multimedia ---
@@ -234,7 +289,7 @@ PanelWindow {
         Cara {
             id: vHistorial
             implicitWidth: 460
-            implicitHeight: Math.min(470, 74 + Math.max(44, lista.contentHeight))
+            implicitHeight: Math.min(470, 74 + (ventana.raiz.historial.length ? Math.max(44, lista.contentHeight) : 92))
             RowLayout {
                 id: cabecera
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14; leftMargin: 22 }
@@ -242,7 +297,13 @@ PanelWindow {
                 Boton { implicitWidth: 44; implicitHeight: 34; glifo: ventana.raiz.silencio ? "󰂛" : "󰂚"; principal: ventana.raiz.silencio; onPulsado: ventana.raiz.silencio = !ventana.raiz.silencio }
                 Boton { implicitWidth: 44; implicitHeight: 34; glifo: "󰎟"; enabled: ventana.raiz.historial.length > 0; onPulsado: ventana.raiz.historial = [] }
             }
-            Letra { visible: ventana.raiz.historial.length === 0; anchors { horizontalCenter: parent.horizontalCenter; top: cabecera.bottom; topMargin: 8 } text: "Nada por aquí"; color: ventana.raiz.tema.suave }
+            Column {
+                visible: ventana.raiz.historial.length === 0
+                anchors { horizontalCenter: parent.horizontalCenter; top: cabecera.bottom; topMargin: 10 }
+                spacing: 8
+                Dibujo { nombre: "fantasma-dormido"; anchors.horizontalCenter: parent.horizontalCenter; sourceSize { width: 44; height: 44 } }
+                Letra { text: "Nada por aquí"; color: ventana.raiz.tema.suave }
+            }
             ListView {
                 id: lista
                 anchors { left: parent.left; right: parent.right; top: cabecera.bottom; bottom: parent.bottom; margins: 12; topMargin: 10; bottomMargin: 14 }

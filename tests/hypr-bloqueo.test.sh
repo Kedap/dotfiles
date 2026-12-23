@@ -26,6 +26,14 @@ es criticas_no_caducan 1 "$(sed -n '/^\[urgency=critical\]/,$p' "$CACHE/mako.con
 es historial 1 "$(grep -c '^max-history=50$' "$CACHE/mako.conf" 2>/dev/null)"
 
 es hyprlock_muestra_el_estado 1 "$(grep -c 'cmd\[update:5000\] .*/bloqueo-info.sh' "$CACHE/hyprlock.conf" 2>/dev/null)"
+teclado() { # DISTRIBUCIÓN MAYÚS → las dos líneas
+  printf '#!/bin/sh\necho '"'"'{"keyboards":[{"main":false,"capsLock":%s,"active_keymap":"x"},{"main":true,"capsLock":false,"active_keymap":"%s"}]}'"'"'\n' "$2" "$1" >"$TMP/bin/hyprctl"; chmod +x "$TMP/bin/hyprctl"
+  PATH="$TMP/bin:$PATH" "$ROOT/hypr/shell/bin/teclado.sh" | paste -sd'|'
+}
+es teclado_dvorak "false|Dvorak latino" "$(teclado 'Spanish (Latin American, Dvorak)' false)"
+es teclado_latam "true|Español latino" "$(teclado 'Spanish (Latin American)' true)"
+es teclado_otro "false|English (US)" "$(teclado 'English (US)' false)"
+rm "$TMP/bin/hyprctl"
 # --- hypridle ---
 es bloquea_antes_de_suspender "1 1" "$(grep -cE '^ *before_sleep_cmd = loginctl lock-session' "$IDLE") $(grep -cE '^ *inhibit_sleep = 3' "$IDLE")"
 es tiempos "300 loginctl lock-session|330 hyprctl dispatch 'hl.dsp.dpms({ action = \"off\" })'" "$(awk -F' = ' '/^ *timeout/{t=$2} /^ *on-timeout/{sub(/^[^=]*= /,""); print t" "$0}' "$IDLE" | paste -sd'|')"

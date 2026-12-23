@@ -101,7 +101,7 @@ ventana() {
   local lista i
   lista=$(ventanas)
   i=$(cut -f2,3 <<<"$lista" | escapar |
-    awk -F'\t' '{ printf "<b>%s</b>&#10;<small>%s</small>\n", $1, $2 }' |
+    awk -F'\t' '{ printf "<b>%s</b>&#10;<span size=\"small\" alpha=\"70%%\">%s</span>\n", $1, $2 }' |
     elegir captura-ventana -p "Capturar ventana" -markup-rows -eh 2) || return $?
   sleep 0.2 # que el menú desaparezca
   tomar -g "$(sed -n "$((i + 1))p" <<<"$lista" | cut -f1)"
@@ -135,7 +135,7 @@ modos=(area ventana pantalla escritorio repetir)
 fila_inicial=0
 if grabando; then modos+=(detener); fila_inicial=5
 elif command -v gpu-screen-recorder >/dev/null; then modos+=(grabar-area grabar grabar-sonido); fi
-fila() { printf "%s  <span font='Google Sans Flex,Rubik 12'><b>%s</b>   %s</span>\n" "$1" "$2" "$3"; }
+fila() { printf "%s  <span font='Google Sans Flex,Rubik 13' rise='2pt'><b>%s</b>   %s</span>\n" "$1" "$2" "$3"; }
 rc=0
 i=$({
   fila 󰩭 a 'Área'

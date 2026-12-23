@@ -13,7 +13,7 @@ if [ -n "${HYPR_PERFIL:-}" ]; then # caelestia trae el suyo
   iconos=(󰌾 󰒲 󰅶 󰸐 󰍃 󰜉 󰐥)
   if [ "$("$modo" | jq -r '.class // ""')" = despierto ]; then nombres[2]='Dejar dormir'; fi
 fi
-fila() { printf "%s  <span font='Google Sans Flex,Rubik 12'>%s</span>\n" "$1" "$2"; }
+fila() { printf "%s  <span font='Google Sans Flex,Rubik 13' rise='2pt'>%s</span>\n" "$1" "$2"; }
 
 i=$(for n in "${!nombres[@]}"; do fila "${iconos[n]}" "${nombres[n]}"; done |
   elegir sesion -p Sesión -markup-rows -theme-str "listview { lines: ${#nombres[@]}; }") || exit $?

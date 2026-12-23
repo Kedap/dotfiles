@@ -53,10 +53,10 @@ anterior. En todos, Escape cierra y Enter sin resultados no hace nada.
 
 | Modo | Enter o clic |
 | --- | --- |
-| `apps` | abre la app |
+| `apps` | abre la app; las que más usas salen primero |
 | `proyectos` | abre el repo en su sesión de tmux |
 | `calc` | calcula; Enter otra vez copia el resultado |
-| `emoji` | lo copia y lo escribe (busca en español, con o sin tildes) |
+| `emoji` | lo copia y lo escribe (busca en español, con o sin tildes); flechas o Ctrl+d/r/t/n para moverse |
 | `bitwarden` | copia la contraseña |
 | `portapapeles` | pega la entrada, sea texto o imagen, con vista previa; Alt+D la borra |
 | `sesion` | bloquear, suspender, Despierto (lab y lite), salir, reiniciar o apagar; los tres últimos piden confirmación |
@@ -303,7 +303,9 @@ mako y el reloj de waybar, como en la lite.
 `shell/bin/isla.sh si` o `no` la enciende o la quita al momento y lo recuerda en ese
 equipo (`~/.config/hypr-shell/isla`). Sin elegir: sí en el lab, no en la lite.
 
-Las críticas esperan un clic. Memoria con un monitor (Pss): 143 MB con la isla y
+Las bolitas que se come Pac-Man son el tiempo que le queda al aviso; con el puntero encima se
+detiene. Los avisos de los agentes van en lila y un clic lleva a su terminal; el rojo queda
+para lo grave. Las críticas esperan un clic. Memoria con un monitor (Pss): 143 MB con la isla y
 33 MB con mako, contando barra y fondo.
 
 ### WhatsApp con privacidad

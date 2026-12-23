@@ -11,6 +11,6 @@ if ! historial=$(makoctl history -j 2>/dev/null); then
 fi
 rc=0
 jq -r '.[] | [.summary, ([.app_name, .body] | map(select(. != null and . != "")) | join(" · "))]
-  | map(gsub("\\s+"; " ") | @html) | "<b>\(.[0])</b>&#10;<small>\(.[1])</small>"' <<<"$historial" |
+  | map(gsub("\\s+"; " ") | @html) | "<b>\(.[0])</b>&#10;<span size=\"small\" alpha=\"70%\">\(.[1])</span>"' <<<"$historial" |
   elegir notificaciones -p Notificaciones -markup-rows -eh 2 >/dev/null || rc=$?
 exit $rc

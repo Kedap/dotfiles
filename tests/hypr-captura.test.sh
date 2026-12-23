@@ -79,7 +79,7 @@ correr "" "13 0"; es tecla_e 'grim ' "$(head -1 "$TMP/log")"
 correr "" "14 0"; es tecla_r 'grim -g 1,1 2x2' "$(head -1 "$TMP/log")"
 correr "" "0 3"; es enter_en_fila 'grim ' "$(head -1 "$TMP/log")"
 correr "" "11 0" "0 0"; es ventana_activa_primero 'grim -g 1920,0 800x600' "$(head -1 "$TMP/log")"
-es ventana_filas '<b>activa</b>&#10;<small>librewolf</small>|<b>a &amp; b</b>&#10;<small>kitty</small>|' "$(tr '\n' '|' <"$TMP/filas.2")"
+es ventana_filas '<b>activa</b>&#10;<span size="small" alpha="70%">librewolf</span>|<b>a &amp; b</b>&#10;<span size="small" alpha="70%">kitty</span>|' "$(tr '\n' '|' <"$TMP/filas.2")"
 correr "" "11 0" "0 1"; es ventana_elegida 'grim -g 10,20 300x200' "$(head -1 "$TMP/log")"
 correr "" "11 0" "1"; es ventana_cancelada "0 " "$(fotos) $(log)"
 correr "" "24 0"; es riel 24 $rc

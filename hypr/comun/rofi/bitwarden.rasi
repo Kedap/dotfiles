@@ -5,6 +5,6 @@
     acento: @tertiary;
     sobre-acento: @on-tertiary;
     seleccion: @tertiary-container;
-    sobre-seleccion: @surface;
+    sobre-seleccion: @on-tertiary-container;
 }
 button-bitwarden { background-color: @acento; text-color: @sobre-acento; }

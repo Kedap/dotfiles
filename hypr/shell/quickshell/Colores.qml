@@ -25,5 +25,6 @@ QtObject {
     readonly property color acento: de("primary", "8fcff3")
     readonly property color sobreAcento: de("onPrimary", "003549")
     readonly property color terciario: de("tertiary", "cdc0e9")
+    readonly property color lila: de("lila", "c4b5fd")
     readonly property color error: de("errorContainer", "93000a")
 }

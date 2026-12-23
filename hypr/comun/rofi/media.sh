@@ -21,6 +21,8 @@ portada() {
       file://* | http://* | https://*) curl -sfL --max-time 3 --max-filesize 10M -o "$destino" "$url" || return 0 ;;
       *) return 0 ;;
     esac
+    # rofi repite la que no es cuadrada
+    if magick "$destino[0]" -resize 240x240^ -gravity center -extent 240x240 "png:$destino.tmp" 2>/dev/null; then mv "$destino.tmp" "$destino"; fi
   fi
   echo "$destino"
 }

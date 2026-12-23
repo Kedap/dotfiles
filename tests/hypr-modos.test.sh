@@ -45,12 +45,17 @@ app o 'Oculta' true 'NoDisplay=true'
 app t 'Monitor' 'btop --x %U' 'Terminal=true'
 correr apps.sh "1"
 es apps_filas 3 "$(wc -l <"$TMP/filas.1")"
-es apps_escapa 1 "$(grep -acF '<b>Tom &amp; &lt;Jerry&gt;</b>&#10;<small>Gato y ratón</small>' "$TMP/filas.1")"
+es apps_escapa 1 "$(grep -acF '<b>Tom &amp; &lt;Jerry&gt;</b>&#10;<span size="small" alpha="70%">Gato y ratón</span>' "$TMP/filas.1")"
+es apps_sin_detalle_una_linea 1 "$(tr '\0' '\n' <"$TMP/filas.1" | grep -cxF '<b>Abeja</b>')"
 es apps_icono 1 "$(tr '\0\037' '|=' <"$TMP/filas.1" | grep -cF '|icon=abeja')"
 correr apps.sh "0 2"
 es apps_abre_la_elegida tom "$(cat "$TMP/log")"
-correr apps.sh "0 1"
+correr apps.sh "0 2"
 es apps_de_terminal 'kitty -e btop --x|' "$(cat "$TMP/log")"
+# las que más abres, primero; Tom y Monitor llevan una vez cada una
+correr apps.sh "0 0" # empatadas: Monitor, Tom, Abeja
+correr apps.sh "1"
+es apps_por_uso "Monitor Tom Abeja" "$(tr '\0' '\n' <"$TMP/filas.1" | sed -n 's/^<b>\(\w*\).*/\1/p' | xargs)"
 correr apps.sh "24"
 es apps_riel 24 $rc
 
@@ -71,6 +76,7 @@ es emoji_tabla "si 0" "$([ "$(wc -l <"$M/emoji.tsv")" -gt 1000 ] && echo si) $(a
 es emoji_en_espanol 1 "$(grep -P '^😂\t' "$M/emoji.tsv" | grep -c risa)"
 n=$(grep -nP '^😂\t' "$M/emoji.tsv" | cut -d: -f1)
 correr emoji.sh "0 $((n - 1))"
+es emoji_se_busca_por_termino 1 "$(sed -n "${n}p" "$TMP/filas.1" | tr '\0\037' '\n\n' | grep -A1 -x meta | grep -c risa)"
 es emoji_copia_y_escribe $'wl-copy |😂\nwtype 😂|' "$(cat "$TMP/log")"
 correr emoji.sh "22 5"
 es emoji_riel "22 " "$rc $(cat "$TMP/log")"
@@ -78,6 +84,7 @@ es emoji_riel "22 " "$rc $(cat "$TMP/log")"
 # --- portapapeles ---
 cat >"$TMP/bin/cliphist" <<'F'
 #!/bin/bash
+[ "$1" != -preview-width ] || shift 2
 case $1 in
   list) printf '9\tuno\n8\tTom & <b>"Jerry"</b>\n7\ttres\n' ;;
   decode) echo "decode $(cat)" >>"$TMP/log"; printf 'CONTENIDO' ;;
@@ -102,21 +109,25 @@ es portapapeles_riel "20 " "$rc $(cat "$TMP/log")"
 # imágenes: miniatura en la fila, caché que se limpia y Ctrl+V también en terminales
 cat >"$TMP/bin/cliphist" <<'F'
 #!/bin/bash
+[ "$1" != -preview-width ] || shift 2
 case $1 in
-  list) printf '9\t[[ binary data 212 KiB png 1920x1080 ]]\n8\ta <b>\n' ;;
+  list) printf '9\t[[ binary data 212 KiB png 1920x1080 ]]\n8\ta <b> uno dos tres cuatro cinco seis siete ocho nueve diez\n' ;;
   decode) l=$(cat); echo "decode ${l%%$'\t'*}" >>"$TMP/log"; printf 'PNG' ;;
 esac
 F
 mini="$TMP/run/hypr-portapapeles"; export XDG_RUNTIME_DIR="$TMP/run"; chmod 700 "$TMP/run" 2>/dev/null
 mkdir -p "$mini"; echo vieja >"$mini/3-vieja"
 CLASE=kitty correr portapapeles.sh "0 0"
+tr '\n\036' '\v\n' <"$TMP/filas.1" >"$TMP/f"; mv "$TMP/f" "$TMP/filas.1" # una entrada por línea; \v donde se parte
 es imagen_se_pega_con_ctrl_v 'wtype -M ctrl v|' "$(tail -1 "$TMP/log")"
 es imagen_fila "Imagen · 1920x1080 · 212 KiB · png" "$(head -1 "$TMP/filas.1" | tr '\0' '\n' | head -1)"
 icono=$(head -1 "$TMP/filas.1" | tr '\0\037' '\n\n' | tail -1)
 es imagen_miniatura "PNG 700" "$(cat "$icono" 2>/dev/null) $(stat -c %a "$mini")"
-es texto_sin_escapar_de_mas 'a <b>' "$(sed -n 2p "$TMP/filas.1" | tr '\0' '\n' | head -1)"
+es texto_se_busca_entero 1 "$(sed -n 2p "$TMP/filas.1" | tr '\0\037' '\n\n' | grep -A1 -x meta | grep -c 'seis siete ocho nueve diez')"
+es texto_sin_escapar_de_mas $'a <b> uno dos tres cuatro cinco\vseis siete ocho nueve diez' "$(sed -n 2p "$TMP/filas.1" | tr '\0' '\n' | head -1)"
 es cache_limpia 1 "$(ls "$mini" | wc -l)"
 es miniaturas_fuera_del_disco no "$([ -e "$TMP/home/.cache/hypr-rofi/portapapeles" ] && echo si || echo no)"
+es texto_sin_icono 0 "$(sed -n 2p "$TMP/filas.1" | tr '\0' '\n' | grep -c '^icon')"
 correr portapapeles.sh "1"
 es miniatura_en_cache "" "$(cat "$TMP/log")"
 
@@ -144,13 +155,13 @@ correr sesion.sh "0 2" "0 1"; es salir_confirmado 'hyprctl dispatch hl.dsp.exit(
 printf '#!/bin/bash\necho '"'"'[{"id":2,"app_name":"Claude","summary":"A & B","body":"<i>dos\\nlíneas"},{"id":1,"app_name":"x","summary":"Uno","body":""}]'"'"'\n' >"$TMP/bin/makoctl"
 chmod +x "$TMP/bin/makoctl"
 correr notificaciones.sh "1"
-es notificaciones_filas '<b>A &amp; B</b>&#10;<small>Claude · &lt;i&gt;dos líneas</small>|<b>Uno</b>&#10;<small>x</small>|' "$(tr '\n' '|' <"$TMP/filas.1")"
+es notificaciones_filas '<b>A &amp; B</b>&#10;<span size="small" alpha="70%">Claude · &lt;i&gt;dos líneas</span>|<b>Uno</b>&#10;<span size="small" alpha="70%">x</span>|' "$(tr '\n' '|' <"$TMP/filas.1")"
 printf '#!/bin/bash\nexit 1\n' >"$TMP/bin/makoctl"
 correr notificaciones.sh "1"
 es sin_mako_avisa "0 1" "$(ls "$TMP"/filas.* 2>/dev/null | wc -l) $(grep -c '^notify-send' "$TMP/log")"
 
 # --- multimedia ---
-printf 'PNG' >"$TMP/portada.png"
+magick -size 60x20 xc:red "$TMP/portada.png"
 cat >"$TMP/bin/playerctl" <<'F'
 #!/bin/bash
 case $1 in
@@ -165,6 +176,7 @@ es media_controles $'playerctl next\nplayerctl play-pause' "$(cat "$TMP/log")"
 es media_sigue_abierto_en_su_boton "1 2 1" "$(for i in 1 2 3; do grep -x -A1 -e -selected-row "$TMP/args.$i" | tail -1; done | xargs)"
 es media_escapa 1 "$(grep -c '<b>Tú &amp; &lt;yo&gt;</b>' "$TMP/args.1")"
 es media_portada 1 "$(grep -c "url(\"$TMP/home/.cache/hypr-rofi/portada/" "$TMP/args.1")"
+es media_portada_cuadrada 1 "$(magick identify -format '%[fx:w==h]' "$TMP"/home/.cache/hypr-rofi/portada/*)"
 SIN_MUSICA=1 correr media.sh "1"
 es media_sin_reproductor "0 1" "$(ls "$TMP"/filas.* 2>/dev/null | wc -l) $(grep -c '^notify-send' "$TMP/log")"
 

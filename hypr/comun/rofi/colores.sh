@@ -12,6 +12,8 @@ trap 'rm -f "$tmp"' EXIT
 jq -r '
   .colours as $c
   | "* {",
+    # los esquemas viejos de caelestia no traen este, y su contenedor es claro
+    "    on-tertiary-container: #\($c.onTertiaryContainer // $c.surface);",
     ("primary onPrimary primaryContainer onPrimaryContainer secondary
       tertiary onTertiary tertiaryContainer surface surfaceContainer
       surfaceContainerHigh surfaceContainerHighest onSurface
