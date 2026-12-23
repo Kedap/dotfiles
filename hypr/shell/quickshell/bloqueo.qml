@@ -6,8 +6,10 @@ import QtQuick.Effects
 import M3Shapes
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.Mpris
 import Quickshell.Services.Pam
 import Quickshell.Wayland
+import Quickshell.Widgets
 
 ShellRoot {
     id: estado
@@ -18,6 +20,15 @@ ShellRoot {
     property bool saliendo: false
     property bool mayusculas: false
     property string distribucion: ""
+    property string info: ""       // batería, modo y agentes
+    property int antes: -1         // notificaciones recibidas antes de bloquear
+    property int nuevas: 0
+    readonly property bool lab: Quickshell.env("HYPR_PERFIL") === "lab"
+    readonly property var reproductor: {
+        if (!lab) return null;
+        const con = Mpris.players.values.filter(p => p.trackTitle);
+        return con.find(p => p.isPlaying) ?? con[0] ?? null;
+    }
     readonly property bool comprobando: pam.active
     readonly property Colores tema: Colores {}
     // Polígonos de Material 3 y corazones, en otro orden en cada bloqueo
@@ -64,6 +75,25 @@ ShellRoot {
         }
     }
     Timer { interval: 700; running: true; repeat: true; triggeredOnStart: true; onTriggered: teclado.running = true }
+    Process {
+        id: consulta
+        command: [Quickshell.shellPath("../bin/bloqueo-info.sh")]
+        stdout: StdioCollector { onStreamFinished: estado.info = text.trim() }
+    }
+    Timer { interval: 5000; running: true; repeat: true; triggeredOnStart: true; onTriggered: consulta.running = true }
+    Process { // sin isla no responde y no se muestra nada
+        id: avisos
+        command: ["quickshell", "-p", Quickshell.shellPath("isla.qml"), "ipc", "call", "isla", "recibidas"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (!/^\d+\s*$/.test(text)) return;
+                const n = parseInt(text);
+                if (estado.antes < 0 || n < estado.antes) estado.antes = n; // la isla pudo reiniciarse
+                estado.nuevas = n - estado.antes;
+            }
+        }
+    }
+    Timer { interval: 10000; running: estado.lab; repeat: true; triggeredOnStart: true; onTriggered: avisos.running = true }
     SystemClock { id: reloj; precision: SystemClock.Minutes }
 
     WlSessionLock {
@@ -111,7 +141,7 @@ ShellRoot {
                 scale: !listo ? 0.95 : estado.saliendo ? 1.05 : 1
                 Behavior on opacity { NumberAnimation { duration: 240 } }
                 Behavior on scale { NumberAnimation { duration: 500; easing.type: Easing.OutCubic } }
-                MouseArea { anchors.fill: parent; cursorShape: Qt.BlankCursor; onClicked: todo.forceActiveFocus() }
+                MouseArea { anchors.fill: parent; cursorShape: estado.reproductor ? Qt.ArrowCursor : Qt.BlankCursor; onClicked: todo.forceActiveFocus() }
 
                 Column {
                     anchors.centerIn: parent
@@ -213,7 +243,61 @@ ShellRoot {
                         font.pixelSize: 16
                     }
                 }
-                Letra { anchors { bottom: parent.bottom; bottomMargin: 26 } text: estado.distribucion; color: estado.tema.suave; font.pixelSize: 14 }
+
+                component Boton: Text {
+                    id: boton
+                    signal pulsado
+                    color: estado.tema.texto
+                    opacity: enabled ? (zona.containsMouse ? 0.7 : 1) : 0.35
+                    scale: zona.pressed ? 0.85 : 1
+                    Behavior on scale { NumberAnimation { duration: 120 } }
+                    width: 40; height: 44
+                    horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+                    font { family: "CaskaydiaCove Nerd Font Propo"; pixelSize: 22 }
+                    MouseArea { id: zona; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: boton.pulsado() }
+                }
+
+                Column {
+                    anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 26 }
+                    spacing: 10
+                    Rectangle {
+                        id: musica
+                        readonly property var p: estado.reproductor
+                        visible: p !== null
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: cancion.width + 26; height: 64; radius: 32
+                        color: estado.tema.fondo
+                        Row {
+                            id: cancion
+                            x: 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 12
+                            ClippingRectangle {
+                                width: 44; height: 44; radius: 22
+                                color: estado.tema.alto
+                                Text { anchors.centerIn: parent; text: "󰝚"; color: estado.tema.suave; font { family: "CaskaydiaCove Nerd Font Propo"; pixelSize: 20 } }
+                                Image { anchors.fill: parent; source: musica.p?.trackArtUrl ?? ""; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize { width: 88; height: 88 } }
+                            }
+                            Column {
+                                anchors.verticalCenter: parent.verticalCenter
+                                Letra { anchors.horizontalCenter: undefined; width: Math.min(implicitWidth, 240); elide: Text.ElideRight; text: musica.p?.trackTitle ?? ""; font.pixelSize: 15 }
+                                Letra { anchors.horizontalCenter: undefined; width: Math.min(implicitWidth, 240); elide: Text.ElideRight; visible: text !== ""; text: musica.p?.trackArtist ?? ""; color: estado.tema.suave; font.pixelSize: 13 }
+                            }
+                            Row {
+                                Boton { text: "󰒮"; enabled: !!musica.p?.canGoPrevious; onPulsado: musica.p.previous() }
+                                Boton { text: musica.p?.isPlaying ? "󰏤" : "󰐊"; onPulsado: musica.p.togglePlaying() }
+                                Boton { text: "󰒭"; enabled: !!musica.p?.canGoNext; onPulsado: musica.p.next() }
+                            }
+                        }
+                    }
+                    Item { width: 1; height: 6; visible: musica.visible }
+                    Letra {
+                        text: [estado.info, estado.nuevas > 0 ? "󰂚   " + estado.nuevas + (estado.nuevas === 1 ? " nueva" : " nuevas") : ""].filter(x => x).join("    ")
+                        visible: text !== ""
+                        color: estado.tema.suave; font.pixelSize: 16
+                    }
+                    Letra { text: estado.distribucion; color: estado.tema.suave; font.pixelSize: 14 }
+                }
             }
         }
     }

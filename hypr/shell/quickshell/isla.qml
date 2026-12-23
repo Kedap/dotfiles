@@ -15,6 +15,7 @@ ShellRoot {
     property var cola: []          // notificaciones por mostrar; la primera está en pantalla
     readonly property var aviso: cola[0] ?? null
     property var historial: []     // copias: la original se cierra al salir de pantalla
+    property int recibidas: 0      // en toda la sesión; el bloqueo cuenta las nuevas
     property bool silencio: false
     property string abierto: ""    // "", "media" o "historial"
     property string pantalla: ""   // monitor donde se abrió
@@ -43,6 +44,7 @@ ShellRoot {
         imageSupported: true
         onNotification: n => {
             n.tracked = true;
+            estado.recibidas++;
             const i = estado.icono(n);
             estado.historial = [{
                 titulo: n.summary, texto: n.body, app: n.appName, hora: new Date(),
@@ -57,6 +59,7 @@ ShellRoot {
     IpcHandler {
         target: "isla"
         function borrar(): void { estado.historial = []; for (const n of [...estado.cola]) n.dismiss(); }
+        function recibidas(): int { return estado.recibidas; }
         function historial(): void { estado.abrir("historial", estado.enfocada); }
         function media(): void { estado.abrir("media", estado.enfocada); }
         function silencio(): bool { return estado.silencio = !estado.silencio; }

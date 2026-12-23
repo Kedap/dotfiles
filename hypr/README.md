@@ -59,7 +59,7 @@ anterior. En todos, Escape cierra y Enter sin resultados no hace nada.
 | `emoji` | lo copia y lo escribe (busca en español, con o sin tildes) |
 | `bitwarden` | copia la contraseña |
 | `portapapeles` | pega la entrada, sea texto o imagen, con vista previa; Alt+D la borra |
-| `sesion` | bloquear, suspender, salir, reiniciar o apagar; los tres últimos piden confirmación |
+| `sesion` | bloquear, suspender, Despierto (lab y lite), salir, reiniciar o apagar; los tres últimos piden confirmación |
 | `captura` (Print) | una tecla por opción: `a` área, `v` ventana, `p` esta pantalla, `e` todo el escritorio, `r` repetir la última área |
 | `notificaciones` | historial (solo con mako; el lab usa la isla) |
 
@@ -177,13 +177,23 @@ La tabla está al principio de `shell/especiales.lua`: clase de la ventana y ord
 que la abre. Hoy, comunicación abre Thunderbird y WhatsApp Web, y música,
 YouTube Music.
 
+### Despierto
+
+Para leer, presentar o ver algo largo: la pantalla no se apaga ni se bloquea sola y el
+equipo no se duerme. Se enciende en el menú de sesión (Ctrl+Alt+Supr) y sale una taza
+en la barra; un clic en ella, o «Dejar dormir» en el menú, lo apaga. También termina al
+cerrar la sesión o al elegir Suspender. Cerrar la tapa sigue suspendiendo la laptop.
+
 ### Bloqueo
 
 La pantalla se bloquea a los 5 minutos y antes de suspender; se apaga a los 5:30.
-No suspende sola. Muestra tu foto (`~/.face`) y la distribución del teclado. En el
-lab cada letra entra como un polígono distinto (`shell/quickshell/bloqueo.qml`, con
+No suspende sola. Muestra tu foto (`~/.face`), la distribución del teclado y una línea con la
+batería, el modo activo y cuántos agentes esperan o terminaron. En el lab añade la
+canción con sus controles y el número de notificaciones nuevas, nunca su contenido.
+
+Cada letra entra como un polígono distinto (`shell/quickshell/bloqueo.qml`, con
 `qt6-m3shapes`). Si Quickshell no carga o se cae, la pantalla sigue cerrada y entra
-hyprlock, que es también el de la lite. Si algo se atasca: Ctrl+Alt+F3, inicia sesión
+hyprlock, que es también el que se usa sin Quickshell. Si algo se atasca: Ctrl+Alt+F3, inicia sesión
 y `pkill -f bloqueo.qml` te deja en hyprlock.
 
 ### Barra

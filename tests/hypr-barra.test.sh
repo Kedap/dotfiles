@@ -54,6 +54,44 @@ es boveda_bloquear "rbw lock|pkill -RTMIN+8 -x waybar" "$(paste -sd'|' "$TMP/log
 for p in bash env jq; do ln -s "$(command -v $p)" "$TMP/sin/$p"; done
 es boveda_sin_rbw '""' "$(PATH="$TMP/sin" "$BIN/boveda.sh" | jq -c .text)"
 
+# --- modo Despierto (systemd-inhibit falso: ejecuta la orden que recibe) ---
+printf '#!/bin/bash\n[ -z "$NEGADO" ] || exit 1\necho "inhibe $1 $2" >>"$TMP/log"\nwhile [ "${1#--}" != "$1" ]; do shift; done; "$@"\n' >"$TMP/bin/systemd-inhibit"
+printf '#!/bin/sh\necho "aviso $1" >>"$TMP/log"\n' >"$TMP/bin/notify-send"
+chmod +x "$TMP/bin/"*
+sleep 60 & falsa=$! # hace de Hyprland
+mkdir -p "$TMP/run/hypr/s"; echo $falsa >"$TMP/run/hypr/s/hyprland.lock"
+modo() { XDG_RUNTIME_DIR="$TMP/run" HYPRLAND_INSTANCE_SIGNATURE=s "$BIN/modo.sh" "$@"; }
+clase() { modo | jq -r '.class // "-"'; }
+: >"$TMP/log"
+es modo_apagado - "$(clase)"
+modo despierto; es despierto_encendido "despierto" "$(clase)"
+es despierto_inhibe "inhibe --what=idle:sleep --who=Despierto|pkill -RTMIN+9 -x waybar" "$(paste -sd'|' "$TMP/log")"
+primero=$(cut -d' ' -f1 "$TMP/run/hypr-modo-s"); modo despierto
+es despierto_no_se_duplica "despierto 1" "$(clase) $(kill -0 "$primero" 2>/dev/null; echo $?)"
+ultimo=$(cut -d' ' -f1 "$TMP/run/hypr-modo-s"); modo no; sleep .2
+es despierto_apagado "- vacío" "$(clase) $(pgrep -g "$ultimo" >/dev/null && echo quedan || echo vacío)"
+: >"$TMP/log"; NEGADO=1 modo despierto
+es despierto_negado_avisa "- 1" "$(clase) $(grep -c '^aviso' "$TMP/log")"
+echo "$$ despierto" >"$TMP/run/hypr-modo-s"; modo no # un PID reutilizado no es nuestro
+es modo_no_mata_ajenos "- vivo" "$(clase) vivo"
+modo despierto; kill $falsa; wait $falsa 2>/dev/null; sleep 1.5
+es despierto_acaba_con_la_sesion - "$(clase)"
+
+# --- línea de la pantalla de bloqueo ---
+mkdir -p "$TMP/bat/BAT1"; echo 24 >"$TMP/bat/BAT1/capacity"; echo Discharging >"$TMP/bat/BAT1/status"
+info() { BATERIAS=${1-$TMP/bat} XDG_RUNTIME_DIR="$TMP/run" HYPRLAND_INSTANCE_SIGNATURE=s "$BIN/bloqueo-info.sh"; }
+for i in 0 1 2 3; do pon "${P[i]}" working Claude; done
+es info_bateria "󰁹  24 %" "$(info)"
+echo Charging >"$TMP/bat/BAT1/status"; es info_cargando "󰂄  24 %" "$(info)"
+es info_sin_bateria "" "$(info "$TMP/nada")"
+pon "${P[0]}" blocked 'secreto'; pon "${P[1]}" done Codex; pon "${P[2]}" done Codex
+es info_agentes_sin_nombres "󰚩   1 espera, 2 terminaron" "$(info "$TMP/nada")"
+pon "${P[0]}" working Claude; pon "${P[1]}" working Claude
+es info_agente_termino "󰚩   1 terminó" "$(info "$TMP/nada")"
+sleep 60 & falsa=$!; echo $falsa >"$TMP/run/hypr/s/hyprland.lock"; modo despierto
+es info_modo "󰂄  24 %    󰅶   Despierto    󰚩   1 terminó" "$(info)"
+modo no; kill $falsa
+
 # --- configuración ---
 es config_valida ok "$(ROOT=$ROOT python3 - 2>&1 <<'PY'
 import json, os, re

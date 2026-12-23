@@ -3,7 +3,7 @@
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 TMP=$(mktemp -d)
 export TMP
-unset HYPR_PERFIL
+unset HYPR_PERFIL # sin perfil no se usa Quickshell: nunca el bloqueo real
 trap 'rm -rf "$TMP"' EXIT
 exec </dev/null
 
@@ -25,6 +25,7 @@ es hyprlock_sin_comentarios_a_medias 0 "$(sed 's/^ *#.*//; s/##//g' "$CACHE/hypr
 es criticas_no_caducan 1 "$(sed -n '/^\[urgency=critical\]/,$p' "$CACHE/mako.conf" 2>/dev/null | grep -c '^default-timeout=0$')"
 es historial 1 "$(grep -c '^max-history=50$' "$CACHE/mako.conf" 2>/dev/null)"
 
+es hyprlock_muestra_el_estado 1 "$(grep -c 'cmd\[update:5000\] .*/bloqueo-info.sh' "$CACHE/hyprlock.conf" 2>/dev/null)"
 # --- hypridle ---
 es bloquea_antes_de_suspender "1 1" "$(grep -cE '^ *before_sleep_cmd = loginctl lock-session' "$IDLE") $(grep -cE '^ *inhibit_sleep = 3' "$IDLE")"
 es tiempos "300 loginctl lock-session|330 hyprctl dispatch 'hl.dsp.dpms({ action = \"off\" })'" "$(awk -F' = ' '/^ *timeout/{t=$2} /^ *on-timeout/{sub(/^[^=]*= /,""); print t" "$0}' "$IDLE" | paste -sd'|')"
@@ -52,6 +53,6 @@ qs 'sleep 1; exit 42'; bloquear home >/dev/null 2>&1 & sleep .4
 XDG_RUNTIME_DIR="$TMP" HOME="$TMP/home" PATH="$TMP/bin:$PATH" "$ROOT/hypr/shell/bin/bloquear.sh"; wait
 es lab_no_bloquea_dos_veces 1 "$(grep -c . "$TMP/log")"
 rm "$TMP/bin/quickshell"; es lab_sin_quickshell "hyprlock" "$(QUICKSHELL=no-existe bloquear home 2>&1 | cut -d' ' -f1)"
-export HYPR_PERFIL=lite; qs 'exit 0'; es lite_usa_hyprlock "hyprlock" "$(bloquear home 2>&1 | cut -d' ' -f1)"
+export HYPR_PERFIL=lite; qs 'exit 42'; es lite_quickshell_si_lo_hay "quickshell" "$(bloquear home 2>&1 | cut -d' ' -f1)"
 
 exit $fails

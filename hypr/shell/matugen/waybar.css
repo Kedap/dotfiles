@@ -41,7 +41,7 @@ window#waybar { background: transparent; }
 .module { padding: 0 6px; min-height: 38px; color: @onSurfaceVariant; }
 
 /* Los dibujos están en waybar/iconos; bin/fondo.sh los pone junto a este archivo con los colores del fondo */
-#custom-distro, #custom-agentes, #custom-boveda, #memory, #pulseaudio, #network, #battery,
+#custom-distro, #custom-modo, #custom-agentes, #custom-boveda, #memory, #pulseaudio, #network, #battery,
 #workspaces button {
   background-position: center;
   background-repeat: no-repeat;
@@ -96,6 +96,7 @@ window#waybar { background: transparent; }
 #network { background-image: url("iconos/wifi.svg"); min-width: 24px; }
 #network.ethernet { background-image: url("iconos/cable.svg"); }
 #network.disconnected { background-image: url("iconos/sin-red.svg"); }
+#custom-modo.despierto { background-image: url("iconos/taza.svg"); min-width: 24px; }
 #custom-boveda { min-width: 22px; }
 #custom-boveda.abierta { background-image: url("iconos/candado-abierto.svg"); }
 #custom-boveda.cerrada { background-image: url("iconos/candado-cerrado.svg"); }

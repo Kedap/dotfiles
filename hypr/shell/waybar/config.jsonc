@@ -8,7 +8,7 @@
   "reload_style_on_change": false,
   "modules-left": ["custom/distro", "hyprland/workspaces"],
   "modules-center": ["clock", "mpris"],
-  "modules-right": ["custom/agentes", "custom/boveda", "memory", "pulseaudio", "network", "battery"],
+  "modules-right": ["custom/modo", "custom/agentes", "custom/boveda", "memory", "pulseaudio", "network", "battery"],
 
   "custom/distro": {
     "format": " ",
@@ -49,6 +49,15 @@
     "tooltip": false,
     "on-click": "$DOTFILES/hypr/comun/rofi/menu.sh media",
     "on-click-middle": "playerctl play-pause"
+  },
+
+  // Despierto: sale solo mientras está activo
+  "custom/modo": {
+    "exec": "$DOTFILES/hypr/shell/bin/modo.sh",
+    "return-type": "json",
+    "interval": 60,
+    "signal": 9,
+    "on-click": "$DOTFILES/hypr/shell/bin/modo.sh no"
   },
 
   "custom/agentes": {

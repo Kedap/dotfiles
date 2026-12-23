@@ -123,6 +123,15 @@ es miniatura_en_cache "" "$(cat "$TMP/log")"
 correr sesion.sh "0 0"; es sesion_bloquear 'loginctl lock-session' "$(cat "$TMP/log")"
 printf '#!/bin/bash\necho "hyprlock" >>"$TMP/log"\n' >"$TMP/bin/hyprlock"; printf '#!/bin/bash\nexit 1\n' >"$TMP/bin/pidof"; chmod +x "$TMP/bin/"{hyprlock,pidof}
 HYPR_PERFIL=lab correr sesion.sh "0 0"; es sesion_bloquear_lab 'hyprlock' "$(cat "$TMP/log")"
+mkdir -p "$TMP/run/hypr/s"; sleep 60 & echo $! >"$TMP/run/hypr/s/hyprland.lock"
+printf '#!/bin/bash\necho "inhibe $1" >>"$TMP/log"; sleep 60\n' >"$TMP/bin/systemd-inhibit"; printf '#!/bin/sh\n:\n' >"$TMP/bin/pkill"; chmod +x "$TMP/bin/"*
+en_lab() { XDG_RUNTIME_DIR="$TMP/run" HYPRLAND_INSTANCE_SIGNATURE=s HYPR_PERFIL=lab correr sesion.sh "$@"; }
+en_lab "0 2"; es sesion_despierto 'inhibe --what=idle:sleep' "$(cat "$TMP/log")"
+es sesion_despierto_se_puede_apagar 1 "$(en_lab 1; grep -c 'Dejar dormir' "$TMP/filas.1")"
+en_lab "0 1"; es sesion_suspender_apaga_el_modo "systemctl suspend no" "$(cat "$TMP/log") $([ -e "$TMP/run/hypr-modo-s" ] && echo si || echo no)"
+en_lab "0 5" "0 1"; es lab_apagar 'systemctl poweroff' "$(cat "$TMP/log")"
+kill %% 2>/dev/null
+correr sesion.sh "1"; es caelestia_sin_despierto 5 "$(wc -l <"$TMP/filas.1")"
 correr sesion.sh "0 1"; es sesion_suspender 'systemctl suspend' "$(cat "$TMP/log")"
 correr sesion.sh "0 4" "0 0"; es apagar_cancelado "" "$(cat "$TMP/log")"
 correr sesion.sh "0 4" "1"; es apagar_escape "" "$(cat "$TMP/log")"

@@ -7,13 +7,20 @@ preparar_colores
 
 nombres=(Bloquear Suspender Salir Reiniciar Apagar)
 iconos=(󰌾 󰒲 󰍃 󰜉 󰐥)
+modo="$AQUI/../../shell/bin/modo.sh"
+if [ -n "${HYPR_PERFIL:-}" ]; then # caelestia trae el suyo
+  despierto=Despierto
+  if [ "$("$modo" | jq -r '.class // ""')" = despierto ]; then despierto='Dejar dormir'; fi
+  nombres=(Bloquear Suspender "$despierto" Salir Reiniciar Apagar)
+  iconos=(󰌾 󰒲 󰅶 󰍃 󰜉 󰐥)
+fi
 fila() { printf "%s  <span font='Google Sans Flex,Rubik 12'>%s</span>\n" "$1" "$2"; }
 
 i=$(for n in "${!nombres[@]}"; do fila "${iconos[n]}" "${nombres[n]}"; done |
-  elegir sesion -p Sesión -markup-rows) || exit $?
+  elegir sesion -p Sesión -markup-rows -theme-str "listview { lines: ${#nombres[@]}; }") || exit $?
 accion=${nombres[i]}
 
-if [ "$i" -ge 2 ]; then
+if [[ $accion =~ ^(Salir|Reiniciar|Apagar)$ ]]; then
   seguro=$({ fila 󰜺 Cancelar; fila "${iconos[i]}" "$accion"; } |
     elegir sesion -p "¿$accion?" -markup-rows -mesg 'Se cerrarán todas tus ventanas.') || exit $?
   [ "$seguro" = 1 ] || exit 0
@@ -24,7 +31,11 @@ case $accion in
     # En el lab, directo: sin hypridle, loginctl no bloquea nada
     if [ -n "${HYPR_PERFIL:-}" ]; then exec "$AQUI/../../shell/bin/bloquear.sh"; fi
     loginctl lock-session ;;
-  Suspender) systemctl suspend ;;
+  Suspender)
+    if [ -n "${HYPR_PERFIL:-}" ]; then "$modo" no; fi # Despierto no dejaría
+    systemctl suspend ;;
+  Despierto) "$modo" despierto ;;
+  'Dejar dormir') "$modo" no ;;
   Salir) hyprctl dispatch 'hl.dsp.exit()' ;;
   Reiniciar) systemctl reboot ;;
   Apagar) systemctl poweroff ;;

@@ -3,10 +3,12 @@
 # peor aspecto, pero siempre bloquea.
 pidof hyprlock >/dev/null && exit 0
 
-# En el lab bloquea Quickshell. Sale con 42 solo al desbloquear: si no carga, se cae
+export DOTFILES="${DOTFILES:-$(cd "$(dirname "$(readlink -f "$0")")/../../.." && pwd)}" # para bloqueo-info.sh
+
+# Con Quickshell (solo gasta memoria mientras está bloqueada). Sale con 42 solo al desbloquear: si no carga, se cae
 # o lo cierran, Hyprland mantiene la pantalla cerrada y sigue hyprlock.
 qs=${QUICKSHELL:-quickshell}
-if [ "${HYPR_PERFIL:-}" = lab ] && command -v "$qs" >/dev/null; then
+if [ -n "${HYPR_PERFIL:-}" ] && command -v "$qs" >/dev/null; then
   exec 9>"${XDG_RUNTIME_DIR:-/tmp}/hypr-bloqueo-${HYPRLAND_INSTANCE_SIGNATURE:-x}"
   flock -n 9 || exit 0 # ya está bloqueada
   "$qs" -p "$(dirname "$(readlink -f "$0")")/../quickshell/bloqueo.qml"

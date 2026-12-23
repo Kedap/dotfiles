@@ -270,6 +270,8 @@ compartidas, así que el límite de 100 MB de la lite se mide en Pss.
 
 ### Modos de energía (lab y lite)
 
+Despierto está hecho (`shell/bin/modo.sh`); Mochila va con la lite en la laptop.
+
 Dos modos que se encienden a mano y se apagan solos al cerrar la sesión. Mientras uno
 está activo, la barra muestra su icono, y un clic lo apaga. Se encienden desde el menú
 de sesión (Ctrl+Alt+Supr). Uno excluye al otro.
@@ -316,11 +318,11 @@ Tres niveles. Ninguno muestra el contenido de las notificaciones.
 |---|---|---|---|
 | Hora, fecha, foto, distribución, Bloq Mayús | sí | sí (hecho) | sí (hecho) |
 | Letras como polígonos animados | sí | sí (hecho) | si hay Quickshell: solo gasta memoria con la pantalla bloqueada |
-| Batería | sí | propuesto | propuesto |
-| Agentes: cuántos esperan o terminaron | no | propuesto | propuesto |
-| Modo Despierto o Mochila activo | no | propuesto | propuesto |
-| Canción y controles | sí | propuesto | no |
-| Número de notificaciones | con contenido | propuesto, solo el número | no |
+| Batería | sí | sí (hecho) | sí (hecho) |
+| Agentes: cuántos esperan o terminaron | no | sí (hecho) | sí (hecho) |
+| Modo Despierto o Mochila activo | no | sí (hecho) | sí (hecho) |
+| Canción y controles | sí | sí (hecho) | no |
+| Número de notificaciones | con contenido | sí, solo el número (hecho) | no |
 | Clima, recursos, ficha del sistema | sí | no | no |
 
 ### rofi: lanzador, Bitwarden y portapapeles (lab y lite; Bitwarden también en caelestia)

@@ -128,7 +128,7 @@ local function atajos()
 
         color = d.exec_cmd("hyprpicker -a"),
         bloquear = d.exec_cmd(DOTFILES .. "/hypr/shell/bin/bloquear.sh"),
-        suspender = d.exec_cmd("systemctl suspend"),
+        suspender = d.exec_cmd(DOTFILES .. "/hypr/shell/bin/modo.sh no; systemctl suspend"),
 
         media_pausa = d.exec_cmd("playerctl play-pause"),
         media_siguiente = d.exec_cmd("playerctl next"),
