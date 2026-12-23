@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Pruebas del fondo, los colores y el arranque del lab (matugen real; lo demás, simulado).
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+TMP=$(mktemp -d)
+export TMP DOTFILES=$ROOT HYPRLAND_INSTANCE_SIGNATURE=prueba
+trap 'rm -rf "$TMP"' EXIT
+
+exec </dev/null
+fails=0
+es() { # nombre esperado obtenido
+  if [ "$2" = "$3" ]; then echo "ok    $1"; else
+    echo "FAIL  $1"; printf '      esperado: %q\n      obtenido: %q\n' "$2" "$3"; fails=$((fails + 1)); fi
+}
+mkdir -p "$TMP"/{bin,home,run/hypr/prueba,fotos/diurno,fotos/nocturno}
+SOCK="$TMP/run/hypr/prueba/.socket.sock"
+CACHE="$TMP/home/.cache/hypr-shell"
+for p in caelestia hyprctl makoctl pkill swaybg waybar mako hypridle gammastep mpris-proxy wl-paste gnome-keyring-daemon notify-send fondo; do
+  printf '#!/bin/bash\necho "%s $*" >>"$TMP/log"\n' $p >"$TMP/bin/$p"
+done
+printf '#!/bin/bash\n[ "$1" = +%%H ] && echo "$HORA" || exec /usr/bin/date "$@"\n' >"$TMP/bin/date"
+# al segundo sueño la sesión ya terminó
+printf '#!/bin/bash\n[ "$1" = 2 ] || rm -f "%s"\n/usr/bin/sleep .2\n' "$SOCK" >"$TMP/bin/sleep"
+chmod +x "$TMP/bin/"*
+con() { HOME="$TMP/home" XDG_RUNTIME_DIR="$TMP/run" PATH="$TMP/bin:$PATH" timeout 20 "$@"; }
+socket() { python3 -c 'import socket,sys; socket.socket(socket.AF_UNIX).bind(sys.argv[1])' "$SOCK"; }
+
+# --- ciclo ---
+: >"$TMP/log"; socket
+HORA=12 con timeout 5 fish "$ROOT/hypr/comun/wallpaper.fish" /w 10800; rc=$?
+es ciclo_termina_con_su_sesion 0 $rc
+es caelestia_por_defecto 'caelestia wallpaper -r /w/diurno' "$(cat "$TMP/log")"
+: >"$TMP/log"; rm -f "$SOCK"; socket
+HORA=22 con fish "$ROOT/hypr/comun/wallpaper.fish" /w 10800 fondo x
+es ciclo_otro_comando 'fondo x /w/nocturno' "$(cat "$TMP/log")"
+rm "$TMP/bin/sleep"
+
+# --- fondo y colores ---
+magick -size 200x120 gradient:'#aa3344'-'#221111' "$TMP/fotos/diurno/a b.png"
+: >"$TMP/log"
+con "$ROOT/hypr/shell/bin/fondo.sh" "$TMP/fotos/diurno" >/dev/null 2>"$TMP/err"; rc=$?
+es fondo_ok 0 $rc
+es esquema_valido 0 "$(con "$ROOT/hypr/comun/rofi/colores.sh" "$CACHE/esquema.json" "$TMP/c.rasi" 2>&1; echo $?)"
+es colores_lua "string 6" "$(lua -e "local c = dofile('$CACHE/colores.lua') print(type(c.primary), #c.primary)" 2>&1 | tr '\t' ' ')"
+es sin_marcas_por_resolver "" "$(grep -l '{{' "$CACHE"/*.* 2>/dev/null)"
+es fondo_actual "$TMP/fotos/diurno/a b.png" "$(readlink "$CACHE/fondo")"
+es fondo_en_pantalla 1 "$(grep -c "^swaybg .*a b.png" "$TMP/log")"
+es fondo_avisa_a_todos 3 "$(grep -c -e '^hyprctl reload' -e '^makoctl reload' -e '^pkill .*USR2.*waybar' "$TMP/log")"
+
+antes=$(cat "$CACHE/esquema.json" | sha1sum); echo no soy una imagen >"$TMP/fotos/mala.png"
+con "$ROOT/hypr/shell/bin/fondo.sh" "$TMP/fotos/mala.png" >/dev/null 2>&1; rc=$?
+es imagen_rota "1 $antes $TMP/fotos/diurno/a b.png" "$rc $(cat "$CACHE/esquema.json" | sha1sum) $(readlink "$CACHE/fondo")"
+con "$ROOT/hypr/shell/bin/fondo.sh" "$TMP/fotos/nocturno" >/dev/null 2>&1; es carpeta_vacia 1 $?
+: >"$TMP/log"; con "$ROOT/hypr/shell/bin/fondo.sh" '#33aa55' >/dev/null 2>&1; rc=$?
+es solo_color "0 0 si" "$rc $(grep -c ^swaybg "$TMP/log") $([ "$antes" != "$(cat "$CACHE/esquema.json" | sha1sum)" ] && echo si)"
+
+# --- arranque ---
+: >"$TMP/log"; con "$ROOT/hypr/shell/bin/arranque.sh" >/dev/null 2>&1; rc=$?; sleep .5
+es arranque "0 waybar mako hypridle gammastep mpris-proxy wl-paste gnome-keyring-daemon" "$rc $(for p in waybar mako hypridle gammastep mpris-proxy wl-paste gnome-keyring-daemon; do grep -q "^$p " "$TMP/log" && printf '%s ' $p; done | sed 's/ $//')"
+: >"$TMP/log"; HYPR_SIN_SERVICIOS=1 con "$ROOT/hypr/shell/bin/arranque.sh" >/dev/null 2>&1; sleep .5
+es sin_servicios "2 0" "$(grep -c -e '^waybar ' -e '^mako ' "$TMP/log") $(grep -c -e '^hypridle' -e '^wl-paste' -e '^gnome-keyring' -e '^gammastep' "$TMP/log")"
+mkdir "$TMP/pocos"; for p in bash env sh cat dirname readlink mkdir sleep fish date; do ln -s "$(command -v $p)" "$TMP/pocos/$p"; done
+HOME="$TMP/vacio" XDG_RUNTIME_DIR="$TMP/run" timeout 20 env PATH="$TMP/pocos" "$ROOT/hypr/shell/bin/arranque.sh" >/dev/null 2>"$TMP/err"; rc=$?
+es sin_programas "0 1 1" "$rc $(grep -c 'falta waybar' "$TMP/err") $(grep -c 'falta mako' "$TMP/err")"
+
+exit $fails

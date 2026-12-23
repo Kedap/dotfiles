@@ -207,4 +207,5 @@ return function(perfil)
     teclado()
     atajos()
     reglas()
+    hl.on("hyprland.start", function() hl.exec_cmd(DOTFILES .. "/hypr/shell/bin/arranque.sh") end)
 end

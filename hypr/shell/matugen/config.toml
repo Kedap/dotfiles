@@ -1,0 +1,10 @@
+# Plantillas del lab y la lite. Las usa bin/fondo.sh.
+[config]
+
+[templates.esquema]
+input_path = './esquema.json'
+output_path = '~/.cache/hypr-shell/esquema.json'
+
+[templates.hyprland]
+input_path = './colores.lua'
+output_path = '~/.cache/hypr-shell/colores.lua'

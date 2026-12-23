@@ -2,10 +2,11 @@
 
 # Cycles the wallpaper on an interval, picking randomly from a day or
 # night subfolder of the given wallpapers directory based on the
-# current local hour.
+# current local hour. An optional command replaces "caelestia wallpaper -r";
+# it receives the subfolder as its last argument.
 
 if test (count $argv) -lt 1
-    echo 'Usage: ./wallpaper-cycle.fish <wallpapers-dir> [interval-seconds]'
+    echo 'Usage: ./wallpaper-cycle.fish <wallpapers-dir> [interval-seconds] [command...]'
     exit 1
 end
 
@@ -15,16 +16,27 @@ if test (count $argv) -ge 2
     set interval $argv[2]
 end
 
+set -l setter caelestia wallpaper -r
+if test (count $argv) -ge 3
+    set setter $argv[3..]
+end
+
+# Outlives its session otherwise, and would paint over the next one.
+function session_alive
+    set -q HYPRLAND_INSTANCE_SIGNATURE; or return 0
+    test -S $XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket.sock
+end
+
 sleep 2
 
-while true
+while session_alive
     set -l hour (date +%H)
     set -l period nocturno
     if test $hour -ge 8; and test $hour -lt 18
         set period diurno
     end
 
-    caelestia wallpaper -r $base_dir/$period
+    $setter $base_dir/$period
 
     sleep $interval
 end
