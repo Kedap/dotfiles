@@ -58,6 +58,7 @@ El correo y el servidor quedan solo en la config local de rbw; no se versionan.
 | Tecla | Hace |
 | --- | --- |
 | Enter | escribe usuario, Tab y contraseña |
+| Clic en una fila | lo mismo que Enter; un clic fuera cierra |
 | Alt+1 / Alt+2 / Alt+3 | escribe usuario / contraseña / TOTP |
 | Alt+C | copia la contraseña; se borra a los 30 s y no entra en cliphist |
 | Alt+S | sincroniza con el servidor |

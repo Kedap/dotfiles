@@ -5,6 +5,10 @@
 
 configuration {
     show-icons: false;
+    /* Un clic elige la fila. Sin hover-select: el puntero en reposo podría
+     * cambiar la selección y Enter escribiría otra contraseña. */
+    me-select-entry: "";
+    me-accept-entry: "MousePrimary";
     /* Dvorak: r baja, t sube, igual que Super+r/t */
     kb-transpose-chars: ""; /* libera Control+t */
     kb-row-down: "Down,Control+r,Control+n";
