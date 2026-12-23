@@ -46,8 +46,27 @@ local function test_vars_caelestia_coinciden()
     end
 end
 
+-- Hyprland resuelve los atajos con la distribución global, no con la del
+-- teclado. Con excepciones por teclado, sin resolve_binds_by_sym el Corne
+-- escribe bien pero sus atajos se traducen a Dvorak dos veces.
+local function test_atajos_siguen_a_cada_teclado()
+    local input, excepciones = {}, 0
+    local function nada() return setmetatable({}, { __index = function() return nada end }) end
+    _G.hl = {
+        config = function(c) for k, v in pairs(c.input or {}) do input[k] = v end end,
+        device = function(d) if d.kb_variant ~= input.kb_variant then excepciones = excepciones + 1 end end,
+        bind = nada, on = nada, exec_cmd = nada,
+        dsp = { exec_cmd = nada, focus = nada, window = { move = nada } },
+    }
+    dofile(raiz .. "/hypr/caelestia/hypr-user.lua")
+    _G.hl = nil
+    assert(excepciones > 0, "esperaba teclados con distribución propia")
+    assert(input.resolve_binds_by_sym == true, "falta input.resolve_binds_by_sym = true")
+end
+
 test_teclas_unicas()
 test_aplicar_subconjunto()
 test_tecla()
 test_vars_caelestia_coinciden()
+test_atajos_siguen_a_cada_teclado()
 print("OK")

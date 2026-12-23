@@ -9,6 +9,9 @@ hl.config({
     input = {
         kb_layout  = "latam",
         kb_variant = "dvorak",
+        -- Cada atajo sigue la distribución del teclado que lo pulsa. Sin esto
+        -- los atajos del Corne se traducirían a Dvorak dos veces.
+        resolve_binds_by_sym = true,
     },
 })
 
