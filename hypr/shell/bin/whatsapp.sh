@@ -14,4 +14,5 @@ user_pref("privacy.clearOnShutdown.offlineApps", false);
 user_pref("browser.aboutwelcome.enabled", false);
 user_pref("browser.shell.checkDefaultBrowser", false);
 JS
-MOZ_APP_REMOTINGNAME=whatsapp exec librewolf --no-remote --name whatsapp --profile "$perfil" "${1:-https://web.whatsapp.com}"
+# Permite enfocar el buscador por AT-SPI solo en esta instancia de LibreWolf.
+GNOME_ACCESSIBILITY=1 MOZ_APP_REMOTINGNAME=whatsapp exec librewolf --no-remote --name whatsapp --profile "$perfil" "${1:-https://web.whatsapp.com}"
