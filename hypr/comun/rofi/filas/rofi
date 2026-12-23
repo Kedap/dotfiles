@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# rofi-rbw llama a este "rofi" (bitwarden.sh lo pone primero en PATH).
+# Escapa los nombres, que rofi-rbw manda sin escapar (un "&" rompe la fila),
+# y convierte "<b>nombre</b>  usuario  carpeta" en una fila de dos líneas.
+# El orden y el número de filas no cambian: rofi-rbw usa el índice.
+sed -E 's/&/\&amp;/g; s/</\&lt;/g
+  s|^&lt;b>(.*)&lt;/b> *|<b>\1</b>\x01|
+  s/ +$//
+  :a; s/(\x01.*[^ ])  +/\1 · /; ta
+  s|\x01(.*)|\x01<small>\1</small>|' |
+  tr '\n\001' '\0\n' |
+  "${ROFI_REAL:-/usr/bin/rofi}" "$@" -sep '\0' -eh 2

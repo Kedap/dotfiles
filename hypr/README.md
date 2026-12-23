@@ -25,6 +25,30 @@ El instalador enlaza los tres archivos en `~/.config/caelestia/`. Si ya había u
 archivo real, lo renombra a `<archivo>.respaldo-FECHA`. Correrlo otra vez no
 cambia nada.
 
+## Bitwarden (Super+B)
+
+```sh
+sudo pacman -S rofi rbw rofi-rbw wtype
+rbw config set email TU_CORREO
+rbw config set base_url https://TU_SERVIDOR
+rbw config set lock_timeout 900
+rbw config set pinentry pinentry-gnome3
+rbw login && rbw sync
+```
+
+El correo y el servidor quedan solo en la config local de rbw; no se versionan.
+
+| Tecla | Hace |
+| --- | --- |
+| Enter | escribe usuario, Tab y contraseña |
+| Alt+1 / Alt+2 / Alt+3 | escribe usuario / contraseña / TOTP |
+| Alt+C | copia la contraseña; se borra a los 30 s y no entra en cliphist |
+| Alt+S | sincroniza con el servidor |
+| Ctrl+R / Ctrl+T | baja / sube en la lista |
+
+Si la entrada tiene TOTP, al escribir la contraseña rofi-rbw copia el código al
+portapapeles, para pegarlo en el paso siguiente.
+
 ## Volver atrás
 
 ```sh
