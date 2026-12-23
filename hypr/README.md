@@ -232,11 +232,19 @@ nmcli connection modify NOMBRE connection.autoconnect yes connection.autoconnect
 # Los hooks de los agentes usan esta ruta
 mkdir -p ~/.local/bin && ln -sf "$PWD/home/.local/bin/tmux-agent" ~/.local/bin/tmux-agent
 # Avisos: elige un tema largo e imposible de adivinar; quien lo sepa puede leerlos
-mkdir -p ~/.config/tmux-agent && echo 'url = "https://ntfy.sh/TU-TEMA"' > ~/.config/tmux-agent/ntfy.curl
+mkdir -p ~/.config/tmux-agent
+echo "url = \"https://ntfy.sh/agentes-$(head -c 15 /dev/urandom | base32 | tr A-Z a-z)\"" > ~/.config/tmux-agent/ntfy.curl
 chmod 600 ~/.config/tmux-agent/ntfy.curl
 ```
 
-En el teléfono, instala ntfy y suscríbete al mismo tema. `hypr/shell/bin/modo.sh revisar`
+El nombre del tema funciona como contraseña: no lo publiques. En el teléfono, instala ntfy y
+suscríbete al mismo tema; en Android basta con escanear este código:
+
+```sh
+sed -n 's/^url = "https\(.*\)"$/ntfy\1/p' ~/.config/tmux-agent/ntfy.curl | tr -d '\n' | qrencode -t ansiutf8
+```
+
+ `hypr/shell/bin/modo.sh revisar`
 lo prueba todo sin activar nada.
 
 `mochila-mode on 30` (`home/.local/bin/`) es aparte: ignora la tapa durante unos minutos y
