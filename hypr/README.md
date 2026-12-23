@@ -11,7 +11,7 @@ Diseño: `docs/superpowers/specs/2026-12-22-hyprland-tres-perfiles-design.md`.
 - `comun/`: lo compartido por los tres perfiles (tabla de atajos `atajos.lua`, `teclado.lua`, rofi, wallpaper).
 - `shell/`: el escritorio del lab y la lite (Hyprland, barra, notificaciones, bloqueo, colores).
 - `sesiones/`: las entradas del lab y la lite para la pantalla de inicio.
-- `caelestia/`: `hypr-user.lua`, `hypr-vars.lua` y `shell.json`, que caelestia lee desde `~/.config/caelestia/`.
+- `caelestia/`: `hypr-user.lua`, `hypr-vars.lua`, `shell.json` y `cli.json` (qué abren comunicación y música), que caelestia lee desde `~/.config/caelestia/`.
 
 Los scripts y `hypr-user.lua` buscan el repo en `$DOTFILES`; si no está definida,
 en `~/Documentos/repos/dotfiles`.
@@ -60,11 +60,16 @@ anterior. En todos, Escape cierra y Enter sin resultados no hace nada.
 | `bitwarden` | copia la contraseña |
 | `portapapeles` | pega la entrada, sea texto o imagen, con vista previa; Alt+D la borra |
 | `sesion` | bloquear, suspender, Despierto (lab y lite), salir, reiniciar o apagar; los tres últimos piden confirmación |
-| `captura` (Print) | una tecla por opción: `a` área, `v` ventana, `p` esta pantalla, `e` todo el escritorio, `r` repetir la última área |
+| `captura` (Print) | una tecla por opción: `a` área, `v` ventana, `p` esta pantalla, `e` todo el escritorio, `r` repetir la última área; `g` grabar un área, `t` esta pantalla, `s` con sonido |
 | `notificaciones` | historial (solo con mako; el lab usa la isla) |
 
 Las capturas se copian y se guardan en `Imágenes/Capturas de pantalla`. Al elegir
 un área, un clic sin arrastrar toma la ventana de debajo.
+
+Las grabaciones van a `Vídeos/Grabaciones` y, al terminar, el archivo queda copiado para
+pegarlo en un chat. Se terminan con Print y `g`, o con un clic en el punto rojo de la barra
+(lab y lite). Necesitan `gpu-screen-recorder`; sin él, el menú no las ofrece. En Fedora no lo
+pone `instalar.sh`: falta elegir de dónde sacarlo.
 
 Necesitan además `python-gobject`, `libqalculate`, `cliphist`, `wtype`,
 `grim`, `slurp` e `hyprpicker`. Los iconos de

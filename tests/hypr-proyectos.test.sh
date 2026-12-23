@@ -19,6 +19,8 @@ es listar $'a\nb.c\ncon espacio' "$("$PROYECTOS" --listar "$R")"
 es sesion_punto b_c "$("$PROYECTOS" --nombre-sesion b.c)"
 es sesion_dos_puntos x_y "$("$PROYECTOS" --nombre-sesion x:y)"
 
+mkdir -p "$R/b_c/.git"; es sesion_sin_choques "b_c b_c_" "$(HOME="$TMP/home" "$PROYECTOS" --nombre-sesion b_c) $(HOME="$TMP/home" "$PROYECTOS" --nombre-sesion b.c)"; rmdir "$R/b_c/.git" "$R/b_c"
+
 # Elegir una fila abre kitty en la sesión y la ruta de ESE repo.
 mkdir -p "$TMP/bin"
 printf '#!/bin/sh\ncat >/dev/null\n[ -n "$ELEGIR" ] || exit 1\necho "$ELEGIR"\n' >"$TMP/bin/rofi"

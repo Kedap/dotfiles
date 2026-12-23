@@ -17,7 +17,7 @@ done
 
 DEST="$HOME_DIR/.config/caelestia"
 mkdir -p "$DEST"
-for a in hypr-user.lua hypr-vars.lua shell.json; do
+for a in hypr-user.lua hypr-vars.lua shell.json cli.json; do
   origen="$REPO/$a"
   destino="$DEST/$a"
   enlazado=

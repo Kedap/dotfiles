@@ -12,6 +12,8 @@ while :; do
   esac
   "$AQUI/$modo.sh"
   rc=$?
+  # Desde un atajo nadie ve los errores de rofi (65) ni de los guiones (126, 127)
+  if [ $rc -ge 64 ] && [ $rc -lt 128 ]; then notify-send -u critical "No se pudo abrir el menú" "$modo terminó con el error $rc" || true; fi
   if [ $rc -lt 20 ] || [ $rc -gt 27 ]; then exit $rc; fi
   if [ $rc -le 25 ]; then modo=${riel[rc - 20]}; continue; fi
   # Ctrl+Tab y Ctrl+Shift+Tab; desde un modo fuera del riel se entra por la punta

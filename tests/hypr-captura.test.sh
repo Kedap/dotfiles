@@ -84,4 +84,35 @@ correr "" "11 0" "0 1"; es ventana_elegida 'grim -g 10,20 300x200' "$(head -1 "$
 correr "" "11 0" "1"; es ventana_cancelada "0 " "$(fotos) $(log)"
 correr "" "24 0"; es riel 24 $rc
 
+# --- grabación --- (g t s = códigos 15-17)
+cat >"$TMP/bin/gpu-screen-recorder" <<'F'
+#!/bin/bash
+echo "gsr $*" >>"$TMP/log"; [ -z "$ROTO" ] || { echo "sin codificador" >&2; exit 1; }
+trap 'echo VIDEO >"${!#}"; exit 0' INT
+while :; do sleep .1; done
+F
+printf '#!/bin/bash\necho "pkill $*" >>"$TMP/log"\n' >"$TMP/bin/pkill"
+printf '#!/bin/bash\necho "aviso $*" >>"$TMP/log"\n' >"$TMP/bin/notify-send"
+chmod +x "$TMP/bin/"*
+videos() { find "$TMP/home/Imagenes/Grabaciones" -name '*.mp4' 2>/dev/null | wc -l; }
+grabando() { HOME="$TMP/home" XDG_RUNTIME_DIR="$TMP/run" PATH="$TMP/bin:$PATH" "$CAP" estado | jq -r '.class // "-"'; }
+sin_borrar() { : >"$TMP/log"; HOME="$TMP/home" XDG_RUNTIME_DIR="$TMP/run" PATH="$TMP/bin:$PATH" timeout 15 "$CAP" $1 >/dev/null 2>"$TMP/err"; rc=$?; sleep .2; }
+
+es sin_grabar - "$(grabando)"
+sin_borrar detener; es detener_sin_grabar "0 0" "$rc $(grep -c aviso "$TMP/log")"
+AREA='5,-6 70x80' correr grabar-area
+es graba_area "1 grabando" "$(grep -c -- '^gsr -w region -region 70x80+5+-6 ' "$TMP/log") $(grabando)"
+es sin_sonido_salvo_que_lo_pidas 0 "$(grep -c -- ' -a ' "$TMP/log")"
+es avisa_a_la_barra 1 "$(grep -c 'pkill -RTMIN+10 -x waybar' "$TMP/log")"
+sin_borrar grabar; es no_graba_dos_a_la_vez "0 0 grabando" "$rc $(grep -c ^gsr "$TMP/log") $(grabando)"
+sin_borrar detener
+es detener_guarda "0 1 - VIDEO" "$rc $(videos) $(grabando) $(cat "$TMP/home/Imagenes/Grabaciones/"*.mp4)"
+es detener_copia_y_avisa "1 1" "$(grep -c 'wl-copy --type text/uri-list file:///.*mp4' "$TMP/log") $(grep -c '^aviso .*Grabación' "$TMP/log")"
+correr "" "17 0"; es graba_pantalla_con_sonido 1 "$(grep -c -- '^gsr -w B .*-a default_output' "$TMP/log")"
+sin_borrar ""; es menu_ofrece_detener 1 "$(printf '15 0\n' >"$TMP/guion"; rm -f "$TMP/n"; sin_borrar ""; grep -c 'Detener' "$TMP/filas.1")"
+es menu_g_detiene - "$(grabando)"
+ROTO=1 correr grabar; es grabacion_fallida "1 - 1" "$rc $(grabando) $(grep -c '^aviso .*sin codificador' "$TMP/log")"
+correr grabar-area; es area_cancelada_no_graba "0 -" "$(grep -c ^gsr "$TMP/log") $(grabando)"
+echo "$$ x" >"$TMP/run/hypr-grabacion"; sin_borrar detener; es pid_ajeno - "$(grabando)"
+
 exit $fails

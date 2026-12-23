@@ -31,7 +31,7 @@ navegador, pegar en WhatsApp desde el historial y tener los atajos de caelestia
   ajustes, no copiando archivos.
 - Lite: menos de **100 MB** de RAM en reposo para barra, isla, notificaciones y
   fondo juntos (sin contar Hyprland). Caelestia ocupa hoy unos 340 MB. **El límite
-  manda:** si la isla de eww lo rompe, la lite usa la alternativa con mako (ver
+  manda:** si la isla lo rompe, la lite usa la alternativa con mako (ver
   "Isla de notificaciones").
 - Caelestia recibe solo cambios por sus archivos oficiales de usuario.
 - La parte visual del lab y la lite se siente de la familia de caelestia
@@ -57,10 +57,8 @@ navegador, pegar en WhatsApp desde el historial y tener los atajos de caelestia
 
 - Hyprland 0.57.2 se configura en Lua (`hyprland.lua`); 0.57 ya no lee `.conf`.
   Hyprland ≥ 0.55 requiere Lua 5.5, y Fedora trae 5.4: hay que usar un COPR.
-  Candidatos: `nett00n/hyprland` (también empaqueta eww),
-  `ashbuk/Hyprland-Fedora`, `sdegler/hyprland`. **Verificar al empezar** que el
-  elegido publica ≥ 0.57 para la versión de Fedora de cada máquina, y que eww
-  está disponible (de ese COPR o de `axeld/eww`).
+  Se usa `lionheartp/Hyprland`, que publica 0.57 para Fedora 44 y 45 (comprobado el
+  2026-12-23) y también trae Quickshell.
 - `start-hyprland -- --config <ruta>/hyprland.lua` carga otra configuración
   (wiki de Hyprland, "Configuring > Core"). Esto permite el lab como sesión
   separada, y abrirlo anidado dentro de una ventana de la sesión de caelestia.
@@ -111,11 +109,12 @@ navegador, pegar en WhatsApp desde el historial y tener los atajos de caelestia
   ligero. El usuario lo propuso así para no arriesgar el caelestia que funciona y
   tener libertad para experimentar.
 
-Dentro del lab y la lite se eligió un **híbrido waybar + eww**. waybar dibuja las
+Dentro del lab y la lite se eligió un **híbrido waybar + Quickshell** (el diseño
+original decía eww). waybar dibuja las
 islas laterales con módulos ya hechos, y Pac-Man sale de sus iconos por estado,
-sin scripts. eww dibuja solo la isla central, porque el morph de las
+sin scripts. Quickshell dibuja solo la isla central, porque el morph de las
 notificaciones necesita que reloj y notificación sean el mismo widget. La
-alternativa "todo en eww" se descartó por la cantidad de scripts propios que
+alternativa "todo en un solo programa" se descartó por la cantidad de scripts propios que
 requiere; queda abierta si más adelante se quiere animar a Pac-Man.
 
 ## Diseño
@@ -137,10 +136,10 @@ hypr/
 │   ├── lab.lua            # entrada del lab: perfil = "lab"
 │   ├── lite.lua           # entrada de la lite: perfil = "lite"
 │   ├── waybar/            # islas laterales
-│   ├── eww/               # isla central (reloj + notificaciones)
+│   ├── quickshell/        # isla central (reloj + notificaciones)
 │   ├── mako/              # notificaciones (sin ventana propia, ver abajo)
 │   ├── hyprlock/ hypridle/
-│   └── matugen/           # plantillas de colores para waybar, eww, mako, rofi, hyprlock
+│   └── matugen/           # plantillas de colores para waybar, quickshell, mako, rofi, hyprlock
 ├── caelestia/             # perfil caelestia (sustituye a caelestia/overwrites/)
 │   ├── hypr-user.lua      # carga comun/atajos.lua con acciones de caelestia
 │   ├── hypr-vars.lua
@@ -172,7 +171,7 @@ acción** (por ejemplo `"SUPER + B" → "bitwarden"`). Cada perfil entrega una t
   `caelestia clipboard`, etc. Solo se registran atajos que caelestia no define,
   o los que el usuario ya cambió (Ctrl+Super+L para el lanzador). Así no hay
   duplicados con `keybinds.lua` de caelestia.
-- Lab/lite: las mismas acciones apuntan a rofi, eww, hyprlock, grim/slurp, etc.
+- Lab/lite: las mismas acciones apuntan a rofi, hyprlock, grim/slurp, etc.
 
 Teclas: las mismas de `~/.config/hypr/variables.lua` de caelestia, con los
 cambios del usuario (`kbLauncher = CTRL + SUPER + L`). Atajo nuevo en los tres
@@ -207,7 +206,7 @@ fondo `surfaceContainer` al ~92 % y sombra neutra.
 - **Izquierda (waybar):** logo de la distro (Fedora en la lite; en el lab, el de
   CachyOS/Arch). Al hacer clic abre el lanzador. Después, los workspaces Pac-Man y
   el título de la ventana activa.
-- **Centro (eww):** reloj HH:MM y fecha corta. Es la isla de notificaciones (ver
+- **Centro (Quickshell):** reloj HH:MM y fecha corta. Es la isla de notificaciones (ver
   abajo).
 - **Derecha (waybar):** aviso de agentes, candado de Bitwarden, RAM usada,
   volumen, red y batería.
@@ -243,17 +242,17 @@ se encoge de vuelta. Para notificaciones críticas, el fondo pasa a
 `errorContainer`. Con varias seguidas, se encolan.
 
 - **mako** sigue siendo el servidor de notificaciones, pero no muestra ventana
-  propia. Pasa cada notificación a eww (por ejemplo con `on-notify`, o leyendo
-  `makoctl` desde un script). **El mecanismo lo elige el builder.**
+  propia cuando hay isla. Hoy la isla es a la vez el servidor de notificaciones, y
+  mako solo se usa donde no la hay.
 - Clic en la isla: abre la acción por defecto de la notificación, si la hay.
 - Con `prefers-reduced-motion` o en modo no molestar, la notificación aparece sin
   animación de tamaño.
-- Presupuesto en la lite: waybar + eww + mako + fondo < 100 MB (estimado 60–70).
+- Presupuesto en la lite: waybar + isla + mako + fondo < 100 MB (estimado 60–70).
   Es criterio de aceptación. Por eso hay que construir desde el principio un ajuste
   `notificaciones = "isla" | "tarjeta"`. "tarjeta" usa mako con ventana propia,
   arriba al centro, con la forma de la isla y la animación de capas de Hyprland
-  (aparece encima del reloj, sin eww). Si la medición de la lite pasa de 100 MB, la
-  lite usa "tarjeta" y no arranca eww. El lab siempre usa "isla".
+  (aparece encima del reloj, sin Quickshell). Si la medición de la lite pasa de 100 MB, la
+  lite usa "tarjeta" y no arranca la isla. El lab siempre usa "isla".
 - **Críticas:** la isla se queda abierta hasta que se descartan (clic o atajo).
 - **Historial:** modo "notificaciones" en rofi, con Super+Shift+N (ver la tabla
   Dvorak), con las notificaciones recientes de `makoctl history`. Ctrl+Alt+C las
@@ -352,7 +351,7 @@ mientras está abierto, así que no cuenta para el límite de RAM.
 ### Colores
 
 - Lab/lite: **matugen** genera Material You (tonal spot, modo oscuro) desde el
-  wallpaper actual y escribe las plantillas de waybar, eww, mako, rofi y hyprlock.
+  wallpaper actual y escribe las plantillas de waybar, Quickshell, mako, rofi y hyprlock.
   Se regenera al cambiar el fondo (el script día/noche lo dispara).
 - Caelestia: el tema de rofi lee `~/.local/state/caelestia/scheme.json`, por
   plantilla de caelestia o con un script que la convierte. **El método lo elige
@@ -388,7 +387,7 @@ usa una copia con instrucciones de sincronización en lugar de symlink.
 - Bloqueo: hyprlock (Super+L), con hypridle para bloquear antes de suspender.
 - Sesión: modo de rofi con bloquear, salir, suspender, reiniciar y apagar.
 - Capturas: grim + slurp → portapapeles (Print pantalla; Super+Shift+S región).
-  Grabación con wf-recorder: opcional, a criterio del builder.
+  Grabación con gpu-screen-recorder, en el mismo menú (hecha).
 - Color picker: hyprpicker.
 - Wallpaper: mismo script día/noche, con swaybg u otro fondo ligero.
 - Arranque: gnome-keyring, polkit, cliphist, gammastep y mpris-proxy, como en
@@ -473,7 +472,7 @@ regresar a la versión anterior de Hyprland o al COPR anterior.
 
 ## Paquetes por perfil (a verificar en cada distro)
 
-- Lab y lite: hyprland ≥ 0.57 (COPR en Fedora), waybar, eww, mako, rofi ≥ 2.0,
+- Lab y lite: hyprland ≥ 0.57 (COPR en Fedora), waybar, quickshell (con la isla), mako, rofi ≥ 2.0,
   rbw, rofi-rbw, wtype, cliphist, wl-clipboard, matugen, hyprlock, hypridle,
   grim, slurp, hyprpicker, swaybg (o equivalente), pinentry gráfico para rbw,
   fuentes Rubik + CaskaydiaCove Nerd Font.
@@ -495,7 +494,7 @@ método documentado (cargo o pipx) y se anota en el README.
 - Pac-Man: activo, con ventanas, vacío, urgente y special se ven como en la tabla.
 - Con `latam dvorak` (y `latam` en los teclados con Dvorak en firmware): Super+d/r/t/n mueven el foco, Super+Shift+D abre comunicación,
   y la capa de input-remapper escribe paréntesis, tilde y ç correctos.
-- Lite con `notificaciones = "tarjeta"`: eww no arranca y las notificaciones
+- Lite con `notificaciones = "tarjeta"`: la isla no arranca y las notificaciones
   siguen apareciendo.
 
 ## Decisiones menores (mías, tras la revisión del builder)
@@ -513,11 +512,10 @@ método documentado (cargo o pipx) y se anota en el README.
 ## Lo que queda al builder
 
 - Nombres finales de archivos y carpetas dentro de `hypr/`.
-- Cómo mako pasa las notificaciones a eww; cómo se encolan.
+- Cómo se encolan las notificaciones.
 - Cómo rofi toma los colores de caelestia.
 - Qué COPR usar en Fedora, después de verificar versiones.
 - Fondo de pantalla ligero (swaybg, hyprpaper u otro).
-- Grabación de pantalla en lab/lite (opcional).
 - Valores exactos de radios, tamaños y tiempos de animación, con los bocetos como
   referencia.
 

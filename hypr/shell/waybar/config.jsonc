@@ -8,7 +8,7 @@
   "reload_style_on_change": false,
   "modules-left": ["custom/distro", "hyprland/workspaces"],
   "modules-center": ["clock", "mpris"],
-  "modules-right": ["custom/modo", "custom/agentes", "custom/boveda", "memory", "pulseaudio", "network", "battery"],
+  "modules-right": ["custom/grabacion", "custom/modo", "custom/agentes", "custom/boveda", "memory", "pulseaudio", "network", "battery"],
 
   "custom/distro": {
     "format": " ",
@@ -49,6 +49,15 @@
     "tooltip": false,
     "on-click": "$DOTFILES/hypr/comun/rofi/menu.sh media",
     "on-click-middle": "playerctl play-pause"
+  },
+
+  // Sale solo mientras se graba la pantalla
+  "custom/grabacion": {
+    "exec": "$DOTFILES/hypr/comun/rofi/captura.sh estado",
+    "return-type": "json",
+    "interval": 10,
+    "signal": 10,
+    "on-click": "$DOTFILES/hypr/comun/rofi/captura.sh detener"
   },
 
   // Despierto: sale solo mientras está activo

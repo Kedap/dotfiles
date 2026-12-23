@@ -23,7 +23,8 @@ read -r rc salida <"$TMP/guion"; sed -i 1d "$TMP/guion"
 [ -n "$salida" ] && echo "$salida"
 exit "$rc"
 F
-printf '#!/bin/sh\nexit 0\n' | tee "$TMP/bin/rbw" "$TMP/bin/notify-send" "$TMP/bin/kitty" >/dev/null
+printf '#!/bin/sh\nexit 0\n' | tee "$TMP/bin/rbw" "$TMP/bin/kitty" >/dev/null
+printf '#!/bin/sh\necho "$*" >>"$TMP/avisos"\n' >"$TMP/bin/notify-send"
 printf '#!/bin/sh\n[ "$1" != list ] || printf "1\\tuno\\n"\n' >"$TMP/bin/cliphist"
 # rofi-rbw falso: llama a rofi (el de filas/) con su tema, como el real
 cat >"$TMP/bin/rofi-rbw" <<'F'
@@ -39,6 +40,9 @@ correr() { # modo, luego un "código salida" por apertura
 }
 abiertos() { tr '\n' ' ' <"$TMP/abiertos" 2>/dev/null; }
 
+# un fallo de rofi (65) no se queda callado; cancelar (1) sí
+correr proyectos "65"; es error_de_rofi_avisa 1 "$(grep -c 'proyectos.*65' "$TMP/avisos" 2>/dev/null)"
+rm -f "$TMP/avisos"; correr proyectos "1"; es cancelar_no_avisa no "$([ -e "$TMP/avisos" ] && echo si || echo no)"
 correr proyectos "24" "1"
 es clic_cambia_de_modo "proyectos bitwarden " "$(abiertos)"
 correr bitwarden "21" "1"

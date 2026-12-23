@@ -20,7 +20,7 @@ if command -v dnf >/dev/null; then
   command -v rofi-rbw >/dev/null || pipx install rofi-rbw
 elif command -v pacman >/dev/null; then
   sudo pacman -S --needed hyprland hyprlock hypridle hyprpicker hyprpolkitagent xdg-desktop-portal-hyprland matugen \
-    waybar mako rofi swaybg cliphist wl-clipboard wtype grim slurp rbw rofi-rbw gammastep playerctl jq \
+    waybar mako rofi swaybg cliphist wl-clipboard wtype grim slurp gpu-screen-recorder rbw rofi-rbw gammastep playerctl jq \
     imagemagick fzf fish kitty tmux libqalculate libnotify libpulse nm-connection-editor pavucontrol \
     brightnessctl python-gobject pinentry gnome-keyring btop thunar lua curl
 else

@@ -13,7 +13,11 @@ listar() {
     if [ -e "$d/.git" ]; then echo "${d##*/}"; fi
   done
 }
-nombre_sesion() { echo "${1//[.:]/_}"; } # tmux no admite . ni : en el nombre
+nombre_sesion() { # tmux no admite . ni : en el nombre; "a.b" no debe caer en la sesión de "a_b"
+  local n=${1//[.:]/_}
+  while [ "$n" != "$1" ] && [ -e "$REPOS/$n" ]; do n+=_; done
+  echo "$n"
+}
 
 case "${1:-}" in
   --listar) listar "${2:-$REPOS}"; exit ;;

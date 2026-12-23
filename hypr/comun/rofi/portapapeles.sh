@@ -6,7 +6,8 @@ AQUI=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 source "$AQUI/comun.sh"
 preparar_colores
 
-export MINIATURAS="$HOME/.cache/hypr-rofi/portapapeles"
+# En memoria: lo copiado no queda en el disco y desaparece al cerrar la sesión
+export MINIATURAS="${XDG_RUNTIME_DIR:-/tmp}/hypr-portapapeles"
 mkdir -p "$MINIATURAS"
 chmod 700 "$MINIATURAS"
 lista=$(mktemp)

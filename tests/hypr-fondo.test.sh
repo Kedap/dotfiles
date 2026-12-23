@@ -108,6 +108,7 @@ HYPR_PERFIL=lab isla no; es lab_sin_isla_si_la_quitas "config.jsonc mako" "$(arr
 isla quizas; es isla_opcion_rara "2 no" "$? $(cat "$TMP/home/.config/hypr-shell/isla")"
 (unset HYPRLAND_INSTANCE_SIGNATURE; isla si); es isla_fuera_de_hyprland "1 no" "$? $(cat "$TMP/home/.config/hypr-shell/isla")"
 rm "$TMP/home/.config/hypr-shell/isla"
+antes=$(readlink "$CACHE/fondo"); fondo --help; es lo_que_no_existe_no_es_un_fondo "1 $antes" "$? $(readlink "$CACHE/fondo")"
 es lab_sin_quickshell_usa_mako "config.jsonc mako" "$(QUICKSHELL=no-existe arrancado lab)"
 rm -f "$CACHE/mako.conf"; con "$ROOT/hypr/shell/bin/arranque.sh" >/dev/null 2>&1
 es regenera_lo_que_falte si "$([ -s "$CACHE/mako.conf" ] && echo si)"

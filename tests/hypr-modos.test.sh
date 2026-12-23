@@ -107,7 +107,7 @@ case $1 in
   decode) l=$(cat); echo "decode ${l%%$'\t'*}" >>"$TMP/log"; printf 'PNG' ;;
 esac
 F
-mini="$TMP/home/.cache/hypr-rofi/portapapeles"
+mini="$TMP/run/hypr-portapapeles"; export XDG_RUNTIME_DIR="$TMP/run"; chmod 700 "$TMP/run" 2>/dev/null
 mkdir -p "$mini"; echo vieja >"$mini/3-vieja"
 CLASE=kitty correr portapapeles.sh "0 0"
 es imagen_se_pega_con_ctrl_v 'wtype -M ctrl v|' "$(tail -1 "$TMP/log")"
@@ -116,6 +116,7 @@ icono=$(head -1 "$TMP/filas.1" | tr '\0\037' '\n\n' | tail -1)
 es imagen_miniatura "PNG 700" "$(cat "$icono" 2>/dev/null) $(stat -c %a "$mini")"
 es texto_sin_escapar_de_mas 'a <b>' "$(sed -n 2p "$TMP/filas.1" | tr '\0' '\n' | head -1)"
 es cache_limpia 1 "$(ls "$mini" | wc -l)"
+es miniaturas_fuera_del_disco no "$([ -e "$TMP/home/.cache/hypr-rofi/portapapeles" ] && echo si || echo no)"
 correr portapapeles.sh "1"
 es miniatura_en_cache "" "$(cat "$TMP/log")"
 

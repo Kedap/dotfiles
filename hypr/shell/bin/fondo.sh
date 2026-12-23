@@ -27,6 +27,8 @@ if [ -d "$ruta" ]; then
   [ ${#elegidas[@]} -gt 0 ] || { echo "fondo.sh: no hay imágenes en $ruta" >&2; exit 1; }
   ruta=${elegidas[0]}
   otra=${elegidas[1]:-$ruta}
+elif [[ $ruta != '#'* ]] && [ ! -f "$ruta" ]; then
+  echo "fondo.sh: no existe $ruta" >&2; exit 1
 fi
 if [ -n "$solo_bloqueo" ]; then bloqueo "$ruta" || exit 1; exit 0; fi
 

@@ -1,0 +1,28 @@
+{
+  "toggles": {
+    "communication": {
+      "discord": { "enable": false },
+      "thunderbird": {
+        "enable": true,
+        "match": [{ "class": "thunderbird" }, { "class": "Thunderbird" }],
+        "command": ["thunderbird"],
+        "move": true
+      },
+      "whatsapp": {
+        "enable": true,
+        "match": [{ "class": "whatsapp" }],
+        "command": ["sh", "-c", "exec \"${DOTFILES:-$HOME/Documentos/repos/dotfiles}/hypr/shell/bin/whatsapp.sh\""],
+        "move": true
+      }
+    },
+    "music": {
+      "spotify": { "enable": false },
+      "youtube-music": {
+        "enable": true,
+        "match": [{ "class": "youtube-music" }, { "class": "YouTube Music" }],
+        "command": ["youtube-music-desktop-app"],
+        "move": true
+      }
+    }
+  }
+}

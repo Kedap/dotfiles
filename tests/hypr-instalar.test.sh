@@ -9,7 +9,7 @@ fails=0
 ok() { echo "ok    $1"; }
 fail() { echo "FAIL  $1"; fails=$((fails + 1)); }
 destino() { echo "$1/.config/caelestia/$2"; }
-ARCHIVOS=(hypr-user.lua hypr-vars.lua shell.json)
+ARCHIVOS=(hypr-user.lua hypr-vars.lua shell.json cli.json)
 
 # instala_symlinks
 H="$TMP/vacio"; mkdir -p "$H"
@@ -19,6 +19,13 @@ for a in "${ARCHIVOS[@]}"; do
   [ "$(readlink "$(destino "$H" "$a")")" = "$ROOT/hypr/caelestia/$a" ] || bien=0
 done
 [ $bien = 1 ] && ok instala_symlinks || fail instala_symlinks
+
+# especiales_como_en_el_lab: caelestia abre las mismas apps que hypr/shell/especiales.lua
+abre() { jq -r ".toggles.$1 | to_entries[] | select(.value.enable) | .value.command | join(\" \")" "$ROOT/hypr/caelestia/cli.json" 2>/dev/null | xargs; }
+case "$(abre communication)|$(abre music)" in
+  *thunderbird*whatsapp.sh*'|youtube-music-desktop-app') ok especiales_como_en_el_lab ;;
+  *) fail "especiales_como_en_el_lab ($(abre communication)|$(abre music))" ;;
+esac
 
 # respalda_archivo_real
 H="$TMP/real"; mkdir -p "$H/.config/caelestia"

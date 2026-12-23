@@ -2,3 +2,5 @@
 @import "sesion.rasi"
 
 principal { children: [ titulo, listview ]; }
+/* Hasta ocho: cinco capturas y tres grabaciones */
+listview { lines: 8; fixed-height: false; }
