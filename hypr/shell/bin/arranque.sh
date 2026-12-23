@@ -28,9 +28,13 @@ if [ -z "${HYPR_SIN_SERVICIOS:-}" ]; then
   lanzar hypridle -c "$SHELL_DIR/hypridle.conf"
 fi
 
-# La primera vez no hay colores: la barra y los avisos los necesitan
-[ -e "$cache/esquema.json" ] || "$SHELL_DIR/bin/fondo.sh" '#7173ac' >/dev/null || true
-lanzar mako --config "$cache/mako.conf"
+# La primera vez, o tras añadir una plantilla, faltan archivos que mako y la barra necesitan
+for f in esquema.json waybar.css mako.conf hyprlock.conf; do
+  [ -s "$cache/$f" ] || { "$SHELL_DIR/bin/fondo.sh" '#7173ac' >/dev/null || true; break; }
+done
+# mako no lee el tema de iconos del sistema: el mismo del lanzador, y Adwaita de respaldo
+iconos="$HOME/.local/share/icons/Tela-dark:$HOME/.local/share/icons/Tela:/usr/share/icons/Tela-dark:/usr/share/icons/Tela:/usr/share/icons/Adwaita"
+lanzar mako --config "$cache/mako.conf" --icon-path "$iconos"
 lanzar waybar -c "$SHELL_DIR/waybar/config.jsonc" -s "$cache/waybar.css"
 
 if [ -d "$fondos" ]; then

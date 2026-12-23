@@ -61,6 +61,8 @@ es sin_mako_no_lo_llama 0 "$(grep -c ^makoctl "$TMP/log")"
 es arranque "0 waybar mako hypridle gammastep mpris-proxy wl-paste gnome-keyring-daemon" "$rc $(for p in waybar mako hypridle gammastep mpris-proxy wl-paste gnome-keyring-daemon; do grep -q "^$p " "$TMP/log" && printf '%s ' $p; done | sed 's/ $//')"
 : >"$TMP/log"; HYPR_SIN_SERVICIOS=1 con "$ROOT/hypr/shell/bin/arranque.sh" >/dev/null 2>&1; sleep .5
 es sin_servicios "2 0" "$(grep -c -e '^waybar ' -e '^mako ' "$TMP/log") $(grep -c -e '^hypridle' -e '^wl-paste' -e '^gnome-keyring' -e '^gammastep' "$TMP/log")"
+rm -f "$CACHE/mako.conf"; con "$ROOT/hypr/shell/bin/arranque.sh" >/dev/null 2>&1
+es regenera_lo_que_falte si "$([ -s "$CACHE/mako.conf" ] && echo si)"
 mkdir "$TMP/pocos"; for p in bash env sh cat dirname readlink mkdir sleep fish date; do ln -s "$(command -v $p)" "$TMP/pocos/$p"; done
 HOME="$TMP/vacio" XDG_RUNTIME_DIR="$TMP/run" timeout 20 env PATH="$TMP/pocos" "$ROOT/hypr/shell/bin/arranque.sh" >/dev/null 2>"$TMP/err"; rc=$?
 es sin_programas "0 1 1" "$rc $(grep -c 'falta waybar' "$TMP/err") $(grep -c 'falta mako' "$TMP/err")"

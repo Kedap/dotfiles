@@ -12,3 +12,11 @@ output_path = '~/.cache/hypr-shell/colores.lua'
 [templates.waybar]
 input_path = './waybar.css'
 output_path = '~/.cache/hypr-shell/waybar.css'
+
+[templates.mako]
+input_path = './mako.conf'
+output_path = '~/.cache/hypr-shell/mako.conf'
+
+[templates.hyprlock]
+input_path = './hyprlock.conf'
+output_path = '~/.cache/hypr-shell/hyprlock.conf'

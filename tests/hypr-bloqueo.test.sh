@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Pruebas de las notificaciones y el bloqueo del lab. No bloquea la pantalla: hyprlock es falso.
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+TMP=$(mktemp -d)
+export TMP
+trap 'rm -rf "$TMP"' EXIT
+exec </dev/null
+
+fails=0
+es() { # nombre esperado obtenido
+  if [ "$2" = "$3" ]; then echo "ok    $1"; else
+    echo "FAIL  $1"; printf '      esperado: %q\n      obtenido: %q\n' "$2" "$3"; fails=$((fails + 1)); fi
+}
+mkdir -p "$TMP/bin" "$TMP/home"
+CACHE="$TMP/home/.cache/hypr-shell"
+IDLE="$ROOT/hypr/shell/hypridle.conf"
+
+HOME="$TMP/home" matugen color hex '#7173ac' --config "$ROOT/hypr/shell/matugen/config.toml" --type scheme-tonal-spot --mode dark >/dev/null 2>&1
+for f in mako.conf hyprlock.conf; do
+  es "$f:sin_marcas" "si 0" "$([ -s "$CACHE/$f" ] && echo si) $(grep -c '{{' "$CACHE/$f" 2>/dev/null)"
+done
+# en hyprlang "#" empieza un comentario y cortaría el texto; "##" es un # literal
+es hyprlock_sin_comentarios_a_medias 0 "$(sed 's/^ *#.*//; s/##//g' "$CACHE/hyprlock.conf" 2>/dev/null | grep -c '"#\|=.*[^ ]#')"
+es criticas_no_caducan 1 "$(sed -n '/^\[urgency=critical\]/,$p' "$CACHE/mako.conf" 2>/dev/null | grep -c '^default-timeout=0$')"
+es historial 1 "$(grep -c '^max-history=50$' "$CACHE/mako.conf" 2>/dev/null)"
+
+# --- hypridle ---
+es bloquea_antes_de_suspender "1 1" "$(grep -cE '^ *before_sleep_cmd = loginctl lock-session' "$IDLE") $(grep -cE '^ *inhibit_sleep = 3' "$IDLE")"
+es tiempos "300 loginctl lock-session|330 hyprctl dispatch 'hl.dsp.dpms({ action = \"off\" })'" "$(awk -F' = ' '/^ *timeout/{t=$2} /^ *on-timeout/{sub(/^[^=]*= /,""); print t" "$0}' "$IDLE" | paste -sd'|')"
+es no_suspende_solo 0 "$(grep -c 'systemctl suspend' "$IDLE")"
+
+# --- bloquear.sh ---
+printf '#!/bin/bash\necho "hyprlock $*" >>"$TMP/log"\n' >"$TMP/bin/hyprlock"
+printf '#!/bin/bash\n[ -n "$YA" ]\n' >"$TMP/bin/pidof"
+chmod +x "$TMP/bin/"*
+bloquear() { : >"$TMP/log"; HOME="$TMP/$1" PATH="$TMP/bin:$PATH" "$ROOT/hypr/shell/bin/bloquear.sh"; cat "$TMP/log"; }
+es bloquea_con_su_config "hyprlock --config $CACHE/hyprlock.conf" "$(bloquear home 2>&1)"
+es bloquea_sin_colores "hyprlock --config /usr/share/hypr/hyprlock.conf" "$(bloquear vacio 2>&1)"
+es no_bloquea_dos_veces "" "$(YA=1 bloquear home 2>&1)"
+
+exit $fails

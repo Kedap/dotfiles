@@ -128,7 +128,7 @@ local function atajos()
         audio = d.exec_cmd("pavucontrol"),
 
         color = d.exec_cmd("hyprpicker -a"),
-        bloquear = d.exec_cmd("loginctl lock-session"),
+        bloquear = d.exec_cmd(DOTFILES .. "/hypr/shell/bin/bloquear.sh"),
         suspender = d.exec_cmd("systemctl suspend"),
 
         media_pausa = d.exec_cmd("playerctl play-pause"),
