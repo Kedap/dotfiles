@@ -40,4 +40,14 @@ cmp "$TMP/esperado" "$TMP/filas" && ok filas_dos_lineas || fail filas_dos_lineas
 # el código de salida indica qué atajo se pulsó: no se puede perder
 [ $rc = 12 ] && ok filas_conserva_codigo || fail "filas_conserva_codigo (rc=$rc)"
 
+# sin -no-custom, buscar algo inexistente y dar Enter devuelve -1, que rofi-rbw
+# toma como la última entrada: escribiría la contraseña de otra cuenta
+grep -qxF -- -no-custom "$TMP/args" && ok sin_coincidencia_no_elige || fail sin_coincidencia_no_elige
+
+# un esquema roto no deja Super+B muerto si ya hay colores
+echo '{}' >"$TMP/home/.local/state/caelestia/scheme.json"
+touch -d '+1 minute' "$TMP/home/.local/state/caelestia/scheme.json"
+correr 0
+[ -e "$TMP/rofi-rbw.log" ] && ok esquema_roto_abre_igual || fail esquema_roto_abre_igual
+
 exit $fails

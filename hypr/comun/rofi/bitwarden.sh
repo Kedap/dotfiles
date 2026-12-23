@@ -6,7 +6,7 @@ AQUI=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 
 esquema="$HOME/.local/state/caelestia/scheme.json"
 colores="$HOME/.cache/hypr-rofi/colores.rasi"
-if [ "$esquema" -nt "$colores" ]; then "$AQUI/colores.sh" "$esquema" "$colores"; fi
+if [ "$esquema" -nt "$colores" ]; then "$AQUI/colores.sh" "$esquema" "$colores" || [ -e "$colores" ]; fi # si falla, sirven los anteriores
 
 # Pide la contraseña maestra solo si la bóveda está bloqueada.
 rbw unlock || { notify-send -a Bitwarden "Bitwarden" "La bóveda sigue bloqueada"; exit 1; }

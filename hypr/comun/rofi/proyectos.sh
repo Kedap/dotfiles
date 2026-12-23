@@ -22,7 +22,7 @@ esac
 
 esquema="$HOME/.local/state/caelestia/scheme.json"
 colores="$HOME/.cache/hypr-rofi/colores.rasi"
-if [ "$esquema" -nt "$colores" ]; then "$AQUI/colores.sh" "$esquema" "$colores"; fi
+if [ "$esquema" -nt "$colores" ]; then "$AQUI/colores.sh" "$esquema" "$colores" || [ -e "$colores" ]; fi # si falla, sirven los anteriores
 
 mapfile -t repos < <(listar "$REPOS")
 i=$(for r in "${repos[@]}"; do
