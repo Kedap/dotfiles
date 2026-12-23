@@ -32,6 +32,7 @@ fi
 # Los iconos de la barra, con los pasteles de este fondo
 mkdir -p "$cache/iconos"
 for f in "$SHELL_DIR"/waybar/iconos/*.svg; do sed -f "$cache/iconos.sed" "$f" >"$cache/iconos/${f##*/}"; done
+if [ "${HYPR_PERFIL:-}" = lite ]; then cp "$cache/iconos/cerezas.svg" "$cache/iconos/logo.svg"; fi
 
 # Foto de perfil para el bloqueo, sin marco y con la silueta de galleta de Material 3
 if [ ~/.face -nt "$cache/avatar.png" ]; then

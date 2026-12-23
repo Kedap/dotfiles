@@ -223,6 +223,9 @@ mako y el reloj de waybar, como en la lite.
 | Clic en un aviso | abre la app si lo permite; si no, lo descarta (clic derecho, siempre) |
 | Escape o clic fuera | cierra el panel |
 
+`shell/bin/isla.sh si` o `no` la enciende o la quita al momento y lo recuerda en ese
+equipo (`~/.config/hypr-shell/isla`). Sin elegir: sí en el lab, no en la lite.
+
 Las críticas esperan un clic. Memoria con un monitor (Pss): 143 MB con la isla y
 33 MB con mako, contando barra y fondo.
 

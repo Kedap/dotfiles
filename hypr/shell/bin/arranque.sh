@@ -32,17 +32,7 @@ fi
 for f in esquema.json waybar.css mako.conf hyprlock.conf iconos.sed; do
   [ -s "$cache/$f" ] || { "$SHELL_DIR/bin/fondo.sh" '#7173ac' >/dev/null || true; break; }
 done
-# mako no lee el tema de iconos del sistema: el mismo del lanzador, y Adwaita de respaldo
-iconos="$HOME/.local/share/icons/Tela-dark:$HOME/.local/share/icons/Tela:/usr/share/icons/Tela-dark:/usr/share/icons/Tela:/usr/share/icons/Adwaita"
-# En el lab, la isla (Quickshell) es el reloj y las notificaciones; si no se puede, mako
-barra=config.jsonc
-if [ "${HYPR_PERFIL:-}" = lab ] && command -v "${QUICKSHELL:-quickshell}" >/dev/null; then
-  lanzar quickshell -p "$SHELL_DIR/quickshell/isla.qml"
-  barra=config-lab.jsonc
-else
-  lanzar mako --config "$cache/mako.conf" --icon-path "$iconos"
-fi
-lanzar waybar -c "$SHELL_DIR/waybar/$barra" -s "$cache/waybar.css"
+"$SHELL_DIR/bin/isla.sh" # barra y notificaciones
 
 if [ -d "$fondos" ]; then
   lanzar fish "$SHELL_DIR/../comun/wallpaper.fish" "$fondos" 10800 "$SHELL_DIR/bin/fondo.sh"

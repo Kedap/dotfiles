@@ -61,6 +61,8 @@ es imagen_rota "1 $antes $TMP/fotos/diurno/a b.png" "$rc $(cat "$CACHE/esquema.j
 con "$ROOT/hypr/shell/bin/fondo.sh" "$TMP/fotos/nocturno" >/dev/null 2>&1; es carpeta_vacia 1 $?
 : >"$TMP/log"; con "$ROOT/hypr/shell/bin/fondo.sh" '#33aa55' >/dev/null 2>&1; rc=$?
 es solo_color "0 0 si" "$rc $(grep -c ^swaybg "$TMP/log") $([ "$antes" != "$(cat "$CACHE/esquema.json" | sha1sum)" ] && echo si)"
+logo() { HYPR_PERFIL=$1 con "$ROOT/hypr/shell/bin/fondo.sh" '#33aa55' >/dev/null 2>&1; cmp -s "$CACHE/iconos/logo.svg" "$CACHE/iconos/cerezas.svg" && echo cerezas || echo fantasma; }
+es logo_por_perfil "cerezas fantasma" "$(logo lite) $(logo lab)"
 es iconos_siguen_al_fondo si "$([ -n "$rojo" ] && [ "$rojo" != "$(coral)" ] && echo si)"
 # makoctl sin mako se cuelga, o D-Bus arranca mako con la configuración por defecto
 es sin_mako_no_lo_llama 0 "$(grep -c ^makoctl "$TMP/log")"
@@ -85,8 +87,14 @@ es arranque "0 waybar mako hypridle gammastep mpris-proxy wl-paste gnome-keyring
 : >"$TMP/log"; HYPR_SIN_SERVICIOS=1 con "$ROOT/hypr/shell/bin/arranque.sh" >/dev/null 2>&1; sleep .5
 es sin_servicios "2 0" "$(grep -c -e '^waybar ' -e '^mako ' "$TMP/log") $(grep -c -e '^hypridle' -e '^wl-paste' -e '^gnome-keyring' -e '^gammastep' "$TMP/log")"
 arrancado() { : >"$TMP/log"; HYPR_PERFIL=$1 HYPR_SIN_SERVICIOS=1 con "$ROOT/hypr/shell/bin/arranque.sh" >/dev/null 2>&1; sleep .5; sed -nE 's|^(mako) .*|\1|p; s|^(quickshell) -p .*/(isla)\.qml$|\2|p; s|^waybar -c .*/(config[^ ]*) .*|\1|p' "$TMP/log" | sort | xargs; }
-es lab_con_isla "config-lab.jsonc isla" "$(arrancado lab)"
+es lab_con_isla "config-isla.jsonc isla" "$(arrancado lab)"
 es lite_con_mako "config.jsonc mako" "$(arrancado lite)"
+isla() { con "$ROOT/hypr/shell/bin/isla.sh" "$@" >/dev/null 2>"$TMP/err"; local rc=$?; sleep .4; return $rc; }
+HYPR_PERFIL=lite isla si; es lite_con_isla_si_la_pides "config-isla.jsonc isla" "$(arrancado lite)"
+HYPR_PERFIL=lab isla no; es lab_sin_isla_si_la_quitas "config.jsonc mako" "$(arrancado lab)"
+isla quizas; es isla_opcion_rara "2 no" "$? $(cat "$TMP/home/.config/hypr-shell/isla")"
+(unset HYPRLAND_INSTANCE_SIGNATURE; isla si); es isla_fuera_de_hyprland "1 no" "$? $(cat "$TMP/home/.config/hypr-shell/isla")"
+rm "$TMP/home/.config/hypr-shell/isla"
 es lab_sin_quickshell_usa_mako "config.jsonc mako" "$(QUICKSHELL=no-existe arrancado lab)"
 rm -f "$CACHE/mako.conf"; con "$ROOT/hypr/shell/bin/arranque.sh" >/dev/null 2>&1
 es regenera_lo_que_falte si "$([ -s "$CACHE/mako.conf" ] && echo si)"

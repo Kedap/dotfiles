@@ -261,6 +261,68 @@ se encoge de vuelta. Para notificaciones críticas, el fondo pasa a
 - **No molestar:** un atajo lo activa y desactiva (modo de mako). Mientras está
   activo, la isla muestra un icono y las notificaciones van directo al historial.
 
+**Actualización (2026-12-23):** la isla se hizo con Quickshell en vez de eww, y el
+historial se abre con el ratón, sin atajo. Se elige por equipo con
+`shell/bin/isla.sh si|no`: por defecto, sí en el lab y no en la lite. Medido en
+CachyOS con un monitor (barra, notificaciones y fondo): 33 MB de Pss y 109 MB de RSS
+con mako; 143 MB y 290 MB con la isla. RSS cuenta varias veces las bibliotecas
+compartidas, así que el límite de 100 MB de la lite se mide en Pss.
+
+### Modos de energía (lab y lite)
+
+Dos modos que se encienden a mano y se apagan solos al cerrar la sesión. Mientras uno
+está activo, la barra muestra su icono, y un clic lo apaga. Se encienden desde el menú
+de sesión (Ctrl+Alt+Supr). Uno excluye al otro.
+
+| | Despierto | Mochila |
+|---|---|---|
+| Para | leer, presentar, ver algo largo | la laptop cerrada en la mochila; la PC del trabajo encendida sin nadie delante |
+| Pantalla | no se apaga ni se bloquea sola | se bloquea y se apaga al activarlo |
+| Suspensión | no | no, tampoco al cerrar la tapa |
+| Aviso al teléfono | como siempre | siempre, aunque el pane del agente esté enfocado |
+
+**Mecanismo:** `systemd-inhibit` mantiene el bloqueo mientras vive el modo; hypridle
+ya respeta el de `idle`. Despierto usa `idle:sleep` y Mochila
+`sleep:handle-lid-switch`. En CachyOS, polkit permite los tres sin contraseña a la
+sesión activa; falta verificarlo en Fedora. logind ignora por defecto los bloqueos
+de `sleep` al cerrar la tapa, por eso hace falta `handle-lid-switch`.
+
+**Mochila:**
+- **Al activarlo comprueba** que Tailscale esté conectado, que `sshd` acepte
+  conexiones, que exista la configuración de ntfy y cuánta batería queda. Dice qué
+  falta y manda un aviso de prueba al teléfono. Si falta algo, pregunta antes de seguir.
+- **Avisos:** reutiliza el push de `tmux-agent` (`~/.config/tmux-agent/ntfy.curl`).
+  Hoy `is_viewing` da por visto el pane enfocado, aunque la tapa esté cerrada: en este
+  modo debe avisar siempre. El push no lleva nombres de proyecto ni contenido.
+- **Red:** el hotspot del teléfono se conecta solo (perfil de NetworkManager) y el
+  ahorro de energía del wifi queda apagado mientras dure el modo.
+- **Batería:** avisa al teléfono al 20 %; al 10 % avisa, termina el modo y suspende.
+- **Calor:** una laptop cerrada en una mochila ventila mal. El modo usa el perfil de
+  ahorro de energía. Si la temperatura se mantiene alta, avisa y suspende; el umbral
+  se decide midiendo en la laptop.
+- **Termina** al desbloquear en el equipo, para que no se quede encendido por olvido.
+  Conectarse por SSH no lo termina.
+- **Sin batería (PC del trabajo):** igual, sin las reglas de batería y tapa.
+
+**Verificación:** con la tapa cerrada 10 minutos y los datos del teléfono, SSH por
+Tailscale responde y llega el aviso de un agente que termina, también si su pane
+estaba enfocado. Al desbloquear, cerrar la tapa vuelve a suspender.
+
+### Pantalla de bloqueo
+
+Tres niveles. Ninguno muestra el contenido de las notificaciones.
+
+| Elemento | Caelestia (hoy) | Lab | Lite |
+|---|---|---|---|
+| Hora, fecha, foto, distribución, Bloq Mayús | sí | sí (hecho) | sí (hecho) |
+| Letras como polígonos animados | sí | sí (hecho) | si hay Quickshell: solo gasta memoria con la pantalla bloqueada |
+| Batería | sí | propuesto | propuesto |
+| Agentes: cuántos esperan o terminaron | no | propuesto | propuesto |
+| Modo Despierto o Mochila activo | no | propuesto | propuesto |
+| Canción y controles | sí | propuesto | no |
+| Número de notificaciones | con contenido | propuesto, solo el número | no |
+| Clima, recursos, ficha del sistema | sí | no | no |
+
 ### rofi: lanzador, Bitwarden y portapapeles (lab y lite; Bitwarden también en caelestia)
 
 Ventana centrada en pantalla con **riel de modos** a la izquierda: una franja
@@ -419,7 +481,7 @@ método documentado (cargo o pipx) y se anota en el README.
 ## Verificación esperada
 
 - `hyprctl configerrors` sin errores en los tres perfiles.
-- Lite en reposo: RSS de waybar + eww + mako + fondo < 100 MB (medido con `ps`).
+- Lite en reposo: Pss de waybar + mako + fondo < 100 MB.
 - Super+B escribe una contraseña en una terminal y en un campo de una app no
   navegador (por ejemplo, Thunderbird o WhatsApp), sin que el secreto quede en
   `cliphist list`.
@@ -460,8 +522,8 @@ método documentado (cargo o pipx) y se anota en el README.
    overwrites). Esto ya da valor en la máquina actual.
 2. Lab en CachyOS: sesión SDDM, waybar, rofi, colores, reposición de funciones
    de caelestia.
-3. Isla de notificaciones (eww + mako).
-4. Lite en Fedora (laptop), input-remapper; después, la PC del trabajo (salida de
-   ML4W).
+3. Isla de notificaciones (hecha, con Quickshell) y modo Despierto.
+4. Lite en Fedora (laptop), input-remapper y modo Mochila; después, la PC del trabajo
+   (salida de ML4W).
 5. Más adelante, fuera de este diseño: explorar la opción 2 dentro del lab;
    Thunderbird.

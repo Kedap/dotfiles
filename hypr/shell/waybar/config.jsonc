@@ -1,7 +1,6 @@
 // Barra del lab y la lite. Los colores y el estilo salen de matugen/waybar.css.
 // DOTFILES lo pone nucleo.lua.
 {
-  "name": "lite",
   "layer": "top",
   "position": "top",
   // El hueco lo deja nucleo.lua (gaps_out): así la notificación puede tapar el reloj
