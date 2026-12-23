@@ -1,0 +1,20 @@
+/* Panel multimedia: sin riel ni buscador, cerca de la barra. */
+@import "base.rasi"
+
+window { location: north; anchor: north; y-offset: 60px; width: 420px; }
+cuerpo { children: [ principal ]; }
+principal { orientation: horizontal; spacing: 18px; children: [ portada, lado ]; }
+portada {
+    expand: false;
+    width: 116px;
+    border-radius: 22px;
+    background-color: @surface-container-high;
+    children: [];
+}
+lado { orientation: vertical; spacing: 10px; children: [ message, listview ]; }
+message { padding: 4px 2px; }
+textbox { font: "Google Sans Flex,Rubik 12"; text-color: @on-surface; }
+listview { columns: 3; lines: 1; flow: horizontal; spacing: 8px; }
+element { padding: 8px 0px; border-radius: 99px; background-color: @surface-container-high; }
+element selected { background-color: @seleccion; }
+element-text { font: "CaskaydiaCove Nerd Font Propo 20"; horizontal-align: 0.5; }

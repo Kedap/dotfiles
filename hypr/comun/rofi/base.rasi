@@ -23,7 +23,7 @@ configuration {
     seleccion: @primary-container;
     sobre-seleccion: @on-primary-container;
 
-    font: "Rubik 12";
+    font: "Google Sans Flex,Rubik 12";
     background-color: transparent;
     text-color: @on-surface;
 }
@@ -103,11 +103,11 @@ titulo {
     spacing: 4px;
 }
 relleno { expand: true; children: []; }
-prompt { expand: false; font: "Rubik SemiBold 15"; }
+prompt { expand: false; font: "Google Sans Flex,Rubik SemiBold 15"; }
 num-filtered-rows, num-rows, textbox-de {
     expand: false;
     vertical-align: 0.5;
-    font: "Rubik 10";
+    font: "Google Sans Flex,Rubik 10";
     text-color: @on-surface-variant;
 }
 textbox-de { content: "de"; }
@@ -135,7 +135,7 @@ entry {
 }
 
 message { expand: false; padding: 0px 6px; }
-textbox { font: "Rubik 10"; text-color: @on-surface-variant; }
+textbox { font: "Google Sans Flex,Rubik 10"; text-color: @on-surface-variant; }
 
 listview {
     lines: 6;

@@ -94,7 +94,6 @@ M.teclas = {
     { tecla = "SUPER + SHIFT + D", accion = "comunicacion" },
     { tecla = "SUPER + SHIFT + R", accion = "todo" },
     { tecla = "SUPER + Return", accion = "terminal" },
-    { tecla = "SUPER + SHIFT + N", accion = "notificaciones" },
 }
 
 function M.aplicar(acciones, bind)

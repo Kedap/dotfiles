@@ -10,7 +10,7 @@ fi
 if ! command -v rbw >/dev/null; then
   echo '{"text": ""}'
 elif rbw unlocked 2>/dev/null; then
-  echo '{"text": "", "tooltip": "Bitwarden abierto: clic para bloquear", "class": "abierta"}'
+  echo '{"text": " ", "tooltip": "Bitwarden abierto: clic para bloquear", "class": "abierta"}'
 else
-  echo '{"text": "", "tooltip": "Bitwarden bloqueado", "class": "cerrada"}'
+  echo '{"text": " ", "tooltip": "Bitwarden bloqueado", "class": "cerrada"}'
 fi

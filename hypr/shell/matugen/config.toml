@@ -1,6 +1,17 @@
 # Plantillas del lab y la lite. Las usa bin/fondo.sh.
 [config]
 
+# Pasteles de los iconos: matugen los acerca al color del fondo (Material You)
+[config.custom_colors]
+coral = { color = "#ff9285", blend = true }
+rosa = { color = "#ff9fcb", blend = true }
+menta = { color = "#8ff0d2", blend = true }
+durazno = { color = "#ffbd8a", blend = true }
+mantequilla = { color = "#ffe066", blend = true }
+lila = { color = "#c4b5fd", blend = true }
+cielo = { color = "#7fd0ff", blend = true }
+anil = { color = "#929cff", blend = true }
+
 [templates.esquema]
 input_path = './esquema.json'
 output_path = '~/.cache/hypr-shell/esquema.json'
@@ -20,3 +31,8 @@ output_path = '~/.cache/hypr-shell/mako.conf'
 [templates.hyprlock]
 input_path = './hyprlock.conf'
 output_path = '~/.cache/hypr-shell/hyprlock.conf'
+
+# Cambia los pasteles de waybar/iconos por los de este fondo
+[templates.iconos]
+input_path = './iconos.sed'
+output_path = '~/.cache/hypr-shell/iconos.sed'

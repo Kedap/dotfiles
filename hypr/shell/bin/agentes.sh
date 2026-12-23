@@ -10,5 +10,5 @@ fi
 
 tmux list-panes -a -F '#{@agent_pane_state} #{@agent_name}' 2>/dev/null |
   jq -Rnc '[inputs | select(startswith("blocked ")) | ltrimstr("blocked ") | @html] |
-    { text: (if length == 0 then "" elif length == 1 then "󰚩 \(.[0]) espera" else "󰚩 \(length) esperan" end),
+    { text: (if length == 0 then "" elif length == 1 then "\(.[0]) espera" else "\(length) esperan" end),
       tooltip: join("\n"), class: "espera" }'

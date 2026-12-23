@@ -7,7 +7,7 @@ preparar_colores
 
 nombres=(Bloquear Suspender Salir Reiniciar Apagar)
 iconos=(󰌾 󰒲 󰍃 󰜉 󰐥)
-fila() { printf "%s  <span font='Rubik 12'>%s</span>\n" "$1" "$2"; }
+fila() { printf "%s  <span font='Google Sans Flex,Rubik 12'>%s</span>\n" "$1" "$2"; }
 
 i=$(for n in "${!nombres[@]}"; do fila "${iconos[n]}" "${nombres[n]}"; done |
   elegir sesion -p Sesión -markup-rows) || exit $?

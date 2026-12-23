@@ -139,7 +139,10 @@ sudo pacman -S waybar mako matugen swaybg hyprlock hypridle thunderbird
 sed "s|@REPO@|$PWD|" hypr/sesiones/hyprland-lab.desktop | sudo install -Dm644 /dev/stdin /usr/local/share/wayland-sessions/hyprland-lab.desktop
 ```
 
-Los dos desde la raíz del repo. Al cerrar sesión, elige «Hyprland (lab)» en SDDM.
+Los dos desde la raíz del repo. La letra es
+[Google Sans Flex](https://github.com/google/fonts/tree/main/ofl/googlesansflex):
+copia el `.ttf` en `~/.local/share/fonts` y ejecuta `fc-cache -f`; sin ella se usa
+Rubik. Al cerrar sesión, elige «Hyprland (lab)» en SDDM.
 Para quitarlo: `sudo rm /usr/local/share/wayland-sessions/hyprland-lab.desktop`.
 
 ### Atajos
@@ -156,7 +159,7 @@ Los de arriba, más los de caelestia (`comun/atajos.lua` tiene la lista completa
 | Super+Shift+D · M · Shift+R · S · Ctrl+Shift+Esc | comunicación · música · tareas · special · btop |
 | Super+W · C · E · Return | LibreWolf · editor · Thunar · kitty |
 | Super+L · Super+Shift+L | bloquear · suspender |
-| Super+Shift+N · Ctrl+Alt+C | historial de notificaciones · borrarlas |
+| Ctrl+Alt+C | borrar las notificaciones (el historial se abre con un clic en el reloj) |
 
 ### Fondo y colores
 
@@ -180,13 +183,21 @@ puntos de la contraseña cambian de forma en cada bloqueo (`shell/bin/bloquear.s
 ### Barra
 
 `shell/waybar/config.jsonc` tiene los módulos y `shell/matugen/waybar.css` el
-estilo, con los colores del fondo. Pac-Man es el workspace donde estás (gris si es
-el del otro monitor), los fantasmas tienen ventanas y las bolitas están vacías. Un
-fantasma azul que parpadea pide atención: no te cambia de workspace, vas con un clic.
+estilo. Los dibujos están en `shell/waybar/iconos/`, en tonos pastel que `fondo.sh`
+acerca al color del fondo (`shell/matugen/iconos.sed`); otro concepto es otra
+carpeta con los mismos nombres. Pac-Man es el workspace donde estás (rosa y con moño
+si es el del otro monitor), los fantasmas tienen ventanas y las bolitas están vacías.
+Un fantasma azul que parpadea pide atención: no te cambia de workspace, vas con un
+clic. Mensajes, música, btop y tareas tienen su símbolo mientras estén abiertos.
+
+Las notificaciones salen encima del reloj. Para eso waybar no reserva su espacio:
+lo deja `gaps_out` en `shell/nucleo.lua`.
 
 | Módulo | Clic |
 | --- | --- |
 | Logo | lanzador |
+| Reloj | historial de notificaciones |
+| Canción (solo si hay reproductor) | panel con carátula y controles; clic central, pausa |
 | Agentes (solo si alguno espera) | va al pane del agente |
 | Candado | bloquea Bitwarden |
 | Volumen | silencia; la rueda cambia de 5 en 5 |

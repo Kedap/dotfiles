@@ -5,6 +5,10 @@ pidof hyprlock >/dev/null && exit 0
 conf="$HOME/.cache/hypr-shell/hyprlock.conf"
 [ -s "$conf" ] || conf=/usr/share/hypr/hyprlock.conf
 # hyprlock repite una sola forma en todos los puntos: que cambie en cada bloqueo
-formas=(󰝬 󰝧 󰫢 󰉊 󰠖 󰋑 󱓻)
-export FORMA=${formas[RANDOM % ${#formas[@]}]}
+formas=(󰝬 󰫢 󰉊 󰠖 󰊠 󰮯 󱓻)
+turno="${XDG_RUNTIME_DIR:-/tmp}/hypr-bloqueo-forma"
+n=$((RANDOM % ${#formas[@]}))
+[ "$n" != "$(cat "$turno" 2>/dev/null)" ] || n=$(((n + 1) % ${#formas[@]})) # nunca dos veces la misma
+echo "$n" >"$turno" || true
+export FORMA=${formas[n]}
 exec hyprlock --config "$conf"

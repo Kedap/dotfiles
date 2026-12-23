@@ -64,7 +64,7 @@ if [ -n "${1:-}" ]; then capturar "$1"; exit; fi
 
 preparar_colores
 modos=(area ventana pantalla escritorio repetir)
-fila() { printf "%s  <span font='Rubik 12'><b>%s</b>   %s</span>\n" "$1" "$2" "$3"; }
+fila() { printf "%s  <span font='Google Sans Flex,Rubik 12'><b>%s</b>   %s</span>\n" "$1" "$2" "$3"; }
 rc=0
 i=$({
   fila 󰩭 a 'Área'

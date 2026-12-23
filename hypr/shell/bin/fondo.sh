@@ -29,6 +29,10 @@ else
   if [ -n "$anterior" ] && [ "$(cat "/proc/$anterior/comm" 2>/dev/null)" = swaybg ]; then kill "$anterior"; fi
 fi
 
+# Los iconos de la barra, con los pasteles de este fondo
+mkdir -p "$cache/iconos"
+for f in "$SHELL_DIR"/waybar/iconos/*.svg; do sed -f "$cache/iconos.sed" "$f" >"$cache/iconos/${f##*/}"; done
+
 # Foto de perfil para el bloqueo, sin marco y con la silueta de galleta de Material 3
 if [ ~/.face -nt "$cache/avatar.png" ]; then
   galleta=$(awk 'BEGIN { for (i = 0; i < 360; i++) { t = i * 3.14159265 / 180
@@ -41,5 +45,5 @@ fi
 
 # Que cada programa lea los colores nuevos; el que no esté corriendo se ignora
 pkill -USR2 -x waybar || true
-if pgrep -x mako >/dev/null; then makoctl reload >/dev/null 2>&1 || true; fi
+if pgrep -x mako >/dev/null; then timeout 2 makoctl reload >/dev/null 2>&1 || true; fi
 hyprctl reload >/dev/null 2>&1 || true

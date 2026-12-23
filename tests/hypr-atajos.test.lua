@@ -39,7 +39,6 @@ local function test_vars_caelestia_coinciden()
         kbCommunicationWs = "comunicacion",
         kbTodoWs = "todo",
         kbTerminal = "terminal",
-        kbShowSidebar = "notificaciones",
     }) do
         assert(vars[var] == atajos.tecla(accion),
             var .. " = " .. tostring(vars[var]) .. ", esperaba " .. atajos.tecla(accion))

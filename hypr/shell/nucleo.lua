@@ -21,7 +21,7 @@ local function aspecto(c)
         general = {
             layout      = "dwindle",
             gaps_in     = 5,
-            gaps_out    = 10,
+            gaps_out    = { top = 61, right = 10, bottom = 10, left = 10 }, -- arriba, los 51 de la barra
             border_size = 1,
             col         = { active_border = "rgba(" .. c.primary .. "e6)", inactive_border = "rgba(" .. c.onSurfaceVariant .. "11)" },
         },
@@ -91,7 +91,6 @@ local function atajos()
         captura = menu("captura"),
         captura_area = d.exec_cmd(DOTFILES .. "/hypr/comun/rofi/captura.sh area"),
         sesion = menu("sesion"),
-        notificaciones = menu("notificaciones"),
         borrar_notificaciones = d.exec_cmd("makoctl dismiss --all"),
 
         cerrar = w.close(),

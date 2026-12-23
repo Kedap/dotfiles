@@ -3,48 +3,52 @@
 {
   "layer": "top",
   "position": "top",
+  // El hueco lo deja nucleo.lua (gaps_out): así la notificación puede tapar el reloj
+  "exclusive": false,
   "reload_style_on_change": false,
-  "modules-left": ["custom/distro", "hyprland/workspaces", "hyprland/window"],
-  "modules-center": ["clock"],
+  "modules-left": ["custom/distro", "hyprland/workspaces"],
+  "modules-center": ["clock", "mpris"],
   "modules-right": ["custom/agentes", "custom/boveda", "memory", "pulseaudio", "network", "battery"],
 
   "custom/distro": {
-    "exec": ". /etc/os-release; case $ID in fedora) echo '' ;; *) echo '' ;; esac",
-    "interval": "once",
+    "format": " ",
     "tooltip": false,
     "on-click": "$DOTFILES/hypr/comun/rofi/menu.sh apps"
   },
 
-  // Pac-Man es donde estás; los fantasmas, workspaces con ventanas; las bolitas, vacíos.
+  // Los dibujos (iconos/) los pone waybar.css según el estado. Pac-Man es donde estás; los fantasmas, workspaces con ventanas; las bolitas, vacíos.
   "hyprland/workspaces": {
     "format": "{icon}",
     "all-outputs": true,
     "show-special": true,
-    "special-visible-only": true,
+    "special-visible-only": false,
     "persistent-workspaces": { "*": [1, 2, 3, 4, 5] },
     "format-icons": {
-      "active": "󰮯",
-      "visible": "󰮯",
-      "urgent": "󰊠",
-      "comunicacion": "⬤",
-      "musica": "⬤",
-      "sysmon": "⬤",
-      "todo": "⬤",
-      "special": "⬤",
-      "empty": "●",
-      "persistent": "󰊠",
-      "default": "󰊠"
+      "comunicacion": "󰍡",
+      "musica": "󰝚",
+      "sysmon": "󰐰",
+      "todo": "󰄲",
+      "default": "󰓎"
     }
-  },
-
-  "hyprland/window": {
-    "format": "{title}",
-    "max-length": 40
   },
 
   "clock": {
     "format": "<b>{0:%H:%M}</b>  {0:L%a %d %b}",
-    "tooltip-format": "<tt>{calendar}</tt>"
+    "tooltip-format": "<tt>{calendar}</tt>",
+    "on-click": "$DOTFILES/hypr/comun/rofi/menu.sh notificaciones"
+  },
+
+  // Más ancho asomaría por detrás de la notificación
+  "mpris": {
+    "format": "{dynamic}",
+    "format-stopped": "",
+    "dynamic-order": ["title", "artist"],
+    "dynamic-separator": " · ",
+    "title-len": 24,
+    "dynamic-len": 26,
+    "tooltip": false,
+    "on-click": "$DOTFILES/hypr/comun/rofi/menu.sh media",
+    "on-click-middle": "playerctl play-pause"
   },
 
   "custom/agentes": {
@@ -63,24 +67,21 @@
   },
 
   "memory": {
-    "format": "󰍛 {used:0.1f}G",
+    "format": "{used:0.1f}G",
     "tooltip-format": "{used:0.1f} de {total:0.1f} GiB en uso\nSwap: {swapUsed:0.1f} GiB",
     "interval": 10
   },
 
   "pulseaudio": {
-    "format": "{icon} {volume}",
-    "format-muted": "󰝟",
-    "format-icons": ["󰕿", "󰖀", "󰕾"],
+    "format": "{volume}",
+    "format-muted": " ",
     "max-volume": 100,
     "scroll-step": 5,
     "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
   },
 
   "network": {
-    "format-wifi": "󰖩",
-    "format-ethernet": "󰈀",
-    "format-disconnected": "󰖪",
+    "format": " ",
     "tooltip-format-wifi": "{essid} ({signalStrength} %)",
     "tooltip-format-ethernet": "{ifname}",
     "tooltip-format-disconnected": "Sin red",
@@ -88,10 +89,8 @@
   },
 
   "battery": {
-    "states": { "aviso": 25, "critica": 10 },
-    "format": "{icon} {capacity}",
-    "format-charging": "󰂄 {capacity}",
-    "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"],
+    "states": { "media": 60, "aviso": 25, "critica": 10 },
+    "format": "{capacity}",
     "tooltip-format": "{timeTo}"
   }
 }

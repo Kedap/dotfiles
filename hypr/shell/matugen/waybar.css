@@ -3,6 +3,7 @@
 @define-color surface {{colors.surface.default.hex}};
 @define-color surfaceContainer {{colors.surface_container.default.hex}};
 @define-color surfaceContainerHigh {{colors.surface_container_high.default.hex}};
+@define-color surfaceContainerHighest {{colors.surface_container_highest.default.hex}};
 @define-color onSurface {{colors.on_surface.default.hex}};
 @define-color onSurfaceVariant {{colors.on_surface_variant.default.hex}};
 @define-color outline {{colors.outline.default.hex}};
@@ -21,8 +22,9 @@
 }
 window#waybar, tooltip {
   color: @onSurface;
-  font-family: Rubik, "CaskaydiaCove Nerd Font Propo";
-  font-size: 13px;
+  font-family: "Google Sans Flex", Rubik, "CaskaydiaCove Nerd Font Propo";
+  font-size: 15px;
+  font-weight: 500;
 }
 window#waybar { background: transparent; }
 
@@ -32,58 +34,97 @@ window#waybar { background: transparent; }
   border-radius: 99px;
   box-shadow: 0 2px 5px alpha(black, 0.35);
   margin: 8px 0 5px;
-  padding: 0 7px;
+  padding: 0 9px;
 }
 .modules-left { margin-left: 14px; }
 .modules-right { margin-right: 14px; }
-.module { padding: 0 6px; min-height: 30px; color: @onSurfaceVariant; }
+.module { padding: 0 6px; min-height: 38px; color: @onSurfaceVariant; }
 
-#custom-distro { color: @primary; font-size: 16px; }
-
-#workspaces { padding: 0 4px; }
+/* Los dibujos están en waybar/iconos; bin/fondo.sh los pone junto a este archivo con los colores del fondo */
+#custom-distro, #custom-agentes, #custom-boveda, #memory, #pulseaudio, #network, #battery,
 #workspaces button {
-  background: transparent;
-  border-radius: 99px;
-  color: @tertiary;
-  font-size: 17px;
-  margin: 3px 0;
-  padding: 0 5px;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 22px;
 }
-#workspaces button:nth-child(3n+2) { color: @secondary; }
-#workspaces button:nth-child(3n) { color: @error; }
-#workspaces button.empty { color: @outline; font-size: 8px; }
-#workspaces button.visible { color: @outline; font-size: 17px; }
-#workspaces button.active { color: @primary; font-size: 17px; }
-#workspaces button.urgent { color: #7f9cff; animation: asustado 1.1s steps(2) infinite; }
-#workspaces button.special { color: @tertiary; font-size: 12px; animation: pulso 1.6s steps(12) infinite; }
-#workspaces button:hover { background: @surfaceContainerHigh; }
-@keyframes asustado { 50% { color: @onSurface; } }
-@keyframes pulso { 50% { color: alpha(@tertiary, 0.45); } }
+#custom-distro { background-image: url("iconos/logo.svg"); background-size: 28px; min-width: 32px; }
 
-#window { color: @onSurface; }
-window#waybar.empty #window { padding: 0; }
+#workspaces { padding: 0 6px; }
+#workspaces button { background-color: transparent; border-radius: 99px; margin: 3px 0; min-width: 24px; padding: 0 4px; }
+#workspaces button:nth-child(4n+1) { background-image: url("iconos/fantasma-1.svg"); }
+#workspaces button:nth-child(4n+2) { background-image: url("iconos/fantasma-2.svg"); }
+#workspaces button:nth-child(4n+3) { background-image: url("iconos/fantasma-3.svg"); }
+#workspaces button:nth-child(4n) { background-image: url("iconos/fantasma-4.svg"); }
+#workspaces button.empty { background-image: url("iconos/bolita.svg"); }
+#workspaces button.visible { background-image: url("iconos/pacman-otro.svg"); background-size: 25px; }
+#workspaces button.active { background-image: url("iconos/pacman.svg"); background-size: 25px; }
+#workspaces button.urgent { animation: asustado 1.1s steps(1) infinite; }
+/* Especiales: salen mientras tienen ventanas y se iluminan al abrirlos. Su símbolo
+   es texto (config.jsonc); en los demás el texto es transparente y se ve el dibujo. */
+#workspaces button { color: transparent; font-size: 17px; }
+#workspaces button.special { background-image: none; color: {{colors.menta.default.hex}}; }
+#workspaces button.special:nth-child(4n+1) { color: {{colors.lila.default.hex}}; }
+#workspaces button.special:nth-child(4n+2) { color: {{colors.durazno.default.hex}}; }
+#workspaces button.special:nth-child(4n+3) { color: {{colors.cielo.default.hex}}; }
+#workspaces button.special.active { background-color: @surfaceContainerHighest; }
+#workspaces button:hover { background-color: @surfaceContainerHigh; }
+@keyframes asustado {
+  0% { background-image: url("iconos/asustado-1.svg"); }
+  50% { background-image: url("iconos/asustado-2.svg"); }
+}
 
-#clock { color: @onSurfaceVariant; }
+#clock { color: @onSurface; font-size: 16px; padding: 0 10px; }
+
+#mpris {
+  background: url("iconos/musica.svg") 6px center / 20px no-repeat;
+  color: @onSurface;
+  padding-left: 33px;
+}
+#mpris.paused { color: @outline; }
+
+#memory, #pulseaudio, #battery {
+  background-position: 6px center;
+  color: @onSurface;
+  padding-left: 33px;
+}
+#memory { background-image: url("iconos/ram.svg"); }
+#pulseaudio { background-image: url("iconos/volumen.svg"); }
+#pulseaudio.muted { background-image: url("iconos/volumen-mudo.svg"); padding: 0 6px; min-width: 22px; }
+#network { background-image: url("iconos/wifi.svg"); min-width: 24px; }
+#network.ethernet { background-image: url("iconos/cable.svg"); }
+#network.disconnected { background-image: url("iconos/sin-red.svg"); }
+#custom-boveda { min-width: 22px; }
+#custom-boveda.abierta { background-image: url("iconos/candado-abierto.svg"); }
+#custom-boveda.cerrada { background-image: url("iconos/candado-cerrado.svg"); }
 
 #custom-agentes {
-  background: alpha(@tertiary, 0.18);
+  background-color: alpha({{colors.lila.default.hex}}, 0.18);
+  background-image: url("iconos/robot.svg");
+  background-position: 9px center;
+  background-size: 19px;
   border-radius: 99px;
-  color: @tertiary;
-  font-weight: 500;
-  margin: 4px 4px 4px 0;
-  min-height: 22px;
-  padding: 0 9px;
+  color: {{colors.lila.default.hex}};
+  margin: 5px 4px 5px 0;
+  min-height: 28px;
+  padding: 0 12px 0 34px;
 }
-#custom-boveda.abierta { color: @tertiary; }
-#battery.aviso:not(.charging) { color: @tertiary; }
-#battery.critica:not(.charging) {
-  background: @errorContainer;
+
+#battery { background-image: url("iconos/bateria-llena.svg"); }
+#battery.media { background-image: url("iconos/bateria-media.svg"); }
+#battery.aviso { background-image: url("iconos/bateria-baja.svg"); }
+#battery.critica {
+  background-color: #c2354d;
+  background-image: url("iconos/bateria-critica.svg");
   border-radius: 99px;
-  color: @onErrorContainer;
-  margin: 4px 0;
-  min-height: 22px;
+  color: white;
+  margin: 5px 0;
+  min-height: 28px;
 }
-#network.disconnected, #pulseaudio.muted { color: @outline; }
+#battery.charging, #battery.plugged {
+  background-color: transparent;
+  background-image: url("iconos/bateria-carga.svg");
+  color: @onSurface;
+}
 
 tooltip { background: @surfaceContainer; border: 1px solid @outlineVariant; border-radius: 14px; }
 tooltip label { color: @onSurface; padding: 4px 6px; }

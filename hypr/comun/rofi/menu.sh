@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Abre un modo de rofi y sigue los clics del riel hasta que uno termina.
-# Uso: menu.sh apps|proyectos|calc|emoji|bitwarden|portapapeles|sesion|notificaciones|captura
+# Uso: menu.sh apps|proyectos|calc|emoji|bitwarden|portapapeles|sesion|notificaciones|captura|media
 AQUI=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 riel=(apps proyectos calc emoji bitwarden portapapeles) # mismo orden que base.rasi
 
 modo=${1:-}
 while :; do
   case "$modo" in
-    apps | proyectos | calc | emoji | bitwarden | portapapeles | sesion | notificaciones | captura) ;;
+    apps | proyectos | calc | emoji | bitwarden | portapapeles | sesion | notificaciones | captura | media) ;;
     *) echo "menu.sh: modo desconocido: $modo" >&2; exit 2 ;;
   esac
   "$AQUI/$modo.sh"

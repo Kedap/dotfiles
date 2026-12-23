@@ -2,6 +2,7 @@
 # Pruebas de los modos de rofi (con rofi y los programas de escritorio simulados).
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 M="$ROOT/hypr/comun/rofi"
+unset HYPR_PERFIL # la sesión del lab lo define
 TMP=$(mktemp -d)
 export TMP
 trap 'rm -rf "$TMP"' EXIT
@@ -18,6 +19,7 @@ cat >"$TMP/bin/rofi" <<'F'
 #!/bin/bash
 n=$(($(cat "$TMP/n" 2>/dev/null || echo 0) + 1)); echo $n >"$TMP/n"
 cat >"$TMP/filas.$n"
+printf '%s\n' "$@" >"$TMP/args.$n"
 IFS=' ' read -r rc salida < <(sed -n "${n}p" "$TMP/guion")
 [ -n "$salida" ] && echo "$salida"
 exit "${rc:-1}"
@@ -28,7 +30,7 @@ for p in wl-copy wtype kitty notify-send; do
 done
 chmod +x "$TMP/bin/"*
 correr() { # script, luego un "código salida" por apertura
-  local s=$1; shift; rm -f "$TMP"/{n,log,filas.*}; : >"$TMP/log"; printf '%s\n' "$@" >"$TMP/guion"
+  local s=$1; shift; rm -f "$TMP"/{n,log,filas.*,args.*}; : >"$TMP/log"; printf '%s\n' "$@" >"$TMP/guion"
   HOME="$TMP/home" XDG_DATA_HOME="$TMP/datos" XDG_DATA_DIRS="$TMP/nada" XDG_CURRENT_DESKTOP=Hyprland \
     PATH="$TMP/bin:$PATH" timeout 10 "$M/$s" </dev/null 2>"$TMP/err"
   rc=$?; sleep .2
@@ -135,5 +137,24 @@ es notificaciones_filas '<b>A &amp; B</b>&#10;<small>Claude · &lt;i&gt;dos lín
 printf '#!/bin/bash\nexit 1\n' >"$TMP/bin/makoctl"
 correr notificaciones.sh "1"
 es sin_mako_avisa "0 1" "$(ls "$TMP"/filas.* 2>/dev/null | wc -l) $(grep -c '^notify-send' "$TMP/log")"
+
+# --- multimedia ---
+printf 'PNG' >"$TMP/portada.png"
+cat >"$TMP/bin/playerctl" <<'F'
+#!/bin/bash
+case $1 in
+  status) [ -n "$SIN_MUSICA" ] && exit 1; echo Playing ;;
+  metadata) case $3 in *title*) echo 'Tú & <yo>' ;; *artist*) echo 'Café' ;; *artUrl*) echo "file://$TMP/portada.png" ;; esac ;;
+  *) echo "playerctl $*" >>"$TMP/log" ;;
+esac
+F
+chmod +x "$TMP/bin/playerctl"
+correr media.sh "0 2" "0 1" "1"
+es media_controles $'playerctl next\nplayerctl play-pause' "$(cat "$TMP/log")"
+es media_sigue_abierto_en_su_boton "1 2 1" "$(for i in 1 2 3; do grep -x -A1 -e -selected-row "$TMP/args.$i" | tail -1; done | xargs)"
+es media_escapa 1 "$(grep -c '<b>Tú &amp; &lt;yo&gt;</b>' "$TMP/args.1")"
+es media_portada 1 "$(grep -c "url(\"$TMP/home/.cache/hypr-rofi/portada/" "$TMP/args.1")"
+SIN_MUSICA=1 correr media.sh "1"
+es media_sin_reproductor "0 1" "$(ls "$TMP"/filas.* 2>/dev/null | wc -l) $(grep -c '^notify-send' "$TMP/log")"
 
 exit $fails

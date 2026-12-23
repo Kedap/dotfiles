@@ -29,7 +29,7 @@ if [ -z "${HYPR_SIN_SERVICIOS:-}" ]; then
 fi
 
 # La primera vez, o tras añadir una plantilla, faltan archivos que mako y la barra necesitan
-for f in esquema.json waybar.css mako.conf hyprlock.conf; do
+for f in esquema.json waybar.css mako.conf hyprlock.conf iconos.sed; do
   [ -s "$cache/$f" ] || { "$SHELL_DIR/bin/fondo.sh" '#7173ac' >/dev/null || true; break; }
 done
 # mako no lee el tema de iconos del sistema: el mismo del lanzador, y Adwaita de respaldo

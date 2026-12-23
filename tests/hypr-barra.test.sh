@@ -37,11 +37,11 @@ texto() { "$BIN/agentes.sh" | jq -r .text; }
 pon "${P[0]}" working Claude; pon "${P[1]}" done Codex
 es nadie_espera "" "$(texto)"
 pon "${P[2]}" blocked Claude
-es espera_uno "󰚩 Claude espera" "$(texto)"
+es espera_uno "Claude espera" "$(texto)"
 pon "${P[3]}" blocked 'pi "<b>&'
-es espera_dos "󰚩 2 esperan" "$(texto)"
+es espera_dos "2 esperan" "$(texto)"
 pon "${P[2]}" working Claude
-es nombre_raro '󰚩 pi &quot;&lt;b&gt;&amp; espera' "$(texto)"
+es nombre_raro 'pi &quot;&lt;b&gt;&amp; espera' "$(texto)"
 : >"$TMP/log"; XDG_CACHE_HOME="$TMP" "$BIN/agentes.sh" ir
 es ir_salta_al_que_espera "${P[3]}" "$(tmux display -p -t t '#{pane_id}')"
 es ir_enfoca_la_terminal 1 "$(grep -c 'hyprctl dispatch.*kitty' "$TMP/log")"
@@ -73,14 +73,29 @@ for m, v in c.items():
             assert os.access(raiz + ruta, os.X_OK), f"{m}.{k}: {ruta} no se puede ejecutar"
             ordenes += 1
 assert ordenes >= 5, ordenes
-v = c["hyprland/window"]
-assert v["max-length"] <= 40
-i = c["hyprland/workspaces"]["format-icons"]
-assert i["active"] == "\U000f0baf" and i["urgent"] == "\U000f02a0"
+assert "notificaciones" in c["clock"]["on-click"]
+especiales = re.findall(r"^    (\w+) = \{", open(raiz + "/hypr/shell/especiales.lua").read(), re.M)
+assert len(especiales) == 5, especiales
+css = open(raiz + "/hypr/shell/matugen/waybar.css").read()
+# la isla (mako) solo puede tapar el reloj si el hueco lo deja Hyprland
+assert c["exclusive"] is False and "{ top = 61," in open(raiz + "/hypr/shell/nucleo.lua").read()
+simbolos = c["hyprland/workspaces"]["format-icons"]
+for e in especiales: # "special" es también un estado de waybar: usa "default"
+    assert simbolos.get(e if e != "special" else "default"), f"{e} no tiene icono"
+for icono in re.findall(r'url\("(iconos/[^"]+)"\)', css):
+    assert os.path.exists(f"{raiz}/hypr/shell/waybar/{icono}"), f"falta {icono}"
 print("ok")
 PY
 )"
 css=$(HOME="$TMP" matugen color hex '#7173ac' --config "$ROOT/hypr/shell/matugen/config.toml" --type scheme-tonal-spot --mode dark >/dev/null 2>&1; cat "$TMP/.cache/hypr-shell/waybar.css" 2>/dev/null)
 es css_generado "1 0" "$(grep -c '@define-color primary #' <<<"$css") $(grep -c '{{' <<<"$css")"
+
+es css_valido_para_gtk "" "$(ln -s "$ROOT/hypr/shell/waybar/iconos" "$TMP/.cache/hypr-shell/iconos"; NO_AT_BRIDGE=1 python3 - "$TMP/.cache/hypr-shell/waybar.css" 2>&1 <<'PY'
+import sys, gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk
+Gtk.CssProvider().load_from_path(sys.argv[1])
+PY
+)"
 
 exit $fails

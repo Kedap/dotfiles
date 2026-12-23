@@ -47,6 +47,9 @@ es fondo_ok 0 $rc
 es esquema_valido 0 "$(con "$ROOT/hypr/comun/rofi/colores.sh" "$CACHE/esquema.json" "$TMP/c.rasi" 2>&1; echo $?)"
 es colores_lua "string 6" "$(lua -e "local c = dofile('$CACHE/colores.lua') print(type(c.primary), #c.primary)" 2>&1 | tr '\t' ' ')"
 es sin_marcas_por_resolver "" "$(grep -l '{{' "$CACHE"/*.* 2>/dev/null)"
+es iconos_completos "$(ls "$ROOT/hypr/shell/waybar/iconos")" "$(ls "$CACHE/iconos" 2>&1)"
+coral() { grep -o 'fill="#[0-9a-f]*"' "$CACHE/iconos/fantasma-1.svg" | head -1; }
+rojo=$(coral)
 es fondo_actual "$TMP/fotos/diurno/a b.png" "$(readlink "$CACHE/fondo")"
 es fondo_en_pantalla 1 "$(grep -c "^swaybg .*a b.png" "$TMP/log")"
 es fondo_avisa_a_todos 3 "$(grep -c -e '^hyprctl reload' -e '^makoctl reload' -e '^pkill .*USR2.*waybar' "$TMP/log")"
@@ -57,8 +60,13 @@ es imagen_rota "1 $antes $TMP/fotos/diurno/a b.png" "$rc $(cat "$CACHE/esquema.j
 con "$ROOT/hypr/shell/bin/fondo.sh" "$TMP/fotos/nocturno" >/dev/null 2>&1; es carpeta_vacia 1 $?
 : >"$TMP/log"; con "$ROOT/hypr/shell/bin/fondo.sh" '#33aa55' >/dev/null 2>&1; rc=$?
 es solo_color "0 0 si" "$rc $(grep -c ^swaybg "$TMP/log") $([ "$antes" != "$(cat "$CACHE/esquema.json" | sha1sum)" ] && echo si)"
+es iconos_siguen_al_fondo si "$([ -n "$rojo" ] && [ "$rojo" != "$(coral)" ] && echo si)"
 # makoctl sin mako se cuelga, o D-Bus arranca mako con la configuración por defecto
 es sin_mako_no_lo_llama 0 "$(grep -c ^makoctl "$TMP/log")"
+
+printf '#!/bin/bash\n/usr/bin/sleep 15\n' >"$TMP/bin/makoctl"
+t=$SECONDS; MAKO=1 con "$ROOT/hypr/shell/bin/fondo.sh" '#33aa55' >/dev/null 2>&1
+es mako_colgado_no_bloquea "0 si" "$? $([ $((SECONDS - t)) -lt 6 ] && echo si)"
 
 # --- avatar del bloqueo ---
 es sin_foto_no_hay_avatar "no" "$([ -e "$CACHE/avatar.png" ] && echo si || echo no)"
