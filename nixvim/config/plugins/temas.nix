@@ -13,12 +13,12 @@
   # my.lualine.theme = "codedark";
 
   # Catppuccin
-  # colorschemes.catppuccin = {
-  #   enable = true;
-  #   settings.flavour = "mocha";
-  # };
-  # my.lualine.style = "buble";
-  # my.lualine.theme = "catppuccin";
+  colorschemes.catppuccin = {
+    enable = true;
+    settings.flavour = "mocha";
+  };
+  my.lualine.style = "buble";
+  my.lualine.theme = "catppuccin-mocha";
 
   # Onedark
   # colorschemes.onedark.enable = true;
@@ -65,7 +65,7 @@
   # my.lualine.theme = "monokaipro";
 
   # Nightfox
-  colorschemes.nightfox.enable = true;
-  my.lualine.style = "malvado";
-  my.lualine.theme = "auto";
+  # colorschemes.nightfox.enable = true;
+  # my.lualine.style = "malvado";
+  # my.lualine.theme = "auto";
 }
