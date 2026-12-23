@@ -1,3 +1,7 @@
+> **Obsoleto.** La config de caelestia ahora vive en `hypr/` (formato Lua). Ver
+> [`hypr/README.md`](../hypr/README.md). Aquí quedan las capturas y
+> `overwrites/fish-config.fish`.
+
 # Caelestia overwrites
 
 Personalizaciones propias sobre [caelestia-dots](https://github.com/caelestia-dots/caelestia)
