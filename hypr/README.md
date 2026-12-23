@@ -8,7 +8,9 @@ Diseño: `docs/superpowers/specs/2026-12-22-hyprland-tres-perfiles-design.md`.
 | lab | sesión SDDM aparte en CachyOS | espacio libre para explorar (fase 2) |
 | lite | Fedora (laptop y PC del trabajo) | el código del lab en modo ligero (fase 4) |
 
-- `comun/`: lo compartido por los tres perfiles (tabla de atajos `atajos.lua`, rofi, wallpaper).
+- `comun/`: lo compartido por los tres perfiles (tabla de atajos `atajos.lua`, `teclado.lua`, rofi, wallpaper).
+- `shell/`: el escritorio del lab y la lite (Hyprland, barra, notificaciones, bloqueo, colores).
+- `sesiones/`: la entrada del lab para SDDM.
 - `caelestia/`: `hypr-user.lua`, `hypr-vars.lua` y `shell.json`, que caelestia lee desde `~/.config/caelestia/`.
 
 Los scripts y `hypr-user.lua` buscan el repo en `$DOTFILES`; si no está definida,
@@ -30,7 +32,7 @@ cambia nada.
 Hyprland usa `latam` con variante `dvorak`. Los teclados que ya hacen Dvorak en
 su firmware necesitan una excepción, o escribirían Dvorak dos veces: al instalar
 en otra máquina, busca su nombre con `hyprctl devices` y agrégalo a la lista de
-`caelestia/hypr-user.lua`.
+`comun/teclado.lua`.
 
 | Atajo | Acción |
 | --- | --- |
@@ -127,9 +129,52 @@ Quita los enlaces y restaura el respaldo más reciente de cada archivo.
 
 ## Lab
 
-Sesión aparte de caelestia, en `shell/`. `shell/especiales.lua` tiene la tabla de
-apps de cada special workspace: comunicación (Super+Shift+D) abre Thunderbird y
-WhatsApp Web; música (Super+M), YouTube Music.
+Sesión aparte de caelestia, en `shell/`. No toca su configuración ni sus procesos:
+si el lab se rompe, vuelves a caelestia desde SDDM.
+
+### Instalar
+
+```sh
+sudo pacman -S waybar mako matugen swaybg hyprlock hypridle thunderbird
+sed "s|@REPO@|$PWD|" hypr/sesiones/hyprland-lab.desktop | sudo install -Dm644 /dev/stdin /usr/local/share/wayland-sessions/hyprland-lab.desktop
+```
+
+Los dos desde la raíz del repo. Al cerrar sesión, elige «Hyprland (lab)» en SDDM.
+Para quitarlo: `sudo rm /usr/local/share/wayland-sessions/hyprland-lab.desktop`.
+
+### Atajos
+
+Los de arriba, más los de caelestia (`comun/atajos.lua` tiene la lista completa):
+
+| Atajo | Acción |
+| --- | --- |
+| Ctrl+Super+L · Super+V · Super+Punto · Ctrl+Alt+Supr | apps · portapapeles · emoji · sesión |
+| Print · Super+Shift+S · Super+Shift+C | menú de capturas · área · color |
+| Super+Q · F · Alt+F · Alt+Espacio · P | cerrar · pantalla completa · maximizar · flotar · fijar |
+| Super+1…0 · Super+Shift+1…0 · Super+Alt+1…0 | ir · mandar la ventana sin seguirla · llevarla |
+| Ctrl+Super+1…0 | el mismo lugar en otro grupo de diez |
+| Super+Shift+D · M · Shift+R · S · Ctrl+Shift+Esc | comunicación · música · tareas · special · btop |
+| Super+W · C · E · Return | LibreWolf · editor · Thunar · kitty |
+| Super+L · Super+Shift+L | bloquear · suspender |
+| Super+Shift+N · Ctrl+Alt+C | historial de notificaciones · borrarlas |
+
+### Fondo y colores
+
+`shell/bin/fondo.sh IMAGEN` cambia el fondo y saca de él los colores de la barra,
+los menús, los avisos, los bordes y el bloqueo; con `'#rrggbb'` cambia solo los
+colores. Cada 3 horas toma una imagen de `~/Wallpapers/diurno` o `nocturno`. Las
+plantillas están en `shell/matugen/`.
+
+### Apps de cada special
+
+La tabla está al principio de `shell/especiales.lua`: clase de la ventana y orden
+que la abre. Hoy, comunicación abre Thunderbird y WhatsApp Web, y música,
+YouTube Music.
+
+### Bloqueo
+
+La pantalla se bloquea a los 5 minutos y antes de suspender; se apaga a los 5:30.
+No suspende sola. Abajo muestra la distribución del teclado.
 
 ### Barra
 

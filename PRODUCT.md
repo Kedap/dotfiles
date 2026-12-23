@@ -28,7 +28,7 @@ Success: the same keybindings on all three machines, and never having to think a
 
 ## Positioning
 
-The lite version must feel like "a light caelestia", not like ML4W (the user dislikes its look). Both versions share caelestia's keybindings and special workspaces (Super+D communication, Super+M music, Super+R todo, Ctrl+Shift+Esc monitor).
+The lite version must feel like "a light caelestia", not like ML4W (the user dislikes its look). Both versions share caelestia's keybindings and special workspaces (Super+Shift+D communication, Super+M music, Super+Shift+R todo, Ctrl+Shift+Esc monitor).
 
 ## Operating Context
 

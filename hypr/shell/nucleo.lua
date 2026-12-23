@@ -202,6 +202,7 @@ return function(perfil)
     hl.env("XDG_SESSION_TYPE", "wayland")
     hl.env("QT_QPA_PLATFORM", "wayland;xcb")
     hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
+    hl.env("QT_QPA_PLATFORMTHEME", "qtengine") -- como en caelestia; si no está, Qt usa el suyo
     hl.env("XCURSOR_SIZE", "24")
 
     hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
