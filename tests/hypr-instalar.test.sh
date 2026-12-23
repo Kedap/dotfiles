@@ -37,4 +37,17 @@ antes=$(ls "$H/.config/caelestia/" | grep -c respaldo)
 despues=$(ls "$H/.config/caelestia/" | grep -c respaldo)
 [ "$antes" = "$despues" ] && ok idempotente || fail "idempotente ($antes → $despues)"
 
+# deshacer_restaura: vuelve el archivo real, aunque haya un respaldo más nuevo que sea symlink
+C="$H/.config/caelestia"
+ln -s /no/existe "$C/shell.json.respaldo-99991231-000000"
+"$INSTALAR" --deshacer --home "$H" >/dev/null
+[ ! -L "$C/shell.json" ] && [ "$(cat "$C/shell.json" 2>/dev/null)" = '{"x":1}' ] && [ ! -e "$C/hypr-user.lua" ] && [ ! -L "$C/hypr-user.lua" ] &&
+  ok deshacer_restaura || fail deshacer_restaura
+
+# deshacer_no_pisa: un archivo real en el destino se queda como está
+rm -f "$C/shell.json"; echo '{"nuevo":1}' >"$C/shell.json"; # rm: nunca escribir a través del enlace al repo
+ echo '{"viejo":1}' >"$C/shell.json.respaldo-20200101-000000"
+"$INSTALAR" --deshacer --home "$H" >/dev/null
+[ "$(cat "$C/shell.json")" = '{"nuevo":1}' ] && ok deshacer_no_pisa || fail deshacer_no_pisa
+
 exit $fails

@@ -25,10 +25,27 @@ El instalador enlaza los tres archivos en `~/.config/caelestia/`. Si ya había u
 archivo real, lo renombra a `<archivo>.respaldo-FECHA`. Correrlo otra vez no
 cambia nada.
 
+## Teclado y atajos
+
+Hyprland usa `latam` con variante `dvorak`. Los teclados que ya hacen Dvorak en
+su firmware necesitan una excepción, o escribirían Dvorak dos veces: al instalar
+en otra máquina, busca su nombre con `hyprctl devices` y agrégalo a la lista de
+`caelestia/hypr-user.lua`.
+
+| Atajo | Acción |
+| --- | --- |
+| Super+D/R/T/N | foco ← ↓ ↑ → |
+| Ctrl+Super+D/R/T/N | mover la ventana ← ↓ ↑ → |
+| Super+Return | terminal |
+| Super+Shift+D | comunicación |
+| Super+Shift+R | tareas |
+| Super+Shift+N | panel lateral |
+| Super+B | Bitwarden |
+
 ## Bitwarden (Super+B)
 
 ```sh
-sudo pacman -S rofi rbw rofi-rbw wtype
+sudo pacman -S rofi rbw rofi-rbw wtype wl-clipboard jq pinentry
 rbw config set email TU_CORREO
 rbw config set base_url https://TU_SERVIDOR
 rbw config set lock_timeout 900
@@ -76,10 +93,8 @@ fantasma en los ocupados y bolita en los vacíos.
 ## Volver atrás
 
 ```sh
-cd ~/.config/caelestia
-for a in hypr-user.lua hypr-vars.lua shell.json; do
-  [ -L "$a" ] && rm "$a"
-  r=$(ls -t "$a".respaldo-* 2>/dev/null | head -1) && mv "$r" "$a"
-done
+hypr/caelestia/instalar.sh --deshacer
 hyprctl reload
 ```
+
+Quita los enlaces y restaura el respaldo más reciente de cada archivo.
