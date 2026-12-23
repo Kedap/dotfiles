@@ -1,0 +1,5 @@
+@import "base.rasi"
+
+button-portapapeles { background-color: @acento; text-color: @sobre-acento; }
+
+listview { lines: 10; } /* filas de una línea */

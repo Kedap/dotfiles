@@ -72,4 +72,46 @@ es emoji_copia_y_escribe $'wl-copy |😂\nwtype 😂|' "$(cat "$TMP/log")"
 correr emoji.sh "22 5"
 es emoji_riel "22 " "$rc $(cat "$TMP/log")"
 
+# --- portapapeles ---
+cat >"$TMP/bin/cliphist" <<'F'
+#!/bin/bash
+case $1 in
+  list) printf '9\tuno\n8\tTom & <b>"Jerry"</b>\n7\ttres\n' ;;
+  decode) echo "decode $(cat)" >>"$TMP/log"; printf 'CONTENIDO' ;;
+  delete) echo "delete $(cat)" >>"$TMP/log" ;;
+esac
+F
+printf '#!/bin/bash\n[ "$1" = activewindow ] && echo "{\\"class\\":\\"$CLASE\\"}" || echo "hyprctl $*" >>"$TMP/log"\n' >"$TMP/bin/hyprctl"
+for p in systemctl loginctl; do printf '#!/bin/bash\necho "%s $*" >>"$TMP/log"\n' $p >"$TMP/bin/$p"; done
+chmod +x "$TMP/bin/"*
+export CLASE=librewolf
+correr portapapeles.sh "0 1"
+es pega_en_app $'decode 8\tTom & <b>"Jerry"</b>\nwl-copy |CONTENIDO\nwtype -M ctrl v|' "$(cat "$TMP/log")"
+CLASE=kitty correr portapapeles.sh "0 0"
+es pega_en_terminal 'wtype -M ctrl -M shift v|' "$(tail -1 "$TMP/log")"
+correr portapapeles.sh "10 2" "1"
+es borra_y_sigue "delete 7	tres 2" "$(cat "$TMP/log") $(cat "$TMP/n")"
+correr portapapeles.sh "10 -1" "1"
+es borrar_sin_resultados_no_borra "" "$(cat "$TMP/log")"
+correr portapapeles.sh "20 0"
+es portapapeles_riel "20 " "$rc $(cat "$TMP/log")"
+
+# --- sesión --- (orden: Bloquear, Suspender, Salir, Reiniciar, Apagar; confirmar: Cancelar, acción)
+correr sesion.sh "0 0"; es sesion_bloquear 'loginctl lock-session' "$(cat "$TMP/log")"
+correr sesion.sh "0 1"; es sesion_suspender 'systemctl suspend' "$(cat "$TMP/log")"
+correr sesion.sh "0 4" "0 0"; es apagar_cancelado "" "$(cat "$TMP/log")"
+correr sesion.sh "0 4" "1"; es apagar_escape "" "$(cat "$TMP/log")"
+correr sesion.sh "0 4" "0 1"; es apagar_confirmado 'systemctl poweroff' "$(cat "$TMP/log")"
+correr sesion.sh "0 3" "0 1"; es reiniciar_confirmado 'systemctl reboot' "$(cat "$TMP/log")"
+correr sesion.sh "0 2" "0 1"; es salir_confirmado 'hyprctl dispatch hl.dsp.exit()' "$(cat "$TMP/log")"
+
+# --- notificaciones ---
+printf '#!/bin/bash\necho '"'"'[{"id":2,"app_name":"Claude","summary":"A & B","body":"<i>dos\\nlíneas"},{"id":1,"app_name":"x","summary":"Uno","body":""}]'"'"'\n' >"$TMP/bin/makoctl"
+chmod +x "$TMP/bin/makoctl"
+correr notificaciones.sh "1"
+es notificaciones_filas '<b>A &amp; B</b>&#10;<small>Claude · &lt;i&gt;dos líneas</small>|<b>Uno</b>&#10;<small>x</small>|' "$(tr '\n' '|' <"$TMP/filas.1")"
+printf '#!/bin/bash\nexit 1\n' >"$TMP/bin/makoctl"
+correr notificaciones.sh "1"
+es sin_mako_avisa "0 1" "$(ls "$TMP"/filas.* 2>/dev/null | wc -l) $(grep -c '^notify-send' "$TMP/log")"
+
 exit $fails

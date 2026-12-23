@@ -42,6 +42,25 @@ en otra máquina, busca su nombre con `hyprctl devices` y agrégalo a la lista d
 | Super+Shift+N | panel lateral |
 | Super+B | Bitwarden |
 
+## Menús de rofi
+
+`comun/rofi/menu.sh MODO` abre un modo. Un clic en un icono del riel cambia a ese
+modo. En todos, Escape cierra y Enter sin resultados no hace nada.
+
+| Modo | Enter o clic |
+| --- | --- |
+| `apps` | abre la app |
+| `proyectos` | abre el repo en su sesión de tmux |
+| `calc` | calcula; Enter otra vez copia el resultado |
+| `emoji` | lo copia y lo escribe (busca en español, con o sin tildes) |
+| `bitwarden` | copia la contraseña |
+| `portapapeles` | pega la entrada; Alt+D la borra |
+| `sesion` | bloquear, suspender, salir, reiniciar o apagar; los tres últimos piden confirmación |
+| `notificaciones` | historial (solo con mako, en el lab) |
+
+Necesitan además `python-gobject`, `libqalculate`, `cliphist` y `wtype`. Los
+nombres de los emoji vienen de Unicode CLDR (`comun/rofi/emoji.LICENSE`).
+
 ## Bitwarden (Super+B)
 
 ```sh
