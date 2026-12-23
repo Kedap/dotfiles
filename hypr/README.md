@@ -155,7 +155,7 @@ su ruta porque la entrada carga `hypr/shell/lite.lua` directamente.
 Para quitar solo la entrada lite, ejecuta
 `sudo rm /usr/local/share/wayland-sessions/hyprland-lite.desktop`.
 
-- **Fedora 44 y 45** usa el COPR `lionheartp/Hyprland`, mantenido por un particular.
+- En **Fedora 44 y 45** se usa el COPR `lionheartp/Hyprland`, mantenido por un particular.
   El instalador pide también `gpu-screen-recorder` y `tela-icon-theme` si están en
   los repositorios habilitados. Si aún usas ML4W con archivos `.conf`, revisa la
   compatibilidad con Lua antes de actualizar el compositor que comparten las sesiones.
@@ -165,6 +165,17 @@ Para quitar solo la entrada lite, ejecuta
   `rbw login`. Esos datos no van en el repo.
 - **Fondos** en `~/Wallpapers/diurno` y `~/Wallpapers/nocturno`. Si falta
   `~/Wallpapers`, se usan las carpetas de `wallpapers/` del repositorio.
+
+### PC del trabajo
+
+La lite usa [Bibata Modern Ice](https://github.com/ful1e5/Bibata_Cursor) a 24 px.
+Kitty carga tu configuración habitual y aplica un 90 % de opacidad en las ventanas
+nuevas desde `shell/kitty/kitty.conf`.
+
+En el USB BY Tech y el teclado virtual de input-remapper, `lite.lua` usa
+`es(dvorak)` como ML4W. La tecla física `{` seguida de una vocal la acentúa.
+AltGr con `´` y `+` escribe `[` y `]`. AltGr con las dos teclas a la derecha
+de la Ñ escribe `{` y `}`. Los Corne siguen con su distribución de firmware.
 
 ### Teclado de la laptop
 
@@ -185,8 +196,9 @@ Los de arriba, más los de caelestia (`comun/atajos.lua` tiene la lista completa
 | Atajo | Acción |
 | --- | --- |
 | Ctrl+Super+L · Super+V · Super+Punto · Ctrl+Alt+Supr | apps · portapapeles · emoji · sesión |
-| Print · Super+Shift+S · Super+Shift+C | menú de capturas · área · color |
-| Super+Q · F · Alt+F · Alt+Espacio · P | cerrar · pantalla completa · maximizar · flotar · fijar |
+| Print · Print y luego A · Super+Shift+C | menú de capturas · área · color |
+| Super+Q · F · Alt+F · Espacio · P | cerrar · pantalla completa · maximizar · flotar · fijar |
+| Super+Shift+S · Super+S · Ctrl+Super+Shift+↓ | enviar la ventana al espacio especial · mostrarlo u ocultarlo · devolver la ventana al escritorio actual |
 | Super+1…0 · Super+Shift+1…0 · Super+Alt+1…0 | ir · mandar la ventana sin seguirla · llevarla |
 | Ctrl+Super+1…0 | el mismo lugar en otro grupo de diez |
 | Super+Shift+D · M · Shift+R · S · Ctrl+Shift+Esc | comunicación · música · tareas · special · btop |
@@ -205,9 +217,13 @@ plantillas están en `shell/matugen/`.
 
 ### Apps de cada special
 
-La tabla está al principio de `shell/especiales.lua`: clase de la ventana y orden
-que la abre. Hoy, comunicación abre Thunderbird y WhatsApp Web, y música,
-YouTube Music.
+La tabla de `shell/especiales.lua` indica qué abre cada atajo. Super+Shift+D
+coloca WhatsApp a la izquierda (38 %) y Thunderbird a la derecha (62 %) en
+dos columnas fijas. Con una sola ventana se aprovecha el ancho completo.
+Super+M abre YouTube Music si está instalado `youtube-music-desktop-app`.
+
+Para guardar una ventana de Chrome, enfócala y pulsa Super+Shift+S. Usa Super+S
+desde cualquier escritorio para verla. Solo se mueve la ventana que elegiste.
 
 ### Despierto
 
@@ -289,6 +305,10 @@ lab y unas cerezas en la lite.
 | Candado | bloquea Bitwarden |
 | Volumen | silencia; la rueda cambia de 5 en 5 |
 | Red | nm-connection-editor |
+
+El aviso de espera se retira solo cuando ese agente continúa, termina o se
+cierra su panel de tmux. Si ya lo estás viendo, aparece sin sonido ni aviso al
+teléfono. Puedes descartar el aviso a mano y la barra seguirá indicando la espera.
 
 Memoria de referencia (Pss, un monitor): waybar 33 MB, swaybg 4 MB.
 

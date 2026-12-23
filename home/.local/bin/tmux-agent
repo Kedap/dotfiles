@@ -176,20 +176,43 @@ push() {
     --max-time 5 --output /dev/null --data-binary "$1" 2>>"$log"
 }
 
-# Sonido + notificación; el botón "Ir" salta al agente (el toast de herdr hace agent.focus).
+# notify-send -p imprime el ID antes de esperar el clic. Cada espera tiene
+# su propio identificador, incluso si el mismo pane vuelve a preguntar enseguida.
+esperar_aviso() {
+  local pane=$1 turno=$2 id action
+  read -r id && [[ $id =~ ^[0-9]+$ ]] || return
+  while [ "$(tmux display -p -t "$pane" '#{pane_id} #{@agent_pane_state} #{@agent_wait}')" = "$pane blocked $turno" ]; do
+    if read -r -t 1 action; then
+      [ "$action" = go ] && jump "$pane"
+      return
+    else
+      [ $? -gt 128 ] || return # se descartó el aviso o terminó el servidor
+    fi
+  done
+  busctl --user --timeout=2 call org.freedesktop.Notifications /org/freedesktop/Notifications \
+    org.freedesktop.Notifications CloseNotification u "$id"
+}
+
+# La espera aparece como en la barra. Si ya estás viendo el pane, sin sonido ni push.
 notify() {
-  local state="$1" agent="$2" pane="$3" where title urgency sound
+  local state="$1" agent="$2" pane="$3" turno="$4" viewing="$5" where title sound action
   where=$(tmux display -p -t "$pane" '#S:#I #W')
   if [ "$state" = blocked ]; then
-    title="$agent necesita tu respuesta"; urgency=critical; sound=dialog-warning
+    title="$agent necesita tu respuesta"; sound=dialog-warning
   else
-    title="$agent terminó"; urgency=normal; sound=complete
+    title="$agent terminó"; sound=complete
   fi
-  push "$title" &
-  setsid -f paplay "$SND/$sound.oga"
-  local action
-  action=$(notify-send -a "$agent" -u "$urgency" -A "go=Ir al agente" "$title" "$where" 2>/dev/null)
-  [ "$action" = go ] && jump "$pane"
+  if [ "$viewing" != 1 ]; then
+    push "$title" &
+    setsid -f paplay "$SND/$sound.oga"
+  fi
+  if [ "$state" = blocked ]; then
+    stdbuf -oL notify-send -p -a "$agent" -u critical -A "go=Ir al agente" "$title" "$where" |
+      esperar_aviso "$pane" "$turno"
+  else
+    action=$(notify-send -a "$agent" -u normal -A "go=Ir al agente" "$title" "$where")
+    [ "$action" = go ] && jump "$pane"
+  fi
 }
 
 case "$cmd" in
@@ -227,14 +250,15 @@ case "$cmd" in
     tmux set-option -p -t "$pane" @agent_since "$(date +%s)"
     refresh "$pane"
 
-    if [ "$viewing" != 1 ] && { [ "$state" = blocked ] || [ "$state" = done ]; }; then
-      setsid -f "$0" _notify "$state" "$agent" "$pane" </dev/null 9>&-
+    if [ "$state" = blocked ] || [ "$state" = done ]; then
+      if [ "$state" = blocked ]; then tmux set-option -p -t "$pane" @agent_wait "$$"; fi
+      setsid -f "$0" _notify "$state" "$agent" "$pane" "$$" "$viewing" </dev/null 9>&-
     fi
     ;;
 
   push) push "$arg"; exit $? ;;
 
-  _notify) notify "$2" "$3" "$4" ;;
+  _notify) notify "$2" "$3" "$4" "$5" "$6" ;;
 
   seen) seen "$arg" ;;
 

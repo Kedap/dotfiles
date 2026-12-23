@@ -3,4 +3,4 @@
 # distribución escribe. Con Dvorak y latam a la vez, saberlo evita errores en la contraseña.
 hyprctl devices -j | jq -r '(any(.keyboards[]; .capsLock)),
   ([.keyboards[] | select(.main)][0].active_keymap // "" |
-    {"Spanish (Latin American, Dvorak)": "Dvorak latino", "Spanish (Latin American)": "Español latino"}[.] // .)'
+    {"Spanish (Dvorak)": "Dvorak español", "Spanish (Latin American, Dvorak)": "Dvorak latino", "Spanish (Latin American)": "Español latino"}[.] // .)'

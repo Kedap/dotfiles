@@ -3,7 +3,9 @@
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 AGENT="$ROOT/home/.local/bin/tmux-agent"
 TMP=$(mktemp -d)
-export TMP REAL_TMUX
+# Los comandos de prueba necesitan que el shell de tmux ejecute directamente
+# los procesos de muestra para que pane_current_command refleje sus nombres.
+export TMP REAL_TMUX SHELL=/bin/bash
 REAL_TMUX=$(command -v tmux)
 SOCK_NAME="tmux-agent-test-$$"
 
@@ -18,7 +20,19 @@ mkdir -p "$TMP/bin" "$TMP/cache"
 cat >"$TMP/bin/notify-send" <<'STUB'
 #!/bin/sh
 echo "$*" >>"$TMP/notify.log"
+if [ -n "$AVISO" ]; then
+  echo "$AVISO"
+  for i in $(seq 1 70); do
+    [ ! -f "$TMP/cerrado-$AVISO" ] || exit 0
+    sleep .1
+  done
+  exit 0
+fi
 exec sleep "${NOTIFY_SLEEP:-0}"
+STUB
+cat >"$TMP/bin/busctl" <<'STUB'
+#!/bin/bash
+[[ $* == *" CloseNotification u "* ]] && touch "$TMP/cerrado-${!#}"
 STUB
 printf '#!/bin/sh\nexit 0\n' >"$TMP/bin/paplay"
 cat >"$TMP/bin/tmux" <<'STUB'
@@ -104,6 +118,18 @@ NOTIFY_SLEEP=10 hook blocked Claude
 TMUX_PANE="$PANE" timeout 3 "$AGENT" working Claude </dev/null
 check aviso_pendiente_no_bloquea:rc 0 $?
 check aviso_pendiente_no_bloquea:estado working "$(state)"
+
+# Dos esperas seguidas, incluso dentro del mismo segundo. Solo se retira la resuelta.
+reset_notify
+AVISO=51 FAKE_FLAGS="attached,focused,UTF-8" hook blocked Codex
+check espera_con_foco 1 "$(notices)"
+hook working Codex
+AVISO=52 hook blocked Codex
+sleep 1.5
+check cierra_solo_el_aviso_anterior "51" "$(ls "$TMP"/cerrado-* | sed 's/.*-//')"
+hook clear Codex
+sleep 1.5
+check cierra_al_limpiar si "$([ -f "$TMP/cerrado-52" ] && echo si)"
 
 reset_notify
 out=$(env -u TMUX_PANE "$AGENT" blocked Claude </dev/null 2>&1)

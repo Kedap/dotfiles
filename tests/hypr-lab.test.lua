@@ -46,6 +46,8 @@ local function simular()
         end,
         animation = function(a) r.animaciones[a.leaf] = a end,
         window_rule = function(x) r.reglas[#r.reglas + 1] = x end,
+        layout = { register = function(nombre, proveedor) r[nombre] = proveedor.recalculate end },
+        workspace_rule = function(regla) r[regla.workspace] = regla.layout end,
         dispatch = function(d) r.despachos[#r.despachos + 1] = d end,
         get_windows = function() return r.ventanas end,
         get_active_special_workspace = function() return r.special end,
@@ -81,12 +83,54 @@ function pruebas.lite_ligera()
     assert(r.env.PATH == "/usr/bin:" .. tmp .. "/.local/bin")
     entorno.PATH = nil
     assert(r.env.HYPR_PERFIL == "lite", "perfil: " .. tostring(r.env.HYPR_PERFIL))
+    assert(r.env.KITTY_CONFIG_DIRECTORY == raiz .. "/hypr/shell/kitty")
+    assert(r.env.XCURSOR_THEME == "Bibata-Modern-Ice")
+    for _, nombre in ipairs({"by-tech-usb-gaming-keyboard", "input-remapper-keyboard"}) do
+        local d = r.dispositivos[nombre]
+        assert(d.kb_layout == "es" and d.kb_variant == "dvorak")
+    end
+    assert(r.dispositivos["foostan-corne-v4"].kb_variant == "")
+    local p = assert(io.popen("xkbcli compile-keymap --layout es --variant dvorak"))
+    local teclas = p:read("a")
+    assert(p:close())
+    assert(teclas:match("key <AC11>[^\n]*%[%s*dead_acute,%s*dead_diaeresis,%s*braceleft,"))
+    assert(teclas:match("key <AD11>[^\n]*,%s*bracketleft,"))
+    assert(teclas:match("key <AD12>[^\n]*,%s*bracketright,"))
     assert(not r.decoracion.blur.enabled and not r.decoracion.shadow.enabled, "la lite no lleva blur ni sombras")
     for hoja, a in pairs(r.animaciones) do assert(a.speed <= 2, hoja .. " tarda " .. a.speed) end
     local n = #r.binds
     cargar("lab")
     assert(r.decoracion.blur.enabled and r.decoracion.shadow.enabled, "el lab sí")
     assert(n == #r.binds and n > 50, "los atajos deben ser los mismos")
+end
+
+function pruebas.ventana_especial()
+    cargar("lite")
+    local enviar = accion("SUPER+SHIFT+S")
+    assert(enviar[1] == "move" and enviar[2] == "special:special" and enviar[3] == false)
+    assert(accion("CTRL+SUPER+SHIFT+Down")[2] == "e+0")
+end
+
+function pruebas.comunicacion()
+    cargar("lite")
+    assert(r["special:comunicacion"] == "lua:comunicacion")
+    local function destino(clase)
+        return { window = { class = clase }, place = function(self, caja) self.caja = caja end }
+    end
+    local chat, correo = destino("whatsapp"), destino("net.thunderbird.Thunderbird")
+    local ctx = {
+        split = function(_, _, lado, fraccion) return {lado, fraccion} end,
+        column = function(_, i, n) return {i, n} end,
+    }
+    for _, orden in ipairs({{chat, correo}, {correo, chat}}) do
+        ctx.targets = orden
+        r.comunicacion(ctx)
+        assert(chat.caja[1] == "left" and chat.caja[2] == 0.38)
+        assert(correo.caja[1] == "right" and correo.caja[2] == 0.62)
+    end
+    ctx.targets = {correo}
+    r.comunicacion(ctx)
+    assert(correo.caja[1] == 1 and correo.caja[2] == 1)
 end
 
 function pruebas.destino()

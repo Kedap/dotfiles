@@ -46,7 +46,8 @@ local function test_vars_caelestia_coinciden()
     -- Print es el menú de capturas; caelestia no debe registrarlo también.
     assert(atajos.tecla("captura") == "Print", "captura no está en Print")
     assert(vars.kbScreenshot == "", "caelestia todavía registra Print")
-    assert(atajos.tecla("captura_area") == "SUPER + SHIFT + S")
+    assert(atajos.tecla("mandar_special") == "SUPER + SHIFT + S")
+    assert(atajos.tecla("flotar") == "SUPER + Space")
 end
 
 -- Hyprland resuelve los atajos con la distribución global, no con la del

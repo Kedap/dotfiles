@@ -26,11 +26,13 @@ es criticas_no_caducan 1 "$(sed -n '/^\[urgency=critical\]/,$p' "$CACHE/mako.con
 es historial 1 "$(grep -c '^max-history=50$' "$CACHE/mako.conf" 2>/dev/null)"
 
 es hyprlock_muestra_el_estado 1 "$(grep -c 'cmd\[update:5000\] .*/bloqueo-info.sh' "$CACHE/hyprlock.conf" 2>/dev/null)"
+es iconos_del_estado "Google Sans Flex, CaskaydiaCove Nerd Font Propo" "$(awk -F' = ' '/bloqueo-info.sh/{estado=1} estado && /font_family/{print $2; exit}' "$CACHE/hyprlock.conf")"
 teclado() { # DISTRIBUCIÓN MAYÚS → las dos líneas
   printf '#!/bin/sh\necho '"'"'{"keyboards":[{"main":false,"capsLock":%s,"active_keymap":"x"},{"main":true,"capsLock":false,"active_keymap":"%s"}]}'"'"'\n' "$2" "$1" >"$TMP/bin/hyprctl"; chmod +x "$TMP/bin/hyprctl"
   PATH="$TMP/bin:$PATH" "$ROOT/hypr/shell/bin/teclado.sh" | paste -sd'|'
 }
 es teclado_dvorak "false|Dvorak latino" "$(teclado 'Spanish (Latin American, Dvorak)' false)"
+es teclado_trabajo "false|Dvorak español" "$(teclado 'Spanish (Dvorak)' false)"
 es teclado_latam "true|Español latino" "$(teclado 'Spanish (Latin American)' true)"
 es teclado_otro "false|English (US)" "$(teclado 'English (US)' false)"
 rm "$TMP/bin/hyprctl"

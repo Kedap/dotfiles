@@ -41,8 +41,25 @@ function M.alternar(nombre)
     end
 end
 
+-- WhatsApp y correo conservan su lugar aunque cambie el orden de arranque.
+local function comunicacion(ctx)
+    local ventanas = ctx.targets
+    if #ventanas == 2 and ventanas[1].window and ventanas[2].window then
+        local a, b = ventanas[1], ventanas[2]
+        if a.window.class:lower():find("thunderbird") then a, b = b, a end
+        if a.window.class:lower() == "whatsapp" and b.window.class:lower():find("thunderbird") then
+            a:place(ctx:split(ctx.area, "left", 0.38))
+            b:place(ctx:split(ctx.area, "right", 0.62))
+            return
+        end
+    end
+    for i, t in ipairs(ventanas) do t:place(ctx:column(i, #ventanas)) end
+end
+
 -- Las apps van a su special aunque se abran desde otro lado.
 function M.reglas()
+    hl.layout.register("comunicacion", { recalculate = comunicacion })
+    hl.workspace_rule({ workspace = "special:comunicacion", layout = "lua:comunicacion" })
     for nombre, apps in pairs(M.apps) do
         for _, app in ipairs(apps) do
             hl.window_rule({ match = { class = "(?i).*" .. app.clase .. ".*" }, workspace = "special:" .. nombre })

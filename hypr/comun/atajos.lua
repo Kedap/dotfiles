@@ -18,8 +18,6 @@ M.teclas = {
 
     { tecla = "SUPER + B", accion = "bitwarden" },
     { tecla = "Print", accion = "captura" },
-    -- En caelestia lo registra él, con su propio selector
-    { tecla = "SUPER + SHIFT + S", accion = "captura_area" },
 
     -- De aquí en adelante solo los usan el lab y la lite: son las teclas de
     -- caelestia, que las registra él mismo. En latam "=" y "\\" piden Shift y no
@@ -32,6 +30,7 @@ M.teclas = {
     { tecla = "SUPER + Q", accion = "cerrar" },
     { tecla = "SUPER + F", accion = "pantalla_completa" },
     { tecla = "SUPER + ALT + F", accion = "maximizar" },
+    { tecla = "SUPER + Space", accion = "flotar" },
     { tecla = "SUPER + ALT + Space", accion = "flotar" },
     { tecla = "SUPER + P", accion = "fijar" },
     { tecla = "CTRL + SUPER + C", accion = "centrar" },
@@ -53,6 +52,7 @@ M.teclas = {
     { tecla = "SUPER + S", accion = "special" },
     { tecla = "SUPER + M", accion = "musica" },
     { tecla = "CTRL + SHIFT + Escape", accion = "sysmon" },
+    { tecla = "SUPER + SHIFT + S", accion = "mandar_special" },
     { tecla = "SUPER + ALT + S", accion = "mandar_special" },
     { tecla = "CTRL + SUPER + SHIFT + Up", accion = "mandar_special" },
     { tecla = "CTRL + SUPER + SHIFT + Down", accion = "traer_special" },

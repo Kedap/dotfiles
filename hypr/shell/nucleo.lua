@@ -90,7 +90,6 @@ local function atajos()
         portapapeles = menu("portapapeles"),
         emoji = menu("emoji"),
         captura = menu("captura"),
-        captura_area = d.exec_cmd(DOTFILES .. "/hypr/comun/rofi/captura.sh area"),
         sesion = menu("sesion"),
         borrar_notificaciones = d.exec_cmd("pgrep -x mako && makoctl dismiss --all || quickshell -p " .. DOTFILES .. "/hypr/shell/quickshell/isla.qml ipc call isla borrar"),
 
@@ -116,7 +115,7 @@ local function atajos()
         musica = special("musica"),
         sysmon = special("sysmon"),
         special = special("special"),
-        mandar_special = w.move({ workspace = "special:special" }),
+        mandar_special = w.move({ workspace = "special:special", follow = false }),
         traer_special = w.move({ workspace = "e+0" }),
         ws_anterior = d.focus({ workspace = "-1" }),
         ws_siguiente = d.focus({ workspace = "+1" }),
