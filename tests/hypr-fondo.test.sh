@@ -20,6 +20,7 @@ done
 printf '#!/bin/bash\n[ "$1" = +%%H ] && echo "$HORA" || exec /usr/bin/date "$@"\n' >"$TMP/bin/date"
 # al segundo sueño la sesión ya terminó
 printf '#!/bin/bash\n[ "$1" = 2 ] || rm -f "%s"\n/usr/bin/sleep .2\n' "$SOCK" >"$TMP/bin/sleep"
+printf '#!/bin/bash\n[ -n "$MAKO" ]\n' >"$TMP/bin/pgrep"
 chmod +x "$TMP/bin/"*
 con() { HOME="$TMP/home" XDG_RUNTIME_DIR="$TMP/run" PATH="$TMP/bin:$PATH" timeout 20 "$@"; }
 socket() { python3 -c 'import socket,sys; socket.socket(socket.AF_UNIX).bind(sys.argv[1])' "$SOCK"; }
@@ -37,7 +38,7 @@ rm "$TMP/bin/sleep"
 # --- fondo y colores ---
 magick -size 200x120 gradient:'#aa3344'-'#221111' "$TMP/fotos/diurno/a b.png"
 : >"$TMP/log"
-con "$ROOT/hypr/shell/bin/fondo.sh" "$TMP/fotos/diurno" >/dev/null 2>"$TMP/err"; rc=$?
+MAKO=1 con "$ROOT/hypr/shell/bin/fondo.sh" "$TMP/fotos/diurno" >/dev/null 2>"$TMP/err"; rc=$?
 es fondo_ok 0 $rc
 es esquema_valido 0 "$(con "$ROOT/hypr/comun/rofi/colores.sh" "$CACHE/esquema.json" "$TMP/c.rasi" 2>&1; echo $?)"
 es colores_lua "string 6" "$(lua -e "local c = dofile('$CACHE/colores.lua') print(type(c.primary), #c.primary)" 2>&1 | tr '\t' ' ')"
@@ -52,6 +53,8 @@ es imagen_rota "1 $antes $TMP/fotos/diurno/a b.png" "$rc $(cat "$CACHE/esquema.j
 con "$ROOT/hypr/shell/bin/fondo.sh" "$TMP/fotos/nocturno" >/dev/null 2>&1; es carpeta_vacia 1 $?
 : >"$TMP/log"; con "$ROOT/hypr/shell/bin/fondo.sh" '#33aa55' >/dev/null 2>&1; rc=$?
 es solo_color "0 0 si" "$rc $(grep -c ^swaybg "$TMP/log") $([ "$antes" != "$(cat "$CACHE/esquema.json" | sha1sum)" ] && echo si)"
+# makoctl sin mako se cuelga, o D-Bus arranca mako con la configuración por defecto
+es sin_mako_no_lo_llama 0 "$(grep -c ^makoctl "$TMP/log")"
 
 # --- arranque ---
 : >"$TMP/log"; con "$ROOT/hypr/shell/bin/arranque.sh" >/dev/null 2>&1; rc=$?; sleep .5

@@ -131,6 +131,23 @@ Sesión aparte de caelestia, en `shell/`. `shell/especiales.lua` tiene la tabla 
 apps de cada special workspace: comunicación (Super+Shift+D) abre Thunderbird y
 WhatsApp Web; música (Super+M), YouTube Music.
 
+### Barra
+
+`shell/waybar/config.jsonc` tiene los módulos y `shell/matugen/waybar.css` el
+estilo, con los colores del fondo. Pac-Man es el workspace donde estás (gris si es
+el del otro monitor), los fantasmas tienen ventanas y las bolitas están vacías. Un
+fantasma azul que parpadea pide atención: no te cambia de workspace, vas con un clic.
+
+| Módulo | Clic |
+| --- | --- |
+| Logo | lanzador |
+| Agentes (solo si alguno espera) | va al pane del agente |
+| Candado | bloquea Bitwarden |
+| Volumen | silencia; la rueda cambia de 5 en 5 |
+| Red | nm-connection-editor |
+
+Memoria de referencia (Pss, un monitor): waybar 33 MB, swaybg 4 MB.
+
 ### WhatsApp con privacidad
 
 `shell/bin/whatsapp.sh` usa un perfil propio de LibreWolf en

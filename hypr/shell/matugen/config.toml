@@ -8,3 +8,7 @@ output_path = '~/.cache/hypr-shell/esquema.json'
 [templates.hyprland]
 input_path = './colores.lua'
 output_path = '~/.cache/hypr-shell/colores.lua'
+
+[templates.waybar]
+input_path = './waybar.css'
+output_path = '~/.cache/hypr-shell/waybar.css'

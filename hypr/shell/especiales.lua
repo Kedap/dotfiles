@@ -30,15 +30,15 @@ end
 -- Muestra u oculta el special. Al mostrarlo abre las apps que falten.
 function M.alternar(nombre)
     local activo = hl.get_active_special_workspace()
-    if not (activo and activo.name == "special:" .. nombre) then
-        for _, app in ipairs(M.apps[nombre]) do
-            if os.time() - (lanzadas[app.clase] or 0) > 15 and not abierta(app.clase) then
-                lanzadas[app.clase] = os.time()
-                hl.exec_cmd(app.comando)
-            end
+    local oculto = not (activo and activo.name == "special:" .. nombre)
+    hl.dispatch(hl.dsp.workspace.toggle_special(nombre))
+    if not oculto then return end
+    for _, app in ipairs(M.apps[nombre]) do
+        if os.time() - (lanzadas[app.clase] or 0) > 15 and not abierta(app.clase) then
+            lanzadas[app.clase] = os.time()
+            hl.exec_cmd(app.comando)
         end
     end
-    hl.dispatch(hl.dsp.workspace.toggle_special(nombre))
 end
 
 -- Las apps van a su special aunque se abran desde otro lado.

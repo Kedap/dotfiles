@@ -39,7 +39,10 @@ local function simular()
             assert(accion ~= nil, "atajo sin acción: " .. tecla)
             r.binds[#r.binds + 1] = { tecla = tecla, accion = accion, flags = flags }
         end,
-        exec_cmd = function(c) r.exec[#r.exec + 1] = c end,
+        exec_cmd = function(c)
+            r.exec[#r.exec + 1] = c
+            r.antes_de_lanzar = #r.despachos
+        end,
         window_rule = function(x) r.reglas[#r.reglas + 1] = x end,
         dispatch = function(d) r.despachos[#r.despachos + 1] = d end,
         get_windows = function() return r.ventanas end,
@@ -138,6 +141,8 @@ function pruebas.alternar_lanza_una_vez()
     alternar("comunicacion")
     assert(#r.exec == 1 and r.exec[1]:find("whatsapp.sh", 1, true), "debía abrir solo WhatsApp: " .. table.concat(r.exec, ", "))
     assert(r.despachos[1][2] == "comunicacion")
+    -- al revés, el special se cierra al abrirse la ventana si el puntero está en la barra
+    assert(r.antes_de_lanzar == 1, "lanzó la app antes de mostrar el special")
     alternar("comunicacion")
     assert(#r.exec == 1, "volvió a abrir WhatsApp mientras arrancaba")
 

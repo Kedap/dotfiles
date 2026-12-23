@@ -1,0 +1,89 @@
+/* Lo genera bin/fondo.sh con matugen: los cambios van en la plantilla. */
+@define-color primary {{colors.primary.default.hex}};
+@define-color surface {{colors.surface.default.hex}};
+@define-color surfaceContainer {{colors.surface_container.default.hex}};
+@define-color surfaceContainerHigh {{colors.surface_container_high.default.hex}};
+@define-color onSurface {{colors.on_surface.default.hex}};
+@define-color onSurfaceVariant {{colors.on_surface_variant.default.hex}};
+@define-color outline {{colors.outline.default.hex}};
+@define-color outlineVariant {{colors.outline_variant.default.hex}};
+@define-color secondary {{colors.secondary.default.hex}};
+@define-color tertiary {{colors.tertiary.default.hex}};
+@define-color error {{colors.error.default.hex}};
+@define-color errorContainer {{colors.error_container.default.hex}};
+@define-color onErrorContainer {{colors.on_error_container.default.hex}};
+
+* {
+  min-height: 0;
+  border: none;
+  box-shadow: none;
+  text-shadow: none;
+}
+window#waybar, tooltip {
+  color: @onSurface;
+  font-family: Rubik, "CaskaydiaCove Nerd Font Propo";
+  font-size: 13px;
+}
+window#waybar { background: transparent; }
+
+/* Tres islas */
+.modules-left, .modules-center, .modules-right {
+  background: alpha(@surfaceContainer, 0.92);
+  border-radius: 99px;
+  box-shadow: 0 2px 5px alpha(black, 0.35);
+  margin: 8px 0 5px;
+  padding: 0 7px;
+}
+.modules-left { margin-left: 14px; }
+.modules-right { margin-right: 14px; }
+.module { padding: 0 6px; min-height: 30px; color: @onSurfaceVariant; }
+
+#custom-distro { color: @primary; font-size: 16px; }
+
+#workspaces { padding: 0 4px; }
+#workspaces button {
+  background: transparent;
+  border-radius: 99px;
+  color: @tertiary;
+  font-size: 17px;
+  margin: 3px 0;
+  padding: 0 5px;
+}
+#workspaces button:nth-child(3n+2) { color: @secondary; }
+#workspaces button:nth-child(3n) { color: @error; }
+#workspaces button.empty { color: @outline; font-size: 8px; }
+#workspaces button.visible { color: @outline; font-size: 17px; }
+#workspaces button.active { color: @primary; font-size: 17px; }
+#workspaces button.urgent { color: #7f9cff; animation: asustado 1.1s steps(2) infinite; }
+#workspaces button.special { color: @tertiary; font-size: 12px; animation: pulso 1.6s steps(12) infinite; }
+#workspaces button:hover { background: @surfaceContainerHigh; }
+@keyframes asustado { 50% { color: @onSurface; } }
+@keyframes pulso { 50% { color: alpha(@tertiary, 0.45); } }
+
+#window { color: @onSurface; }
+window#waybar.empty #window { padding: 0; }
+
+#clock { color: @onSurfaceVariant; }
+
+#custom-agentes {
+  background: alpha(@tertiary, 0.18);
+  border-radius: 99px;
+  color: @tertiary;
+  font-weight: 500;
+  margin: 4px 4px 4px 0;
+  min-height: 22px;
+  padding: 0 9px;
+}
+#custom-boveda.abierta { color: @tertiary; }
+#battery.aviso:not(.charging) { color: @tertiary; }
+#battery.critica:not(.charging) {
+  background: @errorContainer;
+  border-radius: 99px;
+  color: @onErrorContainer;
+  margin: 4px 0;
+  min-height: 22px;
+}
+#network.disconnected, #pulseaudio.muted { color: @outline; }
+
+tooltip { background: @surfaceContainer; border: 1px solid @outlineVariant; border-radius: 14px; }
+tooltip label { color: @onSurface; padding: 4px 6px; }

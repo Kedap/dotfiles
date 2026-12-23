@@ -31,5 +31,5 @@ fi
 
 # Que cada programa lea los colores nuevos; el que no esté corriendo se ignora
 pkill -USR2 -x waybar || true
-makoctl reload >/dev/null 2>&1 || true
+if pgrep -x mako >/dev/null; then makoctl reload >/dev/null 2>&1 || true; fi
 hyprctl reload >/dev/null 2>&1 || true

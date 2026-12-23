@@ -35,12 +35,13 @@ local function aspecto(c)
             disable_hyprland_logo      = true,
             force_default_wallpaper    = 0,
             background_color           = "rgb(" .. c.surface .. ")",
-            focus_on_activate          = true,
+            focus_on_activate          = false, -- quien pida atención asusta a su fantasma, no te cambia de workspace
             middle_click_paste         = false,
             allow_session_lock_restore = true,
             mouse_move_enables_dpms    = true,
             key_press_enables_dpms     = true,
         },
+        ecosystem = { no_update_news = true, no_donation_nag = true },
     })
 
     hl.curve("salida", { type = "bezier", points = { { 0.05, 0.7 }, { 0.1, 1 } } })
@@ -195,6 +196,7 @@ end
 
 return function(perfil)
     hl.env("HYPR_PERFIL", perfil)
+    hl.env("DOTFILES", DOTFILES) -- las órdenes de la barra lo usan
     hl.env("HYPR_ESQUEMA", CACHE .. "/esquema.json") -- colores de rofi (comun/rofi/comun.sh)
     hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
     hl.env("XDG_SESSION_TYPE", "wayland")
