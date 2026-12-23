@@ -98,6 +98,15 @@ function pruebas.todas_las_acciones()
     end
 end
 
+-- Si hyprlock muere, Super+L tiene que poder volver a bloquear desde la pantalla bloqueada.
+function pruebas.bloquear_con_la_pantalla_bloqueada()
+    cargar_lab()
+    for _, b in ipairs(r.binds) do
+        if norm(b.tecla) == "super+l" then return assert(b.flags and b.flags.locked) end
+    end
+    error("nadie registra SUPER+L")
+end
+
 function pruebas.numeros()
     cargar_lab()
     r.ws = 14

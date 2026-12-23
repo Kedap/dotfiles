@@ -22,22 +22,21 @@ tomar() { # argumentos de grim
   archivo="$dir/Captura_$(date +%Y-%m-%d_%H-%M-%S).png"
   grim "$@" "$archivo"
   wl-copy --type image/png <"$archivo"
-  notify-send -a Captura -i "$archivo" "Captura copiada" "${archivo##*/}"
+  notify-send -a Captura -i "$archivo" "Captura copiada" "${archivo##*/}" || true
 }
 
 area() {
-  local g congelar rc=0 primary
+  local g rc=0 primary
   primary=$(sed -n 's/^ *primary: \(#[0-9a-f]*\);/\1/p' "$HOME/.cache/hypr-rofi/colores.rasi" 2>/dev/null) || true
   # Congela la pantalla mientras eliges. Un clic sin arrastrar toma la ventana.
   hyprpicker -r -z >/dev/null 2>&1 &
-  congelar=$!
+  trap "kill $! 2>/dev/null || true" EXIT # también si algo falla: no dejar la pantalla congelada
   sleep 0.2
   g=$(ventanas | cut -f1 | slurp -d -w 2 -b '#00000066' -s '#00000000' -B '#00000000' -c "${primary:-#ffffff}ff") || rc=$?
   if [ $rc = 0 ]; then
     echo "$g" >"$ultima"
     tomar -g "$g"
   fi
-  kill $congelar 2>/dev/null || true
 }
 
 ventana() {

@@ -69,7 +69,7 @@ M.teclas = {
     { tecla = "CTRL + ALT + V", accion = "audio" },
 
     { tecla = "SUPER + SHIFT + C", accion = "color" },
-    { tecla = "SUPER + L", accion = "bloquear" },
+    { tecla = "SUPER + L", accion = "bloquear", flags = { locked = true } },
     { tecla = "SUPER + SHIFT + L", accion = "suspender", flags = { locked = true } },
     { tecla = "CTRL + ALT + C", accion = "borrar_notificaciones", flags = { locked = true } },
 

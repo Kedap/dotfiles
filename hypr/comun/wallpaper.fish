@@ -24,7 +24,9 @@ end
 # Outlives its session otherwise, and would paint over the next one.
 function session_alive
     set -q HYPRLAND_INSTANCE_SIGNATURE; or return 0
-    test -S $XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket.sock
+    # The first line is Hyprland's PID. After a crash the file stays, the process does not.
+    set -l lock $XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/hyprland.lock
+    test -r $lock; and read -l pid <$lock; and kill -0 $pid 2>/dev/null
 end
 
 sleep 2

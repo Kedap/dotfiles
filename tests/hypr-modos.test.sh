@@ -118,6 +118,8 @@ es miniatura_en_cache "" "$(cat "$TMP/log")"
 
 # --- sesión --- (orden: Bloquear, Suspender, Salir, Reiniciar, Apagar; confirmar: Cancelar, acción)
 correr sesion.sh "0 0"; es sesion_bloquear 'loginctl lock-session' "$(cat "$TMP/log")"
+printf '#!/bin/bash\necho "hyprlock" >>"$TMP/log"\n' >"$TMP/bin/hyprlock"; printf '#!/bin/bash\nexit 1\n' >"$TMP/bin/pidof"; chmod +x "$TMP/bin/"{hyprlock,pidof}
+HYPR_PERFIL=lab correr sesion.sh "0 0"; es sesion_bloquear_lab 'hyprlock' "$(cat "$TMP/log")"
 correr sesion.sh "0 1"; es sesion_suspender 'systemctl suspend' "$(cat "$TMP/log")"
 correr sesion.sh "0 4" "0 0"; es apagar_cancelado "" "$(cat "$TMP/log")"
 correr sesion.sh "0 4" "1"; es apagar_escape "" "$(cat "$TMP/log")"

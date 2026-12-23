@@ -37,7 +37,7 @@ esac
 F
 printf '#!/bin/bash\necho "wl-copy $* $(cat)" >>"$TMP/log"\n' >"$TMP/bin/wl-copy"
 printf '#!/bin/bash\necho aviso >>"$TMP/log"\n' >"$TMP/bin/notify-send"
-printf '#!/bin/bash\nexec sleep 5\n' >"$TMP/bin/hyprpicker"
+printf '#!/bin/bash\necho $$ >"$TMP/congela"\nexec sleep 5\n' >"$TMP/bin/hyprpicker"
 printf '#!/bin/bash\necho "$HOME/Imagenes"\n' >"$TMP/bin/xdg-user-dir"
 chmod +x "$TMP/bin/"*
 correr() { # "args" [respuestas de rofi...]
@@ -62,6 +62,15 @@ correr pantalla
 es pantalla "grim -o B|$FIN" "$(log)"
 correr escritorio
 es escritorio "grim |$FIN" "$(log)"
+
+# si algo falla, la pantalla no se queda congelada
+congelada() { kill -0 "$(cat "$TMP/congela")" 2>/dev/null && echo si || echo no; }
+cp -r "$TMP/bin" "$TMP/bien"
+printf '#!/bin/bash\nexit 1\n' >"$TMP/bin/grim"; AREA='5,6 70x80' correr area
+es sin_espacio_no_congela "1 no" "$rc $(congelada)"
+cp "$TMP/bien/grim" "$TMP/bin/"; printf '#!/bin/bash\nexit 1\n' >"$TMP/bin/notify-send"; AREA='5,6 70x80' correr area
+es sin_avisos_captura_igual "0 no 1" "$rc $(congelada) $(fotos)"
+cp "$TMP/bien/notify-send" "$TMP/bin/"
 
 # menú: una tecla por opción (a v p e r = códigos 10-14) o Enter sobre la fila
 AREA='1,1 2x2' correr "" "10 0"; es tecla_a 'grim -g 1,1 2x2' "$(head -1 "$TMP/log")"

@@ -20,7 +20,10 @@ if [ "$i" -ge 2 ]; then
 fi
 
 case $accion in
-  Bloquear) loginctl lock-session ;;
+  Bloquear)
+    # En el lab, directo: sin hypridle, loginctl no bloquea nada
+    if [ -n "${HYPR_PERFIL:-}" ]; then exec "$AQUI/../../shell/bin/bloquear.sh"; fi
+    loginctl lock-session ;;
   Suspender) systemctl suspend ;;
   Salir) hyprctl dispatch 'hl.dsp.exit()' ;;
   Reiniciar) systemctl reboot ;;

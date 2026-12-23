@@ -12,27 +12,31 @@ es() { # nombre esperado obtenido
     echo "FAIL  $1"; printf '      esperado: %q\n      obtenido: %q\n' "$2" "$3"; fails=$((fails + 1)); fi
 }
 mkdir -p "$TMP"/{bin,home,run/hypr/prueba,fotos/diurno,fotos/nocturno}
-SOCK="$TMP/run/hypr/prueba/.socket.sock"
+LOCK="$TMP/run/hypr/prueba/hyprland.lock" # su primera línea es el PID de Hyprland
 CACHE="$TMP/home/.cache/hypr-shell"
 for p in caelestia hyprctl makoctl pkill swaybg waybar mako hypridle gammastep mpris-proxy wl-paste gnome-keyring-daemon notify-send fondo; do
   printf '#!/bin/bash\necho "%s $*" >>"$TMP/log"\n' $p >"$TMP/bin/$p"
 done
 printf '#!/bin/bash\n[ "$1" = +%%H ] && echo "$HORA" || exec /usr/bin/date "$@"\n' >"$TMP/bin/date"
 # al segundo sueño la sesión ya terminó
-printf '#!/bin/bash\n[ "$1" = 2 ] || rm -f "%s"\n/usr/bin/sleep .2\n' "$SOCK" >"$TMP/bin/sleep"
+printf '#!/bin/bash\n[ "$1" = 2 ] || rm -f "%s"\n/usr/bin/sleep .2\n' "$LOCK" >"$TMP/bin/sleep"
 printf '#!/bin/bash\n[ -n "$MAKO" ]\n' >"$TMP/bin/pgrep"
 chmod +x "$TMP/bin/"*
 con() { HOME="$TMP/home" XDG_RUNTIME_DIR="$TMP/run" PATH="$TMP/bin:$PATH" timeout 20 "$@"; }
-socket() { python3 -c 'import socket,sys; socket.socket(socket.AF_UNIX).bind(sys.argv[1])' "$SOCK"; }
+sesion() { printf '%s\nwayland-1\n' "$1" >"$LOCK"; }
 
 # --- ciclo ---
-: >"$TMP/log"; socket
+: >"$TMP/log"; sesion $$
 HORA=12 con timeout 5 fish "$ROOT/hypr/comun/wallpaper.fish" /w 10800; rc=$?
 es ciclo_termina_con_su_sesion 0 $rc
 es caelestia_por_defecto 'caelestia wallpaper -r /w/diurno' "$(cat "$TMP/log")"
-: >"$TMP/log"; rm -f "$SOCK"; socket
+: >"$TMP/log"; sesion $$
 HORA=22 con fish "$ROOT/hypr/comun/wallpaper.fish" /w 10800 fondo x
 es ciclo_otro_comando 'fondo x /w/nocturno' "$(cat "$TMP/log")"
+sleep 0 & muerto=$!; wait $muerto
+: >"$TMP/log"; sesion $muerto
+HORA=22 con timeout 5 fish "$ROOT/hypr/comun/wallpaper.fish" /w 10800 fondo x
+es ciclo_no_sobrevive_a_un_cierre_brusco "" "$(cat "$TMP/log")"
 rm "$TMP/bin/sleep"
 
 # --- fondo y colores ---
