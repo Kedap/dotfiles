@@ -125,6 +125,20 @@ hyprctl reload
 
 Quita los enlaces y restaura el respaldo más reciente de cada archivo.
 
+## Lab
+
+Sesión aparte de caelestia, en `shell/`. `shell/especiales.lua` tiene la tabla de
+apps de cada special workspace: comunicación (Super+Shift+D) abre Thunderbird y
+WhatsApp Web; música (Super+M), YouTube Music.
+
+### WhatsApp con privacidad
+
+`shell/bin/whatsapp.sh` usa un perfil propio de LibreWolf en
+`~/.local/share/whatsapp-web`, así los chats no quedan en el navegador de siempre.
+Para que nadie lea ni escriba si te alejas, activa el bloqueo de WhatsApp Web una
+sola vez: Ajustes → Privacidad → Bloqueo de la aplicación, con contraseña y
+bloqueo tras 1 minuto. Super+L bloquea toda la pantalla.
+
 ## Probar sin estorbar
 
 [hyprghost](https://github.com/Kedap/hyprghost) abre un Hyprland oculto para probar
