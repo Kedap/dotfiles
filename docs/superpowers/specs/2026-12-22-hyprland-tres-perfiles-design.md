@@ -274,9 +274,10 @@ en `primaryContainer`. Radio ~28 px, sombra neutra y contorno sutil.
   kitty en la sesión de tmux de ese repo.
 - **Bitwarden** (Super+B): `rbw` + `rofi-rbw`, contra el Vaultwarden propio. El acento cambia a **tertiary
   (rosa)** para dejar claro que se va a escribir un secreto, y se muestra cuánto
-  falta para que la bóveda se bloquee. Enter escribe usuario + Tab + contraseña
-  con `wtype`; Alt+1 escribe el usuario, Alt+2 la contraseña, Alt+3 el TOTP y
-  Alt+C copia (con borrado automático). Los secretos no deben quedar en
+  falta para que la bóveda se bloquee. Enter o
+  clic copia la contraseña (con borrado automático); Alt+Enter escribe usuario +
+  Tab + contraseña con `wtype`; Alt+1 escribe el usuario, Alt+2 la contraseña y
+  Alt+3 el TOTP. Los secretos no deben quedar en
   cliphist.
 - **Portapapeles** (Super+V): historial de cliphist. Enter pega y Alt+D borra.
 

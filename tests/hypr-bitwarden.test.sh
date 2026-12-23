@@ -21,7 +21,10 @@ correr() { rm -f "$TMP"/*.log; HOME="$TMP/home" PATH="$TMP/bin:$PATH" RBW_RC=$1 
 # desbloqueada: abre el selector y borra lo copiado a los 30 s
 correr 0
 if grep -qxF -- '30' "$TMP/rofi-rbw.log" 2>/dev/null && grep -qxF -- '--clear-after' "$TMP/rofi-rbw.log" &&
-  grep -qF 'Alt+c:copy:password' "$TMP/rofi-rbw.log"; then ok desbloqueada_abre; else fail desbloqueada_abre; fi
+  grep -qF 'Alt+Return:type:username:tab:password' "$TMP/rofi-rbw.log"; then ok desbloqueada_abre; else fail desbloqueada_abre; fi
+# Enter o clic: copiar la contraseña, nunca escribirla en la ventana con foco
+args=$(tr '\n' ' ' <"$TMP/rofi-rbw.log")
+[[ "$args" == *'--action copy --target password '* ]] && ok por_defecto_copia || fail por_defecto_copia
 [ -s "$TMP/home/.cache/hypr-rofi/colores.rasi" ] && ok genera_colores || fail genera_colores
 
 # no se desbloquea (cancelado o sin red): avisa y no abre nada
