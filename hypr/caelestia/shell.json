@@ -1,6 +1,165 @@
 {
-    "enabled": true,
-    "paths": {
-        "wallpaperDir": "~/Wallpapers/diurno"
+  "enabled": true,
+  "paths": {
+    "wallpaperDir": "~/Wallpapers/diurno"
+  },
+  "general": {
+    "apps": {
+      "terminal": [
+        "kitty"
+      ]
     }
+  },
+  "launcher": {
+    "actions": [
+      {
+        "name": "Bitwarden",
+        "icon": "key",
+        "description": "Buscar y escribir una contraseña",
+        "command": [
+          "sh",
+          "-c",
+          "exec \"${DOTFILES:-$HOME/Documentos/repos/dotfiles}/hypr/comun/rofi/bitwarden.sh\""
+        ]
+      },
+      {
+        "name": "Proyectos",
+        "icon": "folder_open",
+        "description": "Abrir un repo en su sesión de tmux",
+        "command": [
+          "sh",
+          "-c",
+          "exec \"${DOTFILES:-$HOME/Documentos/repos/dotfiles}/hypr/comun/rofi/proyectos.sh\""
+        ]
+      },
+      {
+        "name": "Bloquear bóveda",
+        "icon": "encrypted",
+        "description": "Bloquear Bitwarden ahora",
+        "command": [
+          "rbw",
+          "lock"
+        ]
+      },
+      {
+        "name": "\u0001launcher action\u0004Calculator",
+        "icon": "calculate",
+        "description": "\u0001Do simple maths equations (powered by Qalc)",
+        "command": [
+          "autocomplete",
+          "calc"
+        ]
+      },
+      {
+        "name": "\u0001launcher action\u0004Scheme",
+        "icon": "palette",
+        "description": "\u0001Change the current colour scheme",
+        "command": [
+          "autocomplete",
+          "scheme"
+        ]
+      },
+      {
+        "name": "\u0001launcher action\u0004Wallpaper",
+        "icon": "image",
+        "description": "\u0001Change the current wallpaper",
+        "command": [
+          "autocomplete",
+          "wallpaper"
+        ]
+      },
+      {
+        "name": "\u0001launcher action\u0004Variant",
+        "icon": "colors",
+        "description": "\u0001Change the current scheme variant",
+        "command": [
+          "autocomplete",
+          "variant"
+        ]
+      },
+      {
+        "name": "\u0001launcher action\u0004Random",
+        "icon": "casino",
+        "description": "\u0001Switch to a random wallpaper",
+        "command": [
+          "caelestia",
+          "wallpaper",
+          "-r"
+        ]
+      },
+      {
+        "name": "\u0001launcher action\u0004Light",
+        "icon": "light_mode",
+        "description": "\u0001Change the scheme to light mode",
+        "command": [
+          "setMode",
+          "light"
+        ]
+      },
+      {
+        "name": "\u0001launcher action\u0004Dark",
+        "icon": "dark_mode",
+        "description": "\u0001Change the scheme to dark mode",
+        "command": [
+          "setMode",
+          "dark"
+        ]
+      },
+      {
+        "name": "\u0001launcher action\u0004Shutdown",
+        "icon": "power_settings_new",
+        "description": "\u0001Shutdown the system",
+        "command": [
+          "poweroff"
+        ],
+        "dangerous": true
+      },
+      {
+        "name": "\u0001launcher action\u0004Reboot",
+        "icon": "cached",
+        "description": "\u0001Reboot the system",
+        "command": [
+          "reboot"
+        ],
+        "dangerous": true
+      },
+      {
+        "name": "\u0001launcher action\u0004Logout",
+        "icon": "exit_to_app",
+        "description": "\u0001Log out of the current session",
+        "command": [
+          "logout"
+        ],
+        "dangerous": true
+      },
+      {
+        "name": "\u0001launcher action\u0004Lock",
+        "icon": "lock",
+        "description": "\u0001Lock the current session",
+        "command": [
+          "loginctl",
+          "lock-session"
+        ]
+      },
+      {
+        "name": "\u0001launcher action\u0004Sleep",
+        "icon": "bedtime",
+        "description": "\u0001Suspend then hibernate",
+        "command": [
+          "suspendThenHibernate"
+        ]
+      },
+      {
+        "name": "\u0001launcher action\u0004Settings",
+        "icon": "settings",
+        "description": "\u0001Configure the shell",
+        "command": [
+          "caelestia",
+          "shell",
+          "nexus",
+          "open"
+        ]
+      }
+    ]
+  }
 }

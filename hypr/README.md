@@ -49,6 +49,30 @@ El correo y el servidor quedan solo en la config local de rbw; no se versionan.
 Si la entrada tiene TOTP, al escribir la contraseña rofi-rbw copia el código al
 portapapeles, para pegarlo en el paso siguiente.
 
+## Lanzador de caelestia
+
+En el lanzador (Ctrl+Super+L), `>` lista las acciones: Bitwarden, Proyectos,
+Bloquear bóveda y las de caelestia. `launcher.actions` **reemplaza** la lista de
+fábrica, por eso `shell.json` incluye también las 13 originales (caelestia-shell
+2.6.0). Si una actualización agrega acciones nuevas, hay que copiarlas aquí. Los
+`\u0001` de los nombres son las marcas de traducción de caelestia.
+
+Los ajustes que cambies desde la interfaz de caelestia se guardan en este
+`shell.json` a través del enlace y aparecerán en `git diff`.
+
+### Pac-Man en los espacios de trabajo (opcional, apagado)
+
+Para activarlo, agrega esto a `shell.json`: Pac-Man en el espacio activo,
+fantasma en los ocupados y bolita en los vacíos.
+
+```json
+"bar": { "workspaces": {
+  "label": "●",
+  "occupiedLabel": "\udb80\udea0",
+  "activeLabel": "\udb82\udfaf"
+} }
+```
+
 ## Volver atrás
 
 ```sh
