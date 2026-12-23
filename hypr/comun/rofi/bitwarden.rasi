@@ -1,0 +1,10 @@
+/* Bitwarden: el acento terciario avisa que vas a escribir una contraseña. */
+@import "base.rasi"
+
+* {
+    acento: @tertiary;
+    sobre-acento: @on-tertiary;
+    seleccion: @tertiary-container;
+    sobre-seleccion: @surface;
+}
+textbox-bitwarden { background-color: @acento; text-color: @sobre-acento; }

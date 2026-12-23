@@ -1,0 +1,133 @@
+/* Tema "riel de modos": ventana centrada, riel de iconos a la izquierda.
+ * Cada modo importa este archivo y resalta su icono (bitwarden.rasi, proyectos.rasi).
+ * Los colores los genera colores.sh. */
+@import "~/.cache/hypr-rofi/colores.rasi"
+
+configuration {
+    show-icons: false;
+    /* Dvorak: r baja, t sube, igual que Super+r/t */
+    kb-transpose-chars: ""; /* libera Control+t */
+    kb-row-down: "Down,Control+r,Control+n";
+    kb-row-up: "Up,Control+t,Control+p";
+}
+
+* {
+    acento: @primary;
+    sobre-acento: @on-primary;
+    seleccion: @primary-container;
+    sobre-seleccion: @on-primary-container;
+
+    font: "Rubik 12";
+    background-color: transparent;
+    text-color: @on-surface;
+}
+
+window {
+    location: center;
+    anchor: center;
+    width: 620px;
+    background-color: @surface-container;
+    border: 1px;
+    border-color: @outline-variant;
+    border-radius: 28px;
+    children: [ cuerpo ];
+}
+cuerpo {
+    orientation: horizontal;
+    children: [ riel, principal ];
+}
+
+/* --- riel --- */
+riel {
+    expand: false;
+    orientation: vertical;
+    padding: 14px 9px;
+    spacing: 8px;
+    background-color: @surface;
+    children: [ textbox-apps, textbox-proyectos, textbox-calc, textbox-emoji, aire, textbox-bitwarden, textbox-portapapeles ];
+}
+aire { expand: true; children: []; }
+textbox-apps, textbox-proyectos, textbox-calc, textbox-emoji, textbox-bitwarden, textbox-portapapeles {
+    expand: false;
+    width: 40px;
+    padding: 8px 0px;
+    border-radius: 14px;
+    font: "CaskaydiaCove Nerd Font Propo 16";
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+    text-color: @outline;
+}
+textbox-apps { content: "󰀻"; }
+textbox-proyectos { content: "󰉋"; }
+textbox-calc { content: "󰃬"; }
+textbox-emoji { content: "󰱱"; }
+textbox-bitwarden { content: "󰌆"; }
+textbox-portapapeles { content: "󰅌"; }
+
+/* --- contenido --- */
+principal {
+    orientation: vertical;
+    padding: 18px;
+    spacing: 12px;
+    children: [ titulo, inputbar, message, listview ];
+}
+titulo {
+    orientation: horizontal;
+    expand: false;
+    children: [ prompt, relleno, num-filtered-rows, textbox-de, num-rows ];
+    spacing: 4px;
+}
+relleno { expand: true; children: []; }
+prompt { expand: false; font: "Rubik SemiBold 15"; }
+num-filtered-rows, num-rows, textbox-de {
+    expand: false;
+    vertical-align: 0.5;
+    font: "Rubik 10";
+    text-color: @on-surface-variant;
+}
+textbox-de { content: "de"; }
+
+inputbar {
+    expand: false;
+    padding: 12px 16px;
+    spacing: 12px;
+    border-radius: 22px;
+    background-color: @surface-container-high;
+    children: [ textbox-pacman, entry ];
+}
+textbox-pacman {
+    expand: false;
+    content: "󰮯";
+    font: "CaskaydiaCove Nerd Font Propo 14";
+    vertical-align: 0.5;
+    text-color: @acento;
+}
+entry {
+    vertical-align: 0.5;
+    placeholder: "Buscar";
+    placeholder-color: @on-surface-variant;
+    cursor-color: @acento;
+}
+
+message { expand: false; padding: 0px 6px; }
+textbox { font: "Rubik 10"; text-color: @on-surface-variant; }
+
+listview {
+    lines: 6;
+    columns: 1;
+    fixed-height: false;
+    scrollbar: false;
+    spacing: 4px;
+}
+element {
+    padding: 8px 14px;
+    border-radius: 16px;
+    cursor: pointer;
+}
+element selected { background-color: @seleccion; }
+element-text {
+    background-color: transparent;
+    text-color: @on-surface;
+    vertical-align: 0.5;
+}
+element-text selected { text-color: @sobre-seleccion; }
