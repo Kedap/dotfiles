@@ -71,6 +71,19 @@ printf '#!/bin/bash\n/usr/bin/sleep 15\n' >"$TMP/bin/makoctl"
 t=$SECONDS; MAKO=1 con "$ROOT/hypr/shell/bin/fondo.sh" '#33aa55' >/dev/null 2>&1
 es mako_colgado_no_bloquea "0 si" "$? $([ $((SECONDS - t)) -lt 6 ] && echo si)"
 
+# --- fondo del bloqueo ---
+fondo() { con "$ROOT/hypr/shell/bin/fondo.sh" "$@" >/dev/null 2>&1; }
+pantallas() { echo "$(basename "$(readlink "$CACHE/fondo")") $(basename "$(readlink "$CACHE/fondo-bloqueo")")"; }
+suma() { sha1sum <"$CACHE/$1"; }
+mkdir -p "$TMP/fotos/dos"; magick -size 60x40 xc:'#3355cc' "$TMP/fotos/dos/azul.png"; magick -size 60x40 xc:'#cc5533' "$TMP/fotos/dos/rojo.png"
+es bloqueo_distinto_al_escritorio 0 "$(for _ in 1 2 3 4; do fondo "$TMP/fotos/dos"; pantallas; done | grep -vcE '^(azul.png rojo.png|rojo.png azul.png)$')"
+es bloqueo_con_sus_colores si "$([ "$(suma esquema.json)" != "$(suma esquema-bloqueo.json)" ] && echo si)"
+fondo "$TMP/fotos/diurno"; es bloqueo_carpeta_de_una "a b.png a b.png" "$(pantallas)"
+fondo "$TMP/fotos/dos/azul.png"; es imagen_suelta_no_toca_el_bloqueo "azul.png a b.png" "$(pantallas)"
+antes=$(suma esquema.json); : >"$TMP/log"; fondo --bloqueo "$TMP/fotos/dos/rojo.png"
+es solo_el_bloqueo "azul.png rojo.png $antes 0" "$(pantallas) $(suma esquema.json) $(grep -c ^swaybg "$TMP/log")"
+fondo --bloqueo "$TMP/fotos/mala.png"; es bloqueo_imagen_rota "1 azul.png rojo.png" "$? $(pantallas)"
+
 # --- avatar del bloqueo ---
 es sin_foto_no_hay_avatar "no" "$([ -e "$CACHE/avatar.png" ] && echo si || echo no)"
 magick -size 90x60 gradient:red-blue -bordercolor black -border 20 "png:$TMP/home/.face"

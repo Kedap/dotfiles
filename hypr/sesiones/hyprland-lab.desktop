@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=Hyprland (lab)
 Comment=Hyprland con la barra Pac-Man, aparte de caelestia
-Exec=/usr/bin/start-hyprland -- --config @REPO@/hypr/shell/lab.lua
+Exec=env DOTFILES=@REPO@ /usr/bin/start-hyprland -- --config @REPO@/hypr/shell/lab.lua
 Type=Application
 DesktopNames=Hyprland

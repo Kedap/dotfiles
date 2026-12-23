@@ -29,10 +29,6 @@ output_path = '~/.cache/hypr-shell/waybar.css'
 input_path = './mako.conf'
 output_path = '~/.cache/hypr-shell/mako.conf'
 
-[templates.hyprlock]
-input_path = './hyprlock.conf'
-output_path = '~/.cache/hypr-shell/hyprlock.conf'
-
 # Cambia los pasteles de waybar/iconos por los de este fondo
 [templates.iconos]
 input_path = './iconos.sed'

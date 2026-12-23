@@ -22,14 +22,18 @@ if [ -z "${HYPR_SIN_SERVICIOS:-}" ]; then
   done
   lanzar wl-paste --type text --watch cliphist store
   lanzar wl-paste --type image --watch cliphist store
-  if [ -x /usr/lib/geoclue-2.0/demos/agent ]; then lanzar /usr/lib/geoclue-2.0/demos/agent; fi
+  for agente in /usr/lib/geoclue-2.0/demos/agent /usr/libexec/geoclue-2.0/demos/agent; do
+    if [ -x $agente ]; then lanzar $agente; break; fi
+  done
+  # La capa de teclas de la laptop; en los demás equipos no está instalado
+  if command -v input-remapper-control >/dev/null; then lanzar input-remapper-control --command autoload; fi
   lanzar gammastep
   lanzar mpris-proxy
   lanzar hypridle -c "$SHELL_DIR/hypridle.conf"
 fi
 
 # La primera vez, o tras añadir una plantilla, faltan archivos que mako y la barra necesitan
-for f in esquema.json waybar.css mako.conf hyprlock.conf iconos.sed; do
+for f in esquema.json esquema-bloqueo.json waybar.css mako.conf hyprlock.conf iconos.sed; do
   [ -s "$cache/$f" ] || { "$SHELL_DIR/bin/fondo.sh" '#7173ac' >/dev/null || true; break; }
 done
 "$SHELL_DIR/bin/isla.sh" # barra y notificaciones

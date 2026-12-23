@@ -27,11 +27,12 @@ end
 
 local r -- lo registrado por el hl simulado
 local function simular()
-    r = { binds = {}, input = {}, dispositivos = {}, env = {}, exec = {}, despachos = {}, ventanas = {}, col = {}, reglas = {} }
+    r = { binds = {}, input = {}, dispositivos = {}, env = {}, exec = {}, despachos = {}, ventanas = {}, col = {}, reglas = {}, animaciones = {} }
     _G.hl = setmetatable({
         config = function(c)
             for k, v in pairs(c.input or {}) do r.input[k] = v end
             if c.general then r.col = c.general.col end
+            if c.decoration then r.decoracion = c.decoration end
         end,
         device = function(d) r.dispositivos[d.name] = d end,
         env = function(k, v) r.env[k] = v end,
@@ -43,6 +44,7 @@ local function simular()
             r.exec[#r.exec + 1] = c
             r.antes_de_lanzar = #r.despachos
         end,
+        animation = function(a) r.animaciones[a.leaf] = a end,
         window_rule = function(x) r.reglas[#r.reglas + 1] = x end,
         dispatch = function(d) r.despachos[#r.despachos + 1] = d end,
         get_windows = function() return r.ventanas end,
@@ -57,11 +59,12 @@ local function simular()
     }, { __index = function() return nada end })
 end
 
-local function cargar_lab()
+local function cargar(perfil)
     simular()
     for _, m in ipairs({ "nucleo", "especiales", "atajos", "teclado" }) do package.loaded[m] = nil end
-    dofile(raiz .. "/hypr/shell/lab.lua")
+    dofile(raiz .. "/hypr/shell/" .. perfil .. ".lua")
 end
+local function cargar_lab() cargar("lab") end
 
 local function accion(tecla)
     for _, b in ipairs(r.binds) do
@@ -71,6 +74,17 @@ local function accion(tecla)
 end
 
 local pruebas = {}
+
+function pruebas.lite_ligera()
+    cargar("lite")
+    assert(r.env.HYPR_PERFIL == "lite", "perfil: " .. tostring(r.env.HYPR_PERFIL))
+    assert(not r.decoracion.blur.enabled and not r.decoracion.shadow.enabled, "la lite no lleva blur ni sombras")
+    for hoja, a in pairs(r.animaciones) do assert(a.speed <= 2, hoja .. " tarda " .. a.speed) end
+    local n = #r.binds
+    cargar("lab")
+    assert(r.decoracion.blur.enabled and r.decoracion.shadow.enabled, "el lab sí")
+    assert(n == #r.binds and n > 50, "los atajos deben ser los mismos")
+end
 
 function pruebas.destino()
     simular()

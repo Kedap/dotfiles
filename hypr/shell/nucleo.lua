@@ -16,7 +16,8 @@ local function leer_colores()
     return colores
 end
 
-local function aspecto(c)
+-- La lite no lleva blur ni sombras, y sus animaciones son cortas: menos GPU y batería.
+local function aspecto(c, lite)
     hl.config({
         general = {
             layout      = "dwindle",
@@ -28,8 +29,8 @@ local function aspecto(c)
         dwindle = { preserve_split = true },
         decoration = {
             rounding = 15,
-            blur     = { enabled = true, size = 8, passes = 2, popups = true },
-            shadow   = { enabled = true, range = 15, render_power = 4, color = "rgba(00000040)" },
+            blur     = { enabled = not lite, size = 8, passes = 2, popups = true },
+            shadow   = { enabled = not lite, range = 15, render_power = 4, color = "rgba(00000040)" },
         },
         misc = {
             disable_hyprland_logo      = true,
@@ -59,7 +60,7 @@ local function aspecto(c)
         fade             = { 6, "normal" },
         border           = { 6, "normal" },
     }) do
-        hl.animation({ leaf = hoja, enabled = true, speed = a[1], bezier = a[2], style = a[3] })
+        hl.animation({ leaf = hoja, enabled = true, speed = lite and math.min(a[1], 2) or a[1], bezier = a[2], style = a[3] })
     end
 end
 
@@ -205,7 +206,7 @@ return function(perfil)
     hl.env("XCURSOR_SIZE", "24")
 
     hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
-    aspecto(leer_colores())
+    aspecto(leer_colores(), perfil == "lite")
     teclado()
     atajos()
     reglas()

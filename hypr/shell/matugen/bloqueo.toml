@@ -1,0 +1,10 @@
+# Plantillas de la pantalla de bloqueo, con los colores de su propio fondo. Las usa bin/fondo.sh.
+[config]
+
+[templates.esquema]
+input_path = './esquema.json'
+output_path = '~/.cache/hypr-shell/esquema-bloqueo.json'
+
+[templates.hyprlock]
+input_path = './hyprlock.conf'
+output_path = '~/.cache/hypr-shell/hyprlock.conf'

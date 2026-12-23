@@ -30,7 +30,7 @@ ShellRoot {
         return con.find(p => p.isPlaying) ?? con[0] ?? null;
     }
     readonly property bool comprobando: pam.active
-    readonly property Colores tema: Colores {}
+    readonly property Colores tema: Colores { nombre: "esquema-bloqueo" }
     // Polígonos de Material 3 y corazones, en otro orden en cada bloqueo
     readonly property var formas: [
         MaterialShape.Heart, MaterialShape.Cookie4Sided, MaterialShape.Sunny, MaterialShape.Pentagon, MaterialShape.Gem,
@@ -114,7 +114,7 @@ ShellRoot {
             Image {
                 id: foto
                 anchors.fill: parent
-                source: "file://" + Quickshell.env("HOME") + "/.cache/hypr-shell/fondo"
+                source: "file://" + Quickshell.env("HOME") + "/.cache/hypr-shell/fondo-bloqueo"
                 sourceSize { width: 960; height: 540 } // se desenfoca: no hace falta más
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true

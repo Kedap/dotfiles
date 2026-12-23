@@ -5,12 +5,12 @@ Diseño: `docs/superpowers/specs/2026-12-22-hyprland-tres-perfiles-design.md`.
 | Perfil | Dónde | Qué es |
 | --- | --- | --- |
 | caelestia | CachyOS (laptop y escritorio) | caelestia tal cual, extendido solo por sus archivos de usuario |
-| lab | sesión SDDM aparte en CachyOS | espacio libre para explorar (fase 2) |
-| lite | Fedora (laptop y PC del trabajo) | el código del lab en modo ligero (fase 4) |
+| lab | sesión SDDM aparte en CachyOS | espacio libre para explorar |
+| lite | Fedora (laptop y PC del trabajo) | el código del lab sin blur, sin isla y con animaciones cortas: unos 28 MB entre barra, avisos y fondo |
 
 - `comun/`: lo compartido por los tres perfiles (tabla de atajos `atajos.lua`, `teclado.lua`, rofi, wallpaper).
 - `shell/`: el escritorio del lab y la lite (Hyprland, barra, notificaciones, bloqueo, colores).
-- `sesiones/`: la entrada del lab para SDDM.
+- `sesiones/`: las entradas del lab y la lite para la pantalla de inicio.
 - `caelestia/`: `hypr-user.lua`, `hypr-vars.lua` y `shell.json`, que caelestia lee desde `~/.config/caelestia/`.
 
 Los scripts y `hypr-user.lua` buscan el repo en `$DOTFILES`; si no está definida,
@@ -129,24 +129,44 @@ hyprctl reload
 
 Quita los enlaces y restaura el respaldo más reciente de cada archivo.
 
-## Lab
+## Lab y lite
 
-Sesión aparte de caelestia, en `shell/`. No toca su configuración ni sus procesos:
-si el lab se rompe, vuelves a caelestia desde SDDM.
+Sesiones aparte: no tocan `~/.config/hypr`, ni caelestia ni ML4W. Si algo se rompe,
+vuelves a la sesión de antes desde la pantalla de inicio.
 
 ### Instalar
 
 ```sh
-sudo pacman -S waybar mako matugen swaybg hyprlock hypridle thunderbird
-# la isla y el bloqueo del lab: quickshell y qt6-m3shapes (los trae caelestia)
-sed "s|@REPO@|$PWD|" hypr/sesiones/hyprland-lab.desktop | sudo install -Dm644 /dev/stdin /usr/local/share/wayland-sessions/hyprland-lab.desktop
+git clone https://github.com/Kedap/dotfiles ~/Documentos/repos/dotfiles
+cd ~/Documentos/repos/dotfiles
+hypr/shell/instalar.sh lite   # o lab
 ```
 
-Los dos desde la raíz del repo. La letra es
-[Google Sans Flex](https://github.com/google/fonts/tree/main/ofl/googlesansflex):
-copia el `.ttf` en `~/.local/share/fonts` y ejecuta `fc-cache -f`; sin ella se usa
-Rubik. Al cerrar sesión, elige «Hyprland (lab)» en SDDM.
-Para quitarlo: `sudo rm /usr/local/share/wayland-sessions/hyprland-lab.desktop`.
+Instala los paquetes, las letras (Google Sans Flex y CaskaydiaCove Nerd Font) y la
+entrada «Hyprland (lite)». Para quitarla:
+`sudo rm /usr/local/share/wayland-sessions/hyprland-lite.desktop`.
+
+- **Fedora 44 y 45:** Hyprland y matugen salen del COPR `lionheartp/Hyprland`, que
+  mantiene un particular. ML4W usa `.conf` y Hyprland 0.57 ya no los lee: al
+  actualizarlo, la sesión de ML4W puede dejar de abrir. Guarda antes una copia de
+  `~/.config/hypr`; para volver, `sudo dnf history undo last`.
+- **Isla y letras animadas del bloqueo:** necesitan `quickshell` (está en ese COPR) y
+  `qt6-m3shapes` (solo en AUR; sin él bloquea hyprlock).
+- **Bitwarden:** `rbw config set email …` y `rbw config set base_url …`, y después
+  `rbw login`. Esos datos no van en el repo.
+- **Fondos:** `~/Wallpapers/diurno` y `~/Wallpapers/nocturno`.
+
+### Teclado de la laptop
+
+La capa de `<>` y AltGr (flechas, paréntesis, Esc) es de input-remapper:
+
+```sh
+sudo dnf install input-remapper && sudo systemctl enable --now input-remapper
+mkdir -p ~/.config && ln -s "$PWD/input-remapper" ~/.config/input-remapper-2
+```
+
+El preset `superTeclas` se carga solo al entrar, en el teclado integrado y en el USB.
+Con Vial no hace falta instalarlo.
 
 ### Atajos
 
@@ -168,7 +188,9 @@ Los de arriba, más los de caelestia (`comun/atajos.lua` tiene la lista completa
 
 `shell/bin/fondo.sh IMAGEN` cambia el fondo y saca de él los colores de la barra,
 los menús, los avisos, los bordes y el bloqueo; con `'#rrggbb'` cambia solo los
-colores. Cada 3 horas toma una imagen de `~/Wallpapers/diurno` o `nocturno`. Las
+colores. Cada 3 horas toma una imagen de `~/Wallpapers/diurno` o `nocturno`, y otra
+distinta para el bloqueo, que lleva sus propios colores. `fondo.sh --bloqueo IMAGEN`
+cambia solo la del bloqueo, hasta el siguiente cambio. Las
 plantillas están en `shell/matugen/`.
 
 ### Apps de cada special
@@ -183,6 +205,38 @@ Para leer, presentar o ver algo largo: la pantalla no se apaga ni se bloquea sol
 equipo no se duerme. Se enciende en el menú de sesión (Ctrl+Alt+Supr) y sale una taza
 en la barra; un clic en ella, o «Dejar dormir» en el menú, lo apaga. También termina al
 cerrar la sesión o al elegir Suspender. Cerrar la tapa sigue suspendiendo la laptop.
+
+### Mochila
+
+La laptop sigue trabajando con la tapa cerrada, para entrar por SSH desde el teléfono; en
+el trabajo sirve para dejar la PC encendida y bloqueada. Está en el menú de sesión:
+
+- Antes revisa Tailscale, SSH, la batería y que llegue un aviso de prueba al teléfono.
+  Si falta algo lo dice, y puedes activarla igual.
+- Bloquea, apaga la pantalla y pasa al perfil de ahorro. **Termina al desbloquear.**
+- Los agentes avisan siempre, aunque su terminal tuviera el foco.
+- Avisa al 20 % de batería y suspende al 10 %. También suspende si el procesador pasa
+  2 minutos a 85 °C o más (`MOCHILA_TEMP`): en una mochila casi no hay ventilación.
+
+Se prepara una vez:
+
+```sh
+sudo systemctl enable --now sshd tailscaled
+# El punto de acceso del teléfono: que se conecte solo y no duerma el wifi
+nmcli connection modify NOMBRE connection.autoconnect yes connection.autoconnect-priority 10 802-11-wireless.powersave 2
+# Los hooks de los agentes usan esta ruta
+mkdir -p ~/.local/bin && ln -sf "$PWD/home/.local/bin/tmux-agent" ~/.local/bin/tmux-agent
+# Avisos: elige un tema largo e imposible de adivinar; quien lo sepa puede leerlos
+mkdir -p ~/.config/tmux-agent && echo 'url = "https://ntfy.sh/TU-TEMA"' > ~/.config/tmux-agent/ntfy.curl
+chmod 600 ~/.config/tmux-agent/ntfy.curl
+```
+
+En el teléfono, instala ntfy y suscríbete al mismo tema. `hypr/shell/bin/modo.sh revisar`
+lo prueba todo sin activar nada.
+
+`mochila-mode on 30` (`home/.local/bin/`) es aparte: ignora la tapa durante unos minutos y
+funciona sin escritorio, pero no bloquea, no vigila batería ni temperatura, y no avisa si la
+terminal del agente tiene el foco.
 
 ### Bloqueo
 

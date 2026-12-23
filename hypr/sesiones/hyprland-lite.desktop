@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Hyprland (lite)
+Comment=Hyprland ligero con la barra Pac-Man
+Exec=env DOTFILES=@REPO@ /usr/bin/start-hyprland -- --config @REPO@/hypr/shell/lite.lua
+Type=Application
+DesktopNames=Hyprland

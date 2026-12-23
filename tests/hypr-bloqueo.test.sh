@@ -16,7 +16,7 @@ mkdir -p "$TMP/bin" "$TMP/home"
 CACHE="$TMP/home/.cache/hypr-shell"
 IDLE="$ROOT/hypr/shell/hypridle.conf"
 
-HOME="$TMP/home" matugen color hex '#7173ac' --config "$ROOT/hypr/shell/matugen/config.toml" --type scheme-tonal-spot --mode dark >/dev/null 2>&1
+for c in config bloqueo; do HOME="$TMP/home" matugen color hex '#7173ac' --config "$ROOT/hypr/shell/matugen/$c.toml" --type scheme-tonal-spot --mode dark >/dev/null 2>&1; done
 for f in mako.conf hyprlock.conf; do
   es "$f:sin_marcas" "si 0" "$([ -s "$CACHE/$f" ] && echo si) $(grep -c '{{' "$CACHE/$f" 2>/dev/null)"
 done

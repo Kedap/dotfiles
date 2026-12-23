@@ -38,6 +38,7 @@ export TMUX="$SOCKET,0,0"
 export XDG_CACHE_HOME="$TMP/cache"
 export PATH="$TMP/bin:$PATH"
 export FAKE_FLAGS=""
+export XDG_RUNTIME_DIR="$TMP/run" XDG_CONFIG_HOME="$TMP/config"; mkdir -p "$TMP/run"
 PANE=$("$REAL_TMUX" display -p -t t '#{pane_id}')
 
 # --- utilidades --------------------------------------------------------------
@@ -67,6 +68,19 @@ set_state working; reset_notify
 FAKE_FLAGS="attached,focused,UTF-8" hook done Claude
 check done_con_foco_queda_idle:estado idle "$(state)"
 check done_con_foco_queda_idle:avisos 0 "$(notices)"
+
+# En la mochila la terminal conserva el foco aunque nadie la mire
+echo "1 mochila" >"$TMP/run/hypr-modo-x"; set_state working; reset_notify
+FAKE_FLAGS="attached,focused,UTF-8" hook done Claude
+check mochila_avisa_con_foco "done 1" "$(state) $(notices)"
+rm "$TMP/run/hypr-modo-x"
+
+printf '#!/bin/sh\necho "$*" >>"$TMP/curl.log"; exit ${CURL_RC:-0}\n' >"$TMP/bin/curl"; chmod +x "$TMP/bin/curl"; export TMP
+"$AGENT" push hola; check push_sin_configurar "1 no" "$? $([ -e "$TMP/curl.log" ] && echo si || echo no)"
+mkdir -p "$TMP/config/tmux-agent"; : >"$TMP/config/tmux-agent/ntfy.curl"
+"$AGENT" push hola; check push_llega "0 1" "$? $(grep -c -- '--data-binary hola' "$TMP/curl.log")"
+CURL_RC=22 "$AGENT" push hola; check push_falla 22 $?
+rm -r "$TMP/config/tmux-agent" "$TMP/bin/curl"
 
 set_state working; reset_notify
 hook blocked Claude

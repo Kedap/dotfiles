@@ -5,6 +5,7 @@
 # "done" = terminó sin que lo vieras; pasa a "idle" al mirarlo.
 #
 # Desde hooks de agentes:  tmux-agent working|blocked|done|error|clear [Nombre]
+# Desde otros programas:   tmux-agent push TEXTO   (aviso al teléfono)
 # Desde tmux:              tmux-agent seen <pane> | next | refresh | panel <client_tty>
 # Internos del panel:      tmux-agent list | _pick <client_tty>
 # Los hooks nunca imprimen en stdout (Codex interpreta la salida de algunos).
@@ -160,9 +161,19 @@ panel() {
 # sesión con el foco (si estás en otra aplicación, no cuenta).
 is_viewing() {
   local pane="$1" session
+  # En la mochila la terminal conserva el foco con la tapa cerrada (hypr/shell/bin/modo.sh)
+  grep -qs ' mochila$' "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"/hypr-modo-* && return 1
   [ "$(tmux display -p -t "$pane" '#{&&:#{pane_active},#{window_active}}')" = 1 ] || return 1
   session=$(tmux display -p -t "$pane" '#{session_id}')
   tmux list-clients -t "$session" -F '#{client_flags}' | grep -qE '(^|,)focused(,|$)'
+}
+
+# Aviso al teléfono por ntfy. Falla si no está configurado o no llega.
+push() {
+  local config="${XDG_CONFIG_HOME:-$HOME/.config}/tmux-agent/ntfy.curl"
+  [ -r "$config" ] || return 1
+  curl --disable --config "$config" --proto '=https' --fail --silent --show-error \
+    --max-time 5 --output /dev/null --data-binary "$1" 2>>"$log"
 }
 
 # Sonido + notificación; el botón "Ir" salta al agente (el toast de herdr hace agent.focus).
@@ -174,11 +185,7 @@ notify() {
   else
     title="$agent terminó"; urgency=normal; sound=complete
   fi
-  local push_config="${XDG_CONFIG_HOME:-$HOME/.config}/tmux-agent/ntfy.curl"
-  if [ -r "$push_config" ]; then
-    curl --disable --config "$push_config" --proto '=https' --fail --silent --show-error \
-      --max-time 5 --output /dev/null --data-binary "$title" 2>>"$log" &
-  fi
+  push "$title" &
   setsid -f paplay "$SND/$sound.oga"
   local action
   action=$(notify-send -a "$agent" -u "$urgency" -A "go=Ir al agente" "$title" "$where" 2>/dev/null)
@@ -224,6 +231,8 @@ case "$cmd" in
       setsid -f "$0" _notify "$state" "$agent" "$pane" </dev/null 9>&-
     fi
     ;;
+
+  push) push "$arg"; exit $? ;;
 
   _notify) notify "$2" "$3" "$4" ;;
 

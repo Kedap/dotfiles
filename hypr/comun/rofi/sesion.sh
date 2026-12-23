@@ -9,10 +9,9 @@ nombres=(Bloquear Suspender Salir Reiniciar Apagar)
 iconos=(󰌾 󰒲 󰍃 󰜉 󰐥)
 modo="$AQUI/../../shell/bin/modo.sh"
 if [ -n "${HYPR_PERFIL:-}" ]; then # caelestia trae el suyo
-  despierto=Despierto
-  if [ "$("$modo" | jq -r '.class // ""')" = despierto ]; then despierto='Dejar dormir'; fi
-  nombres=(Bloquear Suspender "$despierto" Salir Reiniciar Apagar)
-  iconos=(󰌾 󰒲 󰅶 󰍃 󰜉 󰐥)
+  nombres=(Bloquear Suspender Despierto Mochila Salir Reiniciar Apagar)
+  iconos=(󰌾 󰒲 󰅶 󰸐 󰍃 󰜉 󰐥)
+  if [ "$("$modo" | jq -r '.class // ""')" = despierto ]; then nombres[2]='Dejar dormir'; fi
 fi
 fila() { printf "%s  <span font='Google Sans Flex,Rubik 12'>%s</span>\n" "$1" "$2"; }
 
@@ -36,6 +35,13 @@ case $accion in
     systemctl suspend ;;
   Despierto) "$modo" despierto ;;
   'Dejar dormir') "$modo" no ;;
+  Mochila)
+    if ! faltas=$("$modo" revisar); then
+      seguro=$({ fila 󰜺 Cancelar; fila 󰸐 'Activar igual'; } |
+        elegir sesion -p '¿Mochila?' -markup-rows -mesg "$faltas") || exit $?
+      [ "$seguro" = 1 ] || exit 0
+    fi
+    "$modo" mochila ;;
   Salir) hyprctl dispatch 'hl.dsp.exit()' ;;
   Reiniciar) systemctl reboot ;;
   Apagar) systemctl poweroff ;;

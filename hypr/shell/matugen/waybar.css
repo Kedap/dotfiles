@@ -97,6 +97,7 @@ window#waybar { background: transparent; }
 #network.ethernet { background-image: url("iconos/cable.svg"); }
 #network.disconnected { background-image: url("iconos/sin-red.svg"); }
 #custom-modo.despierto { background-image: url("iconos/taza.svg"); min-width: 24px; }
+#custom-modo.mochila { background-image: url("iconos/mochila.svg"); min-width: 24px; }
 #custom-boveda { min-width: 22px; }
 #custom-boveda.abierta { background-image: url("iconos/candado-abierto.svg"); }
 #custom-boveda.cerrada { background-image: url("iconos/candado-cerrado.svg"); }

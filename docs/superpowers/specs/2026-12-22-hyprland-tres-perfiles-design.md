@@ -270,7 +270,7 @@ compartidas, así que el límite de 100 MB de la lite se mide en Pss.
 
 ### Modos de energía (lab y lite)
 
-Despierto está hecho (`shell/bin/modo.sh`); Mochila va con la lite en la laptop.
+Hechos los dos (`shell/bin/modo.sh`). Falta probar Mochila con la tapa cerrada en la laptop.
 
 Dos modos que se encienden a mano y se apagan solos al cerrar la sesión. Mientras uno
 está activo, la barra muestra su icono, y un clic lo apaga. Se encienden desde el menú
@@ -296,8 +296,8 @@ de `sleep` al cerrar la tapa, por eso hace falta `handle-lid-switch`.
 - **Avisos:** reutiliza el push de `tmux-agent` (`~/.config/tmux-agent/ntfy.curl`).
   Hoy `is_viewing` da por visto el pane enfocado, aunque la tapa esté cerrada: en este
   modo debe avisar siempre. El push no lleva nombres de proyecto ni contenido.
-- **Red:** el hotspot del teléfono se conecta solo (perfil de NetworkManager) y el
-  ahorro de energía del wifi queda apagado mientras dure el modo.
+- **Red:** el hotspot del teléfono se conecta solo y sin ahorro de energía del wifi. Se
+  configura una vez en NetworkManager (README), no en cada activación.
 - **Batería:** avisa al teléfono al 20 %; al 10 % avisa, termina el modo y suspende.
 - **Calor:** una laptop cerrada en una mochila ventila mal. El modo usa el perfil de
   ahorro de energía. Si la temperatura se mantiene alta, avisa y suspende; el umbral
@@ -457,6 +457,9 @@ teclado integrado ("AT Translated Set 2 keyboard") está vacío.
   verificarlas con `latam dvorak` y ajustarlas si escriben otro carácter.
 
 ### PC del trabajo: salida de ML4W
+
+**Actualización (2026-12-23):** la lite es una sesión aparte con su propio `--config`, así
+que no hace falta quitar los symlinks de ML4W ni tocar `~/.config/hypr`.
 
 ML4W controla `~/.config/hypr` con symlinks. El usuario puede agregar COPR con
 sudo en esa máquina. Volver a ML4W solo requiere **documentación**: no hace falta

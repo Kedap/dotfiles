@@ -1,24 +1,41 @@
 #!/usr/bin/env bash
-# Cambia el fondo y genera con él los colores de todo el lab.
-# Uso: fondo.sh IMAGEN | CARPETA (elige una al azar) | '#rrggbb' (solo colores)
+# Cambia el fondo y genera con él los colores de todo el escritorio. La pantalla de
+# bloqueo lleva otra imagen, con sus propios colores.
+# Uso: fondo.sh CARPETA     una al azar para el escritorio y otra para el bloqueo
+#      fondo.sh IMAGEN      solo el escritorio
+#      fondo.sh '#rrggbb'   solo los colores
+#      fondo.sh --bloqueo IMAGEN | CARPETA   solo el bloqueo
 set -euo pipefail
 SHELL_DIR=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
 cache="$HOME/.cache/hypr-shell"
-ruta=${1:?falta la imagen, la carpeta o el color}
 mkdir -p "$cache"
 
-if [ -d "$ruta" ]; then
-  carpeta=$ruta
-  ruta=$(find -L "$carpeta" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | shuf -n 1)
-  [ -n "$ruta" ] || { echo "fondo.sh: no hay imágenes en $carpeta" >&2; exit 1; }
-fi
-
-opciones=(--config "$SHELL_DIR/matugen/config.toml" --type scheme-tonal-spot --mode dark)
-if [[ $ruta == '#'* ]]; then
-  matugen color hex "$ruta" "${opciones[@]}" >/dev/null || exit 1
-else
+colores() { # PLANTILLAS IMAGEN|COLOR
+  local opciones=(--config "$SHELL_DIR/matugen/$1" --type scheme-tonal-spot --mode dark)
   # matugen falla antes de escribir: con una imagen rota quedan los colores de antes
-  matugen image "$ruta" "${opciones[@]}" --source-color-index 0 >/dev/null || exit 1
+  if [[ $2 == '#'* ]]; then matugen color hex "$2" "${opciones[@]}" >/dev/null
+  else matugen image "$2" "${opciones[@]}" --source-color-index 0 >/dev/null; fi
+}
+bloqueo() { colores bloqueo.toml "$1" && ln -sfn "$(readlink -f "$1")" "$cache/fondo-bloqueo"; }
+
+solo_bloqueo=
+if [ "${1:-}" = --bloqueo ]; then solo_bloqueo=1; shift; fi
+ruta=${1:?falta la imagen, la carpeta o el color}
+otra=
+if [ -d "$ruta" ]; then
+  mapfile -t elegidas < <(find -L "$ruta" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | shuf -n 2)
+  [ ${#elegidas[@]} -gt 0 ] || { echo "fondo.sh: no hay imágenes en $ruta" >&2; exit 1; }
+  ruta=${elegidas[0]}
+  otra=${elegidas[1]:-$ruta}
+fi
+if [ -n "$solo_bloqueo" ]; then bloqueo "$ruta" || exit 1; exit 0; fi
+
+colores config.toml "$ruta" || exit 1
+if [[ $ruta == '#'* ]]; then
+  colores bloqueo.toml "$ruta" || true
+else
+  [ -e "$cache/fondo-bloqueo" ] || otra=${otra:-$ruta}
+  if [ -n "$otra" ]; then bloqueo "$otra" || true; fi
   ln -sfn "$(readlink -f "$ruta")" "$cache/fondo"
   # El nuevo aparece antes de quitar el anterior, para que no parpadee
   pidfile="${XDG_RUNTIME_DIR:-/tmp}/hypr-shell-swaybg-${HYPRLAND_INSTANCE_SIGNATURE:-x}"

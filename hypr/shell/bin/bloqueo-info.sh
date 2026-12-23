@@ -10,7 +10,7 @@ for b in "${BATERIAS:-/sys/class/power_supply}"/BAT*; do
 done
 
 modo=$("$(dirname "$(readlink -f "$0")")/modo.sh" | jq -r '.class // ""')
-[ -z "$modo" ] || partes+=("󰅶   ${modo^}")
+case $modo in despierto) partes+=("󰅶   Despierto") ;; mochila) partes+=("󰸐   Mochila") ;; esac
 
 espera=0 listo=0
 while read -r s; do

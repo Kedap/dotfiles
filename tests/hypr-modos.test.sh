@@ -129,7 +129,7 @@ en_lab() { XDG_RUNTIME_DIR="$TMP/run" HYPRLAND_INSTANCE_SIGNATURE=s HYPR_PERFIL=
 en_lab "0 2"; es sesion_despierto 'inhibe --what=idle:sleep' "$(cat "$TMP/log")"
 es sesion_despierto_se_puede_apagar 1 "$(en_lab 1; grep -c 'Dejar dormir' "$TMP/filas.1")"
 en_lab "0 1"; es sesion_suspender_apaga_el_modo "systemctl suspend no" "$(cat "$TMP/log") $([ -e "$TMP/run/hypr-modo-s" ] && echo si || echo no)"
-en_lab "0 5" "0 1"; es lab_apagar 'systemctl poweroff' "$(cat "$TMP/log")"
+en_lab "0 6" "0 1"; es lab_apagar 'systemctl poweroff' "$(cat "$TMP/log")"
 kill %% 2>/dev/null
 correr sesion.sh "1"; es caelestia_sin_despierto 5 "$(wc -l <"$TMP/filas.1")"
 correr sesion.sh "0 1"; es sesion_suspender 'systemctl suspend' "$(cat "$TMP/log")"

@@ -1,4 +1,7 @@
 {
     "version": "2.0.1",
-    "autoload": {}
+    "autoload": {
+        "AT Translated Set 2 keyboard": "superTeclas",
+        "BY Tech Usb Gaming Keyboard": "superTeclas"
+    }
 }

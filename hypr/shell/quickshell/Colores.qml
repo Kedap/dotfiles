@@ -5,8 +5,9 @@ import Quickshell.Io
 
 QtObject {
     id: tema
+    property string nombre: "esquema"
     readonly property FileView archivo: FileView {
-        path: Quickshell.env("HOME") + "/.cache/hypr-shell/esquema.json"
+        path: Quickshell.env("HOME") + "/.cache/hypr-shell/" + tema.nombre + ".json"
         watchChanges: true
         blockLoading: true
         onFileChanged: reload()
