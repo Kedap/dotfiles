@@ -1,5 +1,5 @@
 /* Tema "riel de modos": ventana centrada, riel de iconos a la izquierda.
- * Un clic en un icono cierra rofi con 20-25 y menu.sh abre ese modo.
+ * Un clic en un icono, o su atajo, cierra rofi con 20-27 y menu.sh abre ese modo.
  * Cada modo importa este archivo y resalta su icono (bitwarden.rasi, proyectos.rasi).
  * Los colores los genera colores.sh. */
 @import "~/.cache/hypr-rofi/colores.rasi"
@@ -15,6 +15,17 @@ configuration {
     kb-transpose-chars: ""; /* libera Control+t */
     kb-row-down: "Down,Control+r,Control+n";
     kb-row-up: "Up,Control+t,Control+p";
+    /* Cambiar de modo: Ctrl+número en el orden del riel, o Ctrl+Tab */
+    kb-mode-next: "";
+    kb-mode-previous: "";
+    kb-custom-11: "Control+1";
+    kb-custom-12: "Control+2";
+    kb-custom-13: "Control+3";
+    kb-custom-14: "Control+4";
+    kb-custom-15: "Control+5";
+    kb-custom-16: "Control+6";
+    kb-custom-17: "Control+Tab";
+    kb-custom-18: "Control+ISO_Left_Tab,Control+Shift+Tab";
 }
 
 * {

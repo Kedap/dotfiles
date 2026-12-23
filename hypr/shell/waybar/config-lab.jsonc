@@ -1,0 +1,6 @@
+// La barra del lab: la misma, pero el centro lo dibuja la isla (shell/quickshell). El nombre elige el logo.
+{
+  "include": ["$DOTFILES/hypr/shell/waybar/config.jsonc"],
+  "name": "lab",
+  "modules-center": []
+}

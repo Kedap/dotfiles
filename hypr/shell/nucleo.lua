@@ -91,7 +91,7 @@ local function atajos()
         captura = menu("captura"),
         captura_area = d.exec_cmd(DOTFILES .. "/hypr/comun/rofi/captura.sh area"),
         sesion = menu("sesion"),
-        borrar_notificaciones = d.exec_cmd("makoctl dismiss --all"),
+        borrar_notificaciones = d.exec_cmd("pgrep -x mako && makoctl dismiss --all || quickshell -p " .. DOTFILES .. "/hypr/shell/quickshell/isla.qml ipc call isla borrar"),
 
         cerrar = w.close(),
         pantalla_completa = w.fullscreen({ mode = "fullscreen" }),

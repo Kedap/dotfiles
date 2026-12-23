@@ -3,6 +3,7 @@
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 TMP=$(mktemp -d)
 export TMP
+unset HYPR_PERFIL
 trap 'rm -rf "$TMP"' EXIT
 exec </dev/null
 
@@ -39,5 +40,18 @@ es forma_de_los_puntos 1 "$(wc -m <"$TMP/forma" | awk '{print $1 - 1}')"
 es formas_sin_repetir 0 "$(for _ in {1..25}; do bloquear home >/dev/null; cat "$TMP/forma"; done | uniq -d | wc -l)"
 es bloquea_sin_colores "hyprlock --config /usr/share/hypr/hyprlock.conf" "$(bloquear vacio 2>&1)"
 es no_bloquea_dos_veces "" "$(YA=1 bloquear home 2>&1)"
+
+# --- en el lab bloquea Quickshell y hyprlock es la red de seguridad ---
+qs() { printf '#!/bin/bash\necho "quickshell ${*##*/}" >>"$TMP/log"; %s\n' "$1" >"$TMP/bin/quickshell"; chmod +x "$TMP/bin/quickshell"; }
+export HYPR_PERFIL=lab
+qs 'exit 42'; es lab_quickshell "quickshell bloqueo.qml" "$(bloquear home 2>&1 | sed 's/-p //')"
+qs 'exit 0'; es lab_salir_sin_desbloquear_usa_hyprlock "quickshell hyprlock" "$(bloquear home 2>&1 | cut -d' ' -f1 | xargs)"
+qs 'exit 255'; es lab_no_carga_usa_hyprlock "quickshell hyprlock" "$(bloquear home 2>&1 | cut -d' ' -f1 | xargs)"
+qs 'kill -SEGV $$'; es lab_caida_usa_hyprlock "quickshell hyprlock" "$(bloquear home 2>/dev/null | cut -d' ' -f1 | xargs)"
+qs 'sleep 1; exit 42'; bloquear home >/dev/null 2>&1 & sleep .4
+XDG_RUNTIME_DIR="$TMP" HOME="$TMP/home" PATH="$TMP/bin:$PATH" "$ROOT/hypr/shell/bin/bloquear.sh"; wait
+es lab_no_bloquea_dos_veces 1 "$(grep -c . "$TMP/log")"
+rm "$TMP/bin/quickshell"; es lab_sin_quickshell "hyprlock" "$(QUICKSHELL=no-existe bloquear home 2>&1 | cut -d' ' -f1)"
+export HYPR_PERFIL=lite; qs 'exit 0'; es lite_usa_hyprlock "hyprlock" "$(bloquear home 2>&1 | cut -d' ' -f1)"
 
 exit $fails

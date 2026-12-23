@@ -2,6 +2,7 @@
 # Pruebas del fondo, los colores y el arranque del lab (matugen real; lo demás, simulado).
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 TMP=$(mktemp -d)
+unset HYPR_PERFIL
 export TMP DOTFILES=$ROOT HYPRLAND_INSTANCE_SIGNATURE=prueba
 trap 'rm -rf "$TMP"' EXIT
 
@@ -14,7 +15,7 @@ es() { # nombre esperado obtenido
 mkdir -p "$TMP"/{bin,home,run/hypr/prueba,fotos/diurno,fotos/nocturno}
 LOCK="$TMP/run/hypr/prueba/hyprland.lock" # su primera línea es el PID de Hyprland
 CACHE="$TMP/home/.cache/hypr-shell"
-for p in caelestia hyprctl makoctl pkill swaybg waybar mako hypridle gammastep mpris-proxy wl-paste gnome-keyring-daemon notify-send fondo; do
+for p in caelestia hyprctl makoctl pkill swaybg waybar mako hypridle gammastep mpris-proxy wl-paste gnome-keyring-daemon notify-send fondo quickshell; do
   printf '#!/bin/bash\necho "%s $*" >>"$TMP/log"\n' $p >"$TMP/bin/$p"
 done
 printf '#!/bin/bash\n[ "$1" = +%%H ] && echo "$HORA" || exec /usr/bin/date "$@"\n' >"$TMP/bin/date"
@@ -83,6 +84,10 @@ rm "$TMP/home/.face"
 es arranque "0 waybar mako hypridle gammastep mpris-proxy wl-paste gnome-keyring-daemon" "$rc $(for p in waybar mako hypridle gammastep mpris-proxy wl-paste gnome-keyring-daemon; do grep -q "^$p " "$TMP/log" && printf '%s ' $p; done | sed 's/ $//')"
 : >"$TMP/log"; HYPR_SIN_SERVICIOS=1 con "$ROOT/hypr/shell/bin/arranque.sh" >/dev/null 2>&1; sleep .5
 es sin_servicios "2 0" "$(grep -c -e '^waybar ' -e '^mako ' "$TMP/log") $(grep -c -e '^hypridle' -e '^wl-paste' -e '^gnome-keyring' -e '^gammastep' "$TMP/log")"
+arrancado() { : >"$TMP/log"; HYPR_PERFIL=$1 HYPR_SIN_SERVICIOS=1 con "$ROOT/hypr/shell/bin/arranque.sh" >/dev/null 2>&1; sleep .5; sed -nE 's|^(mako) .*|\1|p; s|^(quickshell) -p .*/(isla)\.qml$|\2|p; s|^waybar -c .*/(config[^ ]*) .*|\1|p' "$TMP/log" | sort | xargs; }
+es lab_con_isla "config-lab.jsonc isla" "$(arrancado lab)"
+es lite_con_mako "config.jsonc mako" "$(arrancado lite)"
+es lab_sin_quickshell_usa_mako "config.jsonc mako" "$(QUICKSHELL=no-existe arrancado lab)"
 rm -f "$CACHE/mako.conf"; con "$ROOT/hypr/shell/bin/arranque.sh" >/dev/null 2>&1
 es regenera_lo_que_falte si "$([ -s "$CACHE/mako.conf" ] && echo si)"
 mkdir "$TMP/pocos"; for p in bash env sh cat dirname readlink mkdir sleep fish date; do ln -s "$(command -v $p)" "$TMP/pocos/$p"; done

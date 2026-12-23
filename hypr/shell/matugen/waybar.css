@@ -48,6 +48,7 @@ window#waybar { background: transparent; }
   background-size: 22px;
 }
 #custom-distro { background-image: url("iconos/logo.svg"); background-size: 28px; min-width: 32px; }
+window#waybar.lite #custom-distro { background-image: url("iconos/cerezas.svg"); }
 
 #workspaces { padding: 0 6px; }
 #workspaces button { background-color: transparent; border-radius: 99px; margin: 3px 0; min-width: 24px; padding: 0 4px; }

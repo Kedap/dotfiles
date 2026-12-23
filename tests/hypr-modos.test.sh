@@ -3,6 +3,7 @@
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 M="$ROOT/hypr/comun/rofi"
 unset HYPR_PERFIL # la sesión del lab lo define
+export QUICKSHELL=no-existe # nunca el bloqueo real en la pantalla de quien prueba
 TMP=$(mktemp -d)
 export TMP
 trap 'rm -rf "$TMP"' EXIT

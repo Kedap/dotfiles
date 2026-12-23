@@ -47,7 +47,9 @@ en otra máquina, busca su nombre con `hyprctl devices` y agrégalo a la lista d
 ## Menús de rofi
 
 `comun/rofi/menu.sh MODO` abre un modo. Un clic en un icono del riel cambia a ese
-modo. En todos, Escape cierra y Enter sin resultados no hace nada.
+modo; con el teclado, **Ctrl+1…6** va directo (apps, proyectos, calculadora, emoji,
+Bitwarden, portapapeles) y **Ctrl+Tab** / **Ctrl+Shift+Tab** pasa al siguiente o al
+anterior. En todos, Escape cierra y Enter sin resultados no hace nada.
 
 | Modo | Enter o clic |
 | --- | --- |
@@ -59,7 +61,7 @@ modo. En todos, Escape cierra y Enter sin resultados no hace nada.
 | `portapapeles` | pega la entrada, sea texto o imagen, con vista previa; Alt+D la borra |
 | `sesion` | bloquear, suspender, salir, reiniciar o apagar; los tres últimos piden confirmación |
 | `captura` (Print) | una tecla por opción: `a` área, `v` ventana, `p` esta pantalla, `e` todo el escritorio, `r` repetir la última área |
-| `notificaciones` | historial (solo con mako, en el lab) |
+| `notificaciones` | historial (solo con mako; el lab usa la isla) |
 
 Las capturas se copian y se guardan en `Imágenes/Capturas de pantalla`. Al elegir
 un área, un clic sin arrastrar toma la ventana de debajo.
@@ -136,6 +138,7 @@ si el lab se rompe, vuelves a caelestia desde SDDM.
 
 ```sh
 sudo pacman -S waybar mako matugen swaybg hyprlock hypridle thunderbird
+# la isla y el bloqueo del lab: quickshell y qt6-m3shapes (los trae caelestia)
 sed "s|@REPO@|$PWD|" hypr/sesiones/hyprland-lab.desktop | sudo install -Dm644 /dev/stdin /usr/local/share/wayland-sessions/hyprland-lab.desktop
 ```
 
@@ -177,8 +180,11 @@ YouTube Music.
 ### Bloqueo
 
 La pantalla se bloquea a los 5 minutos y antes de suspender; se apaga a los 5:30.
-No suspende sola. Muestra tu foto (`~/.face`) y la distribución del teclado; los
-puntos de la contraseña cambian de forma en cada bloqueo (`shell/bin/bloquear.sh`).
+No suspende sola. Muestra tu foto (`~/.face`) y la distribución del teclado. En el
+lab cada letra entra como un polígono distinto (`shell/quickshell/bloqueo.qml`, con
+`qt6-m3shapes`). Si Quickshell no carga o se cae, la pantalla sigue cerrada y entra
+hyprlock, que es también el de la lite. Si algo se atasca: Ctrl+Alt+F3, inicia sesión
+y `pkill -f bloqueo.qml` te deja en hyprlock.
 
 ### Barra
 
@@ -191,19 +197,34 @@ Un fantasma azul que parpadea pide atención: no te cambia de workspace, vas con
 clic. Mensajes, música, btop y tareas tienen su símbolo mientras estén abiertos.
 
 Las notificaciones salen encima del reloj. Para eso waybar no reserva su espacio:
-lo deja `gaps_out` en `shell/nucleo.lua`.
+lo deja `gaps_out` en `shell/nucleo.lua`. El logo es un fantasma con sombrero en el
+lab y unas cerezas en la lite.
 
 | Módulo | Clic |
 | --- | --- |
 | Logo | lanzador |
-| Reloj | historial de notificaciones |
-| Canción (solo si hay reproductor) | panel con carátula y controles; clic central, pausa |
 | Agentes (solo si alguno espera) | va al pane del agente |
 | Candado | bloquea Bitwarden |
 | Volumen | silencia; la rueda cambia de 5 en 5 |
 | Red | nm-connection-editor |
 
 Memoria de referencia (Pss, un monitor): waybar 33 MB, swaybg 4 MB.
+
+### Isla
+
+En el lab, el centro de la barra es una isla de Quickshell (`shell/quickshell/isla.qml`)
+que se transforma. Es también el servidor de notificaciones; sin Quickshell se usan
+mako y el reloj de waybar, como en la lite.
+
+| Dónde | Acción |
+| --- | --- |
+| Clic en el reloj | historial, con botones para silenciar y borrar |
+| Clic en la canción | carátula y controles; el clic central pausa |
+| Clic en un aviso | abre la app si lo permite; si no, lo descarta (clic derecho, siempre) |
+| Escape o clic fuera | cierra el panel |
+
+Las críticas esperan un clic. Memoria con un monitor (Pss): 143 MB con la isla y
+33 MB con mako, contando barra y fondo.
 
 ### WhatsApp con privacidad
 

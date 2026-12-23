@@ -1,5 +1,5 @@
 # Funciones de los modos de rofi. Se carga con: source "$AQUI/comun.sh"
-# Un modo termina con 20-25 cuando se hace clic en un icono del riel (menu.sh).
+# Un modo termina con 20-27 cuando se cambia de modo desde el riel o el teclado (menu.sh).
 
 # Regenera siempre los colores: el esquema es el del perfil en uso (caelestia o
 # lab) y comparar fechas dejaría los del otro. Si falla, sirven los anteriores.

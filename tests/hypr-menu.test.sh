@@ -24,6 +24,7 @@ read -r rc salida <"$TMP/guion"; sed -i 1d "$TMP/guion"
 exit "$rc"
 F
 printf '#!/bin/sh\nexit 0\n' | tee "$TMP/bin/rbw" "$TMP/bin/notify-send" "$TMP/bin/kitty" >/dev/null
+printf '#!/bin/sh\n[ "$1" != list ] || printf "1\\tuno\\n"\n' >"$TMP/bin/cliphist"
 # rofi-rbw falso: llama a rofi (el de filas/) con su tema, como el real
 cat >"$TMP/bin/rofi-rbw" <<'F'
 #!/bin/bash
@@ -46,6 +47,12 @@ es rbw_ve_una_cancelacion 1 "$(cat "$TMP/rbw.rc")"
 # el riel también responde cuando la búsqueda no tiene resultados
 correr proyectos "24 -1" "21 -1" "1"
 es riel_sin_resultados "proyectos bitwarden proyectos " "$(abiertos)"
+# Ctrl+Tab (26) y Ctrl+Shift+Tab (27) recorren el riel, también por los extremos
+correr portapapeles "26" "27" "27" "1"
+es ctrl_tab_recorre_el_riel "portapapeles apps portapapeles bitwarden " "$(abiertos)"
+correr sesion "26" "1"
+es ctrl_tab_fuera_del_riel "sesion apps " "$(abiertos)"
+es ctrl_numero_en_el_orden_del_riel "1 2 3 4 5 6" "$(sed -nE 's/^ *kb-custom-1[1-6]: "Control\+([1-6])";.*/\1/p' "$ROOT/hypr/comun/rofi/base.rasi" | xargs)"
 correr proyectos "1"
 es escape_termina "proyectos " "$(abiertos)"
 correr proyectos "0 -1"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Abre un modo de rofi y sigue los clics del riel hasta que uno termina.
+# Abre un modo de rofi y sigue los cambios de modo (riel o teclado) hasta que uno termina.
 # Uso: menu.sh apps|proyectos|calc|emoji|bitwarden|portapapeles|sesion|notificaciones|captura|media
 AQUI=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 riel=(apps proyectos calc emoji bitwarden portapapeles) # mismo orden que base.rasi
@@ -12,6 +12,11 @@ while :; do
   esac
   "$AQUI/$modo.sh"
   rc=$?
-  if [ $rc -lt 20 ] || [ $rc -gt 25 ]; then exit $rc; fi
-  modo=${riel[rc - 20]}
+  if [ $rc -lt 20 ] || [ $rc -gt 27 ]; then exit $rc; fi
+  if [ $rc -le 25 ]; then modo=${riel[rc - 20]}; continue; fi
+  # Ctrl+Tab y Ctrl+Shift+Tab; desde un modo fuera del riel se entra por la punta
+  lugar=-1; [ $rc = 26 ] || lugar=${#riel[@]}
+  for i in "${!riel[@]}"; do if [ "${riel[i]}" = "$modo" ]; then lugar=$i; fi; done
+  if [ $rc = 26 ]; then lugar=$((lugar + 1)); else lugar=$((lugar - 1)); fi
+  modo=${riel[(lugar + ${#riel[@]}) % ${#riel[@]}]}
 done

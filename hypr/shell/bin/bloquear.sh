@@ -2,10 +2,21 @@
 # Bloquea la pantalla. Sin los colores generados usa el ejemplo de hyprlock:
 # peor aspecto, pero siempre bloquea.
 pidof hyprlock >/dev/null && exit 0
+
+# En el lab bloquea Quickshell. Sale con 42 solo al desbloquear: si no carga, se cae
+# o lo cierran, Hyprland mantiene la pantalla cerrada y sigue hyprlock.
+qs=${QUICKSHELL:-quickshell}
+if [ "${HYPR_PERFIL:-}" = lab ] && command -v "$qs" >/dev/null; then
+  exec 9>"${XDG_RUNTIME_DIR:-/tmp}/hypr-bloqueo-${HYPRLAND_INSTANCE_SIGNATURE:-x}"
+  flock -n 9 || exit 0 # ya está bloqueada
+  "$qs" -p "$(dirname "$(readlink -f "$0")")/../quickshell/bloqueo.qml"
+  [ $? -ne 42 ] || exit 0
+fi
+
 conf="$HOME/.cache/hypr-shell/hyprlock.conf"
 [ -s "$conf" ] || conf=/usr/share/hypr/hyprlock.conf
 # hyprlock repite una sola forma en todos los puntos: que cambie en cada bloqueo
-formas=(󰝬 󰫢 󰉊 󰠖 󰊠 󰮯 󱓻)
+formas=(󰝬 󰝧 󰫢 󰉊 󰠖 󰋑 󱓻)
 turno="${XDG_RUNTIME_DIR:-/tmp}/hypr-bloqueo-forma"
 n=$((RANDOM % ${#formas[@]}))
 [ "$n" != "$(cat "$turno" 2>/dev/null)" ] || n=$(((n + 1) % ${#formas[@]})) # nunca dos veces la misma
