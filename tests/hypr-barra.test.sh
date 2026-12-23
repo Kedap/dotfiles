@@ -98,4 +98,7 @@ Gtk.CssProvider().load_from_path(sys.argv[1])
 PY
 )"
 
+# Si comparten capa, la que arranca después tapa a la otra: el reloj sale cortado y no recibe clics
+es barra_debajo_de_la_isla '  "layer": "bottom",' "$(grep -oE '^  "layer": "[a-z]+",' "$ROOT/hypr/shell/waybar/config-isla.jsonc")"
+
 exit $fails

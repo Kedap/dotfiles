@@ -1,5 +1,6 @@
 // La misma barra, pero el centro lo dibuja la isla (shell/quickshell)
 {
   "include": ["$DOTFILES/hypr/shell/waybar/config.jsonc"],
+  "layer": "bottom", // debajo de la isla, arranque quien arranque primero: si no, le tapa el reloj y los clics
   "modules-center": []
 }
