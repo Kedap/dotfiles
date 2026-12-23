@@ -7,7 +7,8 @@ coral = { color = "#ff9285", blend = true }
 rosa = { color = "#ff9fcb", blend = true }
 menta = { color = "#8ff0d2", blend = true }
 durazno = { color = "#ffbd8a", blend = true }
-mantequilla = { color = "#ffe066", blend = true }
+# El amarillo se vuelve verdoso con fondos fríos: Pac-Man conserva el suyo
+mantequilla = { color = "#ffe066", blend = false }
 lila = { color = "#c4b5fd", blend = true }
 cielo = { color = "#7fd0ff", blend = true }
 anil = { color = "#929cff", blend = true }

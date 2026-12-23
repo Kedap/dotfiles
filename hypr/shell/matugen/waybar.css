@@ -75,10 +75,13 @@ window#waybar { background: transparent; }
 
 #clock { color: @onSurface; font-size: 16px; padding: 0 10px; }
 
-#mpris {
+/* Sin canción no ocupa sitio */
+#mpris { font-size: 0; padding: 0; }
+#mpris.playing, #mpris.paused {
   background: url("iconos/musica.svg") 6px center / 20px no-repeat;
   color: @onSurface;
-  padding-left: 33px;
+  font-size: 15px;
+  padding: 0 6px 0 33px;
 }
 #mpris.paused { color: @outline; }
 
