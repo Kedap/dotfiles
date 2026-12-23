@@ -18,15 +18,36 @@ if command -v dnf >/dev/null; then
   sudo dnf install hyprland hyprlock hypridle hyprpicker hyprpolkitagent xdg-desktop-portal-hyprland matugen \
     waybar mako rofi swaybg cliphist wl-clipboard wtype grim slurp rbw gammastep geoclue2 playerctl jq \
     ImageMagick fzf fish kitty tmux qalculate libnotify pulseaudio-utils nm-connection-editor pavucontrol \
-    brightnessctl python3-gobject pinentry-gnome3 bubblewrap glycin-loaders librsvg2 pipx gnome-keyring btop Thunar lua curl xdg-user-dirs
+    brightnessctl python3-gobject at-spi2-core pinentry-gnome3 bubblewrap glycin-loaders librsvg2 pipx gnome-keyring btop Thunar lua curl xdg-user-dirs
   # Solo si los ofrecen los repositorios habilitados en este equipo.
   sudo dnf install --skip-unavailable gpu-screen-recorder tela-icon-theme
+  # rofi-rbw 1.7 necesita el campo uris de rbw list --raw (desde 1.15).
+  export PATH="$HOME/.local/bin:$PATH"
+  if ! printf '%s\n' 1.15.0 "$(rbw --version | cut -d' ' -f2)" | sort -VC; then
+    if [ "$(uname -m)" = x86_64 ] && [ ! -e "$HOME/.local/bin/rbw" ] && [ ! -e "$HOME/.local/bin/rbw-agent" ]; then
+      (
+        tmp=$(mktemp -d)
+        trap 'rm -rf "$tmp"' EXIT
+        cd "$tmp"
+        curl -fsSL --proto '=https' -o rbw.tar.gz https://github.com/doy/rbw/releases/download/1.15.0/rbw_1.15.0_linux_amd64.tar.gz
+        echo 'd8174b0aeaccbcd80322ca41fb48bf2dbad8fc4d5d9c509c42bbb46d5e195395  rbw.tar.gz' | sha256sum -c -
+        tar -xzf rbw.tar.gz rbw rbw-agent
+        # El agente anterior debe cerrarse con su propio cliente antes del cambio.
+        if [ -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/rbw/socket" ]; then
+          timeout 10 /usr/bin/rbw stop-agent
+        fi
+        install -Dm755 -t "$HOME/.local/bin" rbw rbw-agent
+      )
+    else
+      echo 'Para usar Bitwarden, actualiza rbw y rbw-agent a 1.15 o superior.' >&2
+    fi
+  fi
   command -v rofi-rbw >/dev/null || pipx install rofi-rbw
 elif command -v pacman >/dev/null; then
   sudo pacman -S --needed hyprland hyprlock hypridle hyprpicker hyprpolkitagent xdg-desktop-portal-hyprland matugen \
     waybar mako rofi swaybg cliphist wl-clipboard wtype grim slurp gpu-screen-recorder rbw rofi-rbw gammastep playerctl jq \
     imagemagick fzf fish kitty tmux libqalculate libnotify libpulse nm-connection-editor pavucontrol \
-    brightnessctl python-gobject pinentry gnome-keyring btop thunar lua curl
+    brightnessctl python-gobject at-spi2-core pinentry gnome-keyring btop thunar lua curl
 else
   echo "Solo sé instalar con dnf o pacman." >&2; exit 1
 fi
@@ -46,6 +67,8 @@ fi
 fc-cache -f "$letras"
 
 DOTFILES="$repo" Hyprland --verify-config --config "$repo/hypr/shell/$perfil.lua"
+sed "s|@REPO@|$repo|g" "$repo/hypr/comun/rofi/bitwarden.desktop" |
+  install -Dm644 /dev/stdin "${XDG_DATA_HOME:-$HOME/.local/share}/applications/hypr-bitwarden.desktop"
 sed "s|@REPO@|$repo|g" "$repo/hypr/sesiones/hyprland-$perfil.desktop" |
   sudo install -Dm644 /dev/stdin "/usr/local/share/wayland-sessions/hyprland-$perfil.desktop"
 echo "Listo. Cierra la sesión y elige «Hyprland ($perfil)»."

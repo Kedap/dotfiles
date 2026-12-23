@@ -7,6 +7,9 @@ AQUI=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 source "$AQUI/comun.sh"
 preparar_colores
 
+# GDM puede poner el rbw de Fedora antes del cliente local que admite list --raw.
+export PATH="$HOME/.local/bin:$PATH"
+
 # Pide la contraseña maestra solo si la bóveda está bloqueada.
 rbw unlock || { notify-send -a Bitwarden "Bitwarden" "La bóveda sigue bloqueada"; exit 1; }
 
@@ -22,5 +25,9 @@ rofi-rbw --selector rofi --typer wtype --clipboarder wl-copy \
   --display-fields name_only user folder \
   --keybindings 'Alt+1:type:username,Alt+2:type:password,Alt+3:type:totp,Alt+Return:type:username:tab:password,Alt+s:sync' \
   --selector-args " -theme '$AQUI/bitwarden.rasi' -mesg '$ayuda'" || rc=$?
-if [ -s "$RIEL" ]; then rc=$(<"$RIEL"); fi # clic en el riel: lo sigue menu.sh
+if [ -s "$RIEL" ]; then
+  rc=$(<"$RIEL") # clic en el riel: lo sigue menu.sh
+elif [ "$rc" -eq 2 ]; then
+  notify-send -a Bitwarden "Bitwarden" "No se pudo abrir la lista. Revisa las versiones de rbw y rofi-rbw." || true
+fi
 exit "$rc"

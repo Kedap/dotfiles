@@ -77,6 +77,14 @@ Los nombres de los emoji vienen de Unicode CLDR (`comun/rofi/emoji.LICENSE`).
 
 ## Bitwarden (Super+B)
 
+En Lite y Lab, **Super+B** abre la bóveda. También puedes abrir el lanzador
+con **Ctrl+Super+L** y pulsar **Ctrl+5** o buscar **Bitwarden**.
+La sintaxis `>` pertenece al lanzador de Caelestia.
+
+Con rofi-rbw 1.7 usa rbw y rbw-agent 1.15 o posteriores. Si el paquete de
+Fedora x86_64 es anterior, el instalador descarga la versión 1.15 oficial,
+verifica su SHA-256 y la instala en `~/.local/bin` si no hay otra copia local.
+
 ```sh
 sudo pacman -S rofi rbw rofi-rbw wtype wl-clipboard jq pinentry
 rbw config set email TU_CORREO

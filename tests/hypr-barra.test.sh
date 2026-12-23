@@ -47,6 +47,7 @@ es ir_salta_al_que_espera "${P[3]}" "$(tmux display -p -t t '#{pane_id}')"
 es ir_enfoca_la_terminal 1 "$(grep -c 'hyprctl dispatch.*kitty' "$TMP/log")"
 
 # --- bóveda ---
+export HOME="$TMP/home"
 es boveda_abierta abierta "$(RBW=0 "$BIN/boveda.sh" | jq -r .class)"
 es boveda_cerrada cerrada "$(RBW=1 "$BIN/boveda.sh" | jq -r .class)"
 : >"$TMP/log"; "$BIN/boveda.sh" bloquear

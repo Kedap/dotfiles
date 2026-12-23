@@ -13,7 +13,7 @@ fail() { echo "FAIL  $1"; fails=$((fails + 1)); }
 mkdir -p "$TMP/bin" "$TMP/home/.local/state/caelestia"
 cp "$ROOT/tests/fixtures/caelestia-scheme.json" "$TMP/home/.local/state/caelestia/scheme.json"
 printf '#!/bin/sh\n[ "$1" = unlock ] && exit "$RBW_RC"\nexit 0\n' >"$TMP/bin/rbw"
-printf '#!/bin/sh\nprintf "%%s\\n" "$@" >"$TMP/rofi-rbw.log"\n' >"$TMP/bin/rofi-rbw"
+printf '#!/bin/sh\nprintf "%%s\\n" "$@" >"$TMP/rofi-rbw.log"\nexit "${SELECTOR_RC:-0}"\n' >"$TMP/bin/rofi-rbw"
 printf '#!/bin/sh\necho "$*" >"$TMP/notify.log"\n' >"$TMP/bin/notify-send"
 chmod +x "$TMP/bin/"*
 correr() { rm -f "$TMP"/*.log; HOME="$TMP/home" PATH="$TMP/bin:$PATH" RBW_RC=$1 "$BW" 2>/dev/null; }
@@ -30,6 +30,19 @@ args=$(tr '\n' ' ' <"$TMP/rofi-rbw.log")
 # no se desbloquea (cancelado o sin red): avisa y no abre nada
 correr 1
 [ ! -e "$TMP/rofi-rbw.log" ] && [ -s "$TMP/notify.log" ] && ok bloqueada_avisa || fail bloqueada_avisa
+
+# GDM deja /usr/bin antes de ~/.local/bin. El cliente que usa rofi-rbw
+# debe ser el mismo que desbloquea la bóveda y admitir list --raw.
+mkdir -p "$TMP/home/.local/bin"
+cp "$TMP/bin/rbw" "$TMP/home/.local/bin/rbw"
+printf '#!/bin/sh\nexit 2\n' >"$TMP/bin/rbw"
+cp "$TMP/bin/rofi-rbw" "$TMP/home/.local/bin/rofi-rbw"
+printf '#!/bin/sh\nrbw list --raw && touch "$TMP/selector.log"\n' >"$TMP/home/.local/bin/rofi-rbw"
+correr 0
+[ -e "$TMP/selector.log" ] && ok rbw_local_con_gdm || fail rbw_local_con_gdm
+rm "$TMP/home/.local/bin/rofi-rbw"
+SELECTOR_RC=2 correr 0
+grep -q 'rofi-rbw' "$TMP/notify.log" 2>/dev/null && ok error_selector_avisa || fail error_selector_avisa
 
 # filas/rofi: escapa el markup y pasa cada entrada a dos líneas
 printf '#!/bin/sh\ncat >"$TMP/filas"\nprintf "%%s\\n" "$@" >"$TMP/args"\nexit 12\n' >"$TMP/bin/rofi-real"

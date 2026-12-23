@@ -2,6 +2,7 @@
 # Módulo de la barra: candado de Bitwarden.
 # Uso: boveda.sh            imprime el JSON del módulo
 #      boveda.sh bloquear   cierra la bóveda y refresca el candado
+export PATH="$HOME/.local/bin:$PATH" # mismo rbw que el selector de Bitwarden
 if [ "${1:-}" = bloquear ]; then
   rbw lock
   exec pkill -RTMIN+8 -x waybar
