@@ -1,0 +1,287 @@
+#!/usr/bin/env python3
+"""Escritorio aparte para agentes de IA: un Hyprland oculto dentro del tuyo.
+
+El agente ve (capturas) y actúa (teclado, ratón) sin tocar tu foco, tu puntero
+ni tu portapapeles. Cómo usarlo: ~/.agents/skills/escritorio-agente/SKILL.md
+
+  abrir [--config F.lua] [--tamano 1280x800] [--env K=V]...
+  ejecutar CMD...            abre un programa dentro (no espera a que termine)
+  captura [ARCHIVO] [X,Y ANCHOxALTO]      imprime la ruta del PNG
+  ventanas                   clase, título y posición de cada una
+  escribir TEXTO | tecla ctrl+v
+  clic X Y [izq|der|doble] | mover X Y | rueda N    (N > 0 baja)
+  mostrar                    enseña u oculta el escritorio en tu pantalla
+  env                        variables para usar otros programas dentro
+  cerrar
+
+ESCRITORIO_AGENTE=nombre separa los escritorios de varios agentes a la vez.
+"""
+import json
+import os
+import re
+import shlex
+import shutil
+import socket
+import struct
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+NOMBRE = re.sub(r"\W", "-", os.environ.get("ESCRITORIO_AGENTE", "agente"))
+RUNTIME = Path(os.environ.get("XDG_RUNTIME_DIR", "/run/user/%d" % os.getuid()))
+DIR = RUNTIME / "escritorio-agente" / NOMBRE
+ESPECIAL = f"agente-{NOMBRE}"
+CONFIG = """hl.config({
+    misc = { disable_hyprland_logo = true, disable_watchdog_warning = true, background_color = "rgb(1f1f23)" },
+    animations = { enabled = false },
+})
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+"""
+
+
+def salir(mensaje):
+    sys.exit(f"escritorio-agente: {mensaje}")
+
+
+def lua(texto):  # cadena de Lua con cualquier contenido
+    return '"' + "".join(c if c.isalnum() or c in " /._-=:" else "".join(f"\\{b:03d}" for b in c.encode()) for c in texto) + '"'
+
+
+def vivo(estado):
+    try:
+        return b"Hyprland" in Path(f"/proc/{estado['pid']}/cmdline").read_bytes()
+    except OSError:
+        return False
+
+
+def leer():
+    try:
+        estado = json.loads((DIR / "estado.json").read_text())
+    except (OSError, ValueError):
+        return None
+    return estado if vivo(estado) else None
+
+
+def entorno():
+    estado = leer() or salir("no hay ninguno abierto; empieza con: escritorio-agente abrir")
+    quitar = ("DISPLAY",)  # sin XWayland del anfitrión: una app X11 saldría en tu pantalla
+    return {k: v for k, v in os.environ.items() if k not in quitar} | estado["env"]
+
+
+def hyprctl(*args, env=None):
+    return subprocess.run(["hyprctl", *args], env=env, capture_output=True, text=True, timeout=10).stdout
+
+
+# --- abrir y cerrar ---
+def abrir(args):
+    config, tamano, extra = None, "1280x800", []
+    while args:
+        op = args.pop(0)
+        valor = args.pop(0) if args else salir(f"falta el valor de {op}")
+        if op == "--config":
+            config = Path(valor).resolve()
+        elif op == "--tamano":
+            tamano = valor
+        elif op == "--env":
+            extra.append(valor)
+        else:
+            salir(f"opción desconocida: {op}")
+    if leer():
+        salir("ya hay uno abierto (escritorio-agente cerrar)")
+    if not os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+        salir("hay que estar en una sesión de Hyprland")
+    if not re.fullmatch(r"\d+x\d+", tamano):
+        salir("el tamaño es ANCHOxALTO")
+    DIR.mkdir(parents=True, exist_ok=True)
+    for f in ("estado.json", "dentro"):
+        (DIR / f).unlink(missing_ok=True)
+    if not config:
+        config = DIR / "hyprland.lua"
+        config.write_text(CONFIG)
+
+    # "dentro" lo escribe el proceso antes de convertirse en Hyprland: así se
+    # conocen su PID y su D-Bus sin adivinarlos.
+    interior = f'echo "$$ $DBUS_SESSION_BUS_ADDRESS" >{shlex.quote(str(DIR / "dentro"))}; ' \
+               f'exec Hyprland --config {shlex.quote(str(config))} >{shlex.quote(str(DIR / "log"))} 2>&1'
+    guion = DIR / "abrir.sh"
+    guion.write_text("#!/bin/sh\nunset HYPRLAND_INSTANCE_SIGNATURE\n"
+                     f"exec env {shlex.join(extra)} dbus-run-session sh -c {shlex.quote(interior)}\n")
+    guion.chmod(0o755)
+    antes = set(RUNTIME.glob("wayland-[0-9]*"))
+    ancho, alto = tamano.split("x")
+    hyprctl("dispatch", f"hl.dsp.exec_cmd({lua(str(guion))}, {{ workspace = 'special:{ESPECIAL} silent', "
+                        f"float = true, size = '{ancho} {alto}', render_unfocused = true }})")
+    for _ in range(75):
+        time.sleep(0.2)
+        try:
+            pid, bus = (DIR / "dentro").read_text().split(maxsplit=1)
+        except (OSError, ValueError):
+            continue
+        # Hyprland nombra su instancia <commit>_<hora>_<n> y anota su PID en hyprland.lock
+        for lock in RUNTIME.glob("hypr/*/hyprland.lock"):
+            datos = lock.read_text().split()
+            if datos[:1] == [pid] and len(datos) > 1 and RUNTIME / datos[1] not in antes:
+                env = {"WAYLAND_DISPLAY": datos[1], "HYPRLAND_INSTANCE_SIGNATURE": lock.parent.name,
+                       "DBUS_SESSION_BUS_ADDRESS": bus.strip()}
+                if '"width"' in hyprctl("monitors", "-j", env=os.environ | env):
+                    (DIR / "estado.json").write_text(json.dumps({"pid": int(pid), "env": env}))
+                    print(f"abierto ({tamano}); para verlo: escritorio-agente mostrar")
+                    return
+    salir(f"no arrancó; revisa {DIR / 'log'}")
+
+
+def cerrar():
+    estado = leer()
+    if estado:
+        for senal, intentos in ((15, 25), (9, 10)):
+            os.kill(estado["pid"], senal)
+            for _ in range(intentos):
+                time.sleep(0.2)
+                if not vivo(estado):
+                    break
+            else:
+                continue
+            break
+    for f in ("estado.json", "dentro", "abrir.sh", "hyprland.lua", "log", "programas.log"):
+        (DIR / f).unlink(missing_ok=True)
+    if DIR.is_dir() and not any(DIR.iterdir()):  # las capturas se quedan
+        DIR.rmdir()
+
+
+# --- ratón: zwlr_virtual_pointer_v1 sobre el socket de Wayland ---
+class Raton:
+    """Cliente mínimo de Wayland: registro, gestor de punteros y un puntero."""
+
+    def __init__(self, env):
+        self.s = socket.socket(socket.AF_UNIX)
+        self.s.settimeout(5)
+        self.s.connect(str(RUNTIME / env["WAYLAND_DISPLAY"]))
+        monitor = json.loads(hyprctl("monitors", "-j", env=env))[0]
+        self.tam = [round(monitor[k] / monitor["scale"]) for k in ("width", "height")]
+        self.pedir(1, 1, struct.pack("=I", 2))  # wl_display.get_registry → 2
+        for nombre, interfaz in self.sincronizar(3):
+            if interfaz == "zwlr_virtual_pointer_manager_v1":
+                self.pedir(2, 0, struct.pack("=I", nombre) + self.cadena(interfaz) + struct.pack("=II", 1, 4))
+                self.pedir(4, 0, struct.pack("=II", 0, 5))  # create_virtual_pointer(sin seat) → 5
+                return
+        salir("este Hyprland no ofrece puntero virtual")
+
+    @staticmethod
+    def cadena(t):
+        b = t.encode() + b"\0"
+        return struct.pack("=I", len(b)) + b + b"\0" * (-len(b) % 4)
+
+    def pedir(self, objeto, codigo, datos=b""):
+        self.s.sendall(struct.pack("=IHH", objeto, codigo, 8 + len(datos)) + datos)
+
+    def recibir(self, n):
+        b = b""
+        while len(b) < n:
+            b += self.s.recv(n - len(b)) or salir("Hyprland cerró la conexión")
+        return b
+
+    def sincronizar(self, retorno):
+        """Espera a que el servidor procese todo; devuelve los globales vistos."""
+        self.pedir(1, 0, struct.pack("=I", retorno))  # wl_display.sync
+        globales = []
+        while True:
+            objeto, codigo, largo = struct.unpack("=IHH", self.recibir(8))
+            datos = self.recibir(largo - 8)
+            if objeto == 1 and codigo == 0:
+                salir(f"error de Wayland: {datos[12:].rstrip(bytes(1)).decode(errors='replace')}")
+            if objeto == 2 and codigo == 0:
+                nombre, n = struct.unpack("=II", datos[:8])
+                globales.append((nombre, datos[8:8 + n - 1].decode()))
+            if objeto == retorno:
+                return globales
+
+    def ms(self):
+        return time.monotonic_ns() // 1_000_000 & 0xFFFFFFFF
+
+    def evento(self, codigo, datos):
+        self.pedir(5, codigo, struct.pack("=I", self.ms()) + datos)
+        self.pedir(5, 4)  # frame
+        time.sleep(0.04)
+
+    def mover(self, x, y):
+        self.evento(1, struct.pack("=IIII", x, y, *self.tam))
+
+    def boton(self, codigo):
+        for estado in (1, 0):
+            self.evento(2, struct.pack("=II", codigo, estado))
+
+    def rueda(self, n):
+        for _ in range(abs(n)):
+            paso = 1 if n > 0 else -1
+            self.pedir(5, 5, struct.pack("=I", 0))  # axis_source: wheel
+            self.evento(7, struct.pack("=Iii", 0, paso * 15 * 256, paso))
+
+    def fin(self):
+        self.sincronizar(6)
+        self.s.close()
+
+
+# --- órdenes ---
+def captura(args):
+    region = []
+    if args and re.fullmatch(r"\d+x\d+", args[-1]):
+        region = ["-g", " ".join(args[-2:])]
+        args = args[:-2]
+    ruta = args[0] if args else str(DIR / f"captura-{time.strftime('%H%M%S')}.png")
+    r = subprocess.run(["grim", *region, ruta], env=entorno(), timeout=15)
+    if r.returncode:
+        sys.exit(r.returncode)
+    print(ruta)
+
+
+def main():
+    orden, args = (sys.argv[1] if len(sys.argv) > 1 else "ayuda"), sys.argv[2:]
+    if orden == "abrir":
+        abrir(args)
+    elif orden == "cerrar":
+        cerrar()
+    elif orden == "ejecutar" and args:
+        env = entorno()
+        shutil.which(args[0]) or salir(f"no existe {args[0]}")
+        with open(DIR / "programas.log", "a") as log:
+            subprocess.Popen(args, env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
+    elif orden == "captura":
+        captura(args)
+    elif orden == "ventanas":
+        for v in json.loads(hyprctl("clients", "-j", env=entorno())):
+            print(f"{v['class']}\t{v['title']}\t{v['at'][0]},{v['at'][1]} {v['size'][0]}x{v['size'][1]}")
+    elif orden == "escribir" and args:
+        sys.exit(subprocess.run(["wtype", "--", " ".join(args)], env=entorno(), timeout=60).returncode)
+    elif orden == "tecla" and args:
+        *mods, tecla = args[0].split("+")
+        mods = ["logo" if m == "super" else m for m in mods]
+        sys.exit(subprocess.run(["wtype", *sum((["-M", m] for m in mods), []), "-k", tecla,
+                                 *sum((["-m", m] for m in mods), [])], env=entorno(), timeout=10).returncode)
+    elif orden in ("clic", "mover") and len(args) >= 2:
+        raton = Raton(entorno())
+        raton.mover(int(args[0]), int(args[1]))
+        if orden == "clic":
+            tipo = args[2] if len(args) > 2 else "izq"
+            for _ in range(2 if tipo == "doble" else 1):
+                raton.boton({"izq": 0x110, "doble": 0x110, "der": 0x111}.get(tipo) or salir(f"clic desconocido: {tipo}"))
+        raton.fin()
+    elif orden == "rueda" and args:
+        raton = Raton(entorno())
+        raton.rueda(int(args[0]))
+        raton.fin()
+    elif orden == "mostrar":
+        entorno()
+        hyprctl("dispatch", f"hl.dsp.workspace.toggle_special({lua(ESPECIAL)})")
+    elif orden == "env":
+        entorno()
+        estado = leer()
+        print("unset DISPLAY")
+        for k, v in (estado["env"] | {"ESCRITORIO_AGENTE_PID": str(estado["pid"])}).items():
+            print(f"export {k}={shlex.quote(v)}")
+    else:
+        print(__doc__)
+        sys.exit(0 if orden in ("ayuda", "-h", "--help") else 2)
+
+
+main()

@@ -65,7 +65,7 @@ hypr/comun/rofi/{bitwarden.sh,proyectos.sh,filas/rofi,base.rasi}   cambian
 hypr/shell/lab.lua               entrada: perfil lab
 hypr/shell/nucleo.lua            aspecto, teclado, acciones, reglas, arranque
 hypr/shell/especiales.lua        special workspaces y cálculo de grupos
-hypr/shell/bin/{arranque.sh,fondo.sh,captura.sh,agentes.sh,boveda.sh,whatsapp.sh}
+hypr/shell/bin/{arranque.sh,fondo.sh,agentes.sh,boveda.sh,whatsapp.sh}
 hypr/shell/matugen/config.toml   y plantillas: esquema.json, colores.lua, waybar.css, mako.conf, hyprlock.conf
 hypr/shell/waybar/config.jsonc
 hypr/shell/hypridle.conf
@@ -157,6 +157,35 @@ hypr/sesiones/hyprland-lab.desktop
 
 > Al terminar esta tarea, todo el riel ya funciona en caelestia. Lo que sigue solo afecta al lab.
 
+### Task 3b: Escritorio aparte para agentes (pedido por el usuario)
+
+Un agente de IA (Claude, Codex, opencode…) abre un Hyprland oculto, lo usa y lo
+ve sin quitarle al usuario el foco, el ratón ni el portapapeles.
+
+**Files:**
+- Create: `home/.local/bin/escritorio-agente`, `home/.agents/skills/escritorio-agente/SKILL.md`, `tests/escritorio-agente.test.sh`
+
+**Interfaces:**
+- Produces: `escritorio-agente abrir [--config F.lua] [--tamano 1280x800] [--env K=V]… | ejecutar CMD… | captura [ARCHIVO] [X,Y ANCHOxALTO] | ventanas | escribir TEXTO | tecla COMBO | clic X Y [izq|der|doble] | mover X Y | rueda N | mostrar | env | cerrar`. `ESCRITORIO_AGENTE=nombre` separa a varios agentes.
+- Sustituye a `tests/hypr-lab-anidado.sh` en las Tareas 7 y 8.
+
+- [ ] **Step 1: Pruebas** (se saltan fuera de Hyprland): clic en la segunda fila de un rofi la elige; `escribir` y `tecla` llegan; `captura` da un PNG del tamaño pedido; la ventana activa y el portapapeles del usuario no cambian; `cerrar` no deja procesos; sin abrir, cada orden falla con un mensaje claro.
+- [ ] **Step 2: Implementar** solo con la biblioteca estándar de Python, `grim`, `wtype` y `hyprctl`; el clic usa `zwlr_virtual_pointer_v1` hablando directamente con el socket de Wayland.
+- [ ] **Step 3: Instalar** el comando en `~/.local/bin` y el skill en `~/.agents/skills` y `~/.claude/skills`. Commit.
+
+### Task 3c: Capturas con el teclado (pedido por el usuario)
+
+**Files:**
+- Create: `hypr/comun/rofi/{captura.sh,captura.rasi}`, `tests/hypr-captura.test.sh`
+- Modify: `hypr/comun/atajos.lua`, `hypr/caelestia/{hypr-user.lua,hypr-vars.lua}`, `hypr/comun/rofi/menu.sh`
+
+**Interfaces:**
+- Produces: `captura.sh [area|ventana|pantalla|escritorio|repetir]`; sin argumento, menú con una tecla por opción (a, v, p, e, r). Copia el PNG, lo guarda en `~/Imágenes/Capturas/` y avisa.
+- Super+Shift+S: `area` directa; un clic sin arrastrar toma la ventana de debajo. Print: menú.
+
+- [ ] **Step 1: Pruebas:** cada tecla del menú lanza su captura; cancelar no copia, no guarda y no avisa; `ventana` lista la activa primero y captura su geometría; `repetir` usa la última área y, si no hay, pide una; `escritorio` une todos los monitores.
+- [ ] **Step 2: Implementar y verificar** en el escritorio de pruebas. En caelestia, `kbScreenshot = ""` libera Print. Commit.
+
 ### Task 4: Núcleo del lab
 
 **Files:**
@@ -182,7 +211,7 @@ hypr/sesiones/hyprland-lab.desktop
 | Super+Alt+S · Ctrl+Super+Shift+↑ / ↓ | mandar al special / traer del special |
 | Super+Page_Up / Page_Down, Super+rueda, Ctrl+Super+←/→ | workspace anterior / siguiente |
 | Super+W · C · E · Ctrl+Alt+V | librewolf · codium · thunar · pavucontrol |
-| Print · Super+Shift+S · Super+Shift+C | captura · captura_region · color |
+| Print · Super+Shift+S · Super+Shift+C | captura (menú) · captura_area · color |
 | Super+L · Super+Shift+L · Ctrl+Alt+C | bloquear · suspender · borrar notificaciones |
 | Ctrl+Super+Space · **plus** · Minus · Backspace, teclas XF86 | multimedia, volumen (±10, máx. 100) y brillo |
 
@@ -248,13 +277,13 @@ sudo pacman -S --needed waybar mako matugen swaybg hyprlock hypridle thunderbird
 ### Task 7: Barra con Pac-Man
 
 **Files:**
-- Create: `hypr/shell/waybar/config.jsonc`, `hypr/shell/bin/{agentes.sh,boveda.sh}`, `tests/hypr-barra.test.sh`, `tests/hypr-lab-anidado.sh`
+- Create: `hypr/shell/waybar/config.jsonc`, `hypr/shell/bin/{agentes.sh,boveda.sh}`, `tests/hypr-barra.test.sh`
 - Modify: `hypr/shell/matugen/waybar.css`
 
 **Interfaces:**
 - Consumes: `~/.cache/hypr-shell/waybar.css`, `menu.sh apps`, `tmux-agent next`.
 - Produces: `agentes.sh` y `boveda.sh`, que imprimen una línea JSON `{text, tooltip, class}`; `agentes.sh` no imprime texto si nadie espera.
-- Produces: `tests/hypr-lab-anidado.sh CAPTURA.png`: abre el lab en una ventana con `dbus-run-session` y `HYPR_SIN_SERVICIOS=1`, captura y lo cierra. Es una herramienta de prueba; usar el lab anidado sigue fuera de alcance.
+- Consumes: `escritorio-agente abrir --config hypr/shell/lab.lua --env HYPR_SIN_SERVICIOS=1` para verlo. Usar el lab anidado a diario sigue fuera de alcance.
 
 - [ ] **Step 1: Escribir las pruebas** con un tmux aislado y un `rbw` falso:
   - `nadie_espera`: panes `working` y `done` → `text` vacío.
@@ -282,24 +311,21 @@ sudo pacman -S --needed waybar mako matugen swaybg hyprlock hypridle thunderbird
 - [ ] **Step 5: Verificar con capturas del lab anidado** los seis estados, comparados con el boceto, y un clic en un workspace. Medir el RSS de waybar, mako y swaybg y anotarlo en el README como referencia para la lite.
 - [ ] **Step 6: Commit** — `feat(hypr): barra del lab con workspaces Pac-Man`
 
-### Task 8: Notificaciones, bloqueo y capturas
+### Task 8: Notificaciones y bloqueo
 
 **Files:**
-- Create: `hypr/shell/hypridle.conf`, `hypr/shell/bin/captura.sh`, `tests/hypr-captura.test.sh`
+- Create: `hypr/shell/hypridle.conf`, `tests/hypr-bloqueo.test.sh`
 - Modify: `hypr/shell/matugen/{mako.conf,hyprlock.conf}`
 
-**Interfaces:**
-- Produces: `captura.sh pantalla|region`: copia un PNG al portapapeles, lo guarda en `~/Imágenes/Capturas/` y avisa.
-
-- [ ] **Step 1: Escribir las pruebas:** `pantalla` captura solo el monitor enfocado; `region_cancelada` (slurp sale con 1) no copia, no crea archivo y no avisa; `region` pasa la geometría de slurp a grim.
-- [ ] **Step 2: Correrlas.** Run: `bash tests/hypr-captura.test.sh` — Expected: FAIL.
+- [ ] **Step 1: Escribir las pruebas:** las plantillas de mako y hyprlock no dejan ningún `{{…}}` sin resolver, y `hypridle.conf` bloquea antes de suspender.
+- [ ] **Step 2: Correrlas.** Run: `bash tests/hypr-bloqueo.test.sh` — Expected: FAIL.
 - [ ] **Step 3: Implementar.**
   - mako: arriba al centro, 360 px, radio 26, `surfaceContainer`; críticas en `errorContainer` y sin caducar; historial de 50.
   - hyprlock: fondo actual desenfocado, reloj grande en Rubik, campo de contraseña con forma de píldora en primary. El mensaje de error y el aviso de Bloq Mayús deben ser visibles.
   - hypridle: bloquea a los 5 min y antes de suspender, apaga la pantalla a los 5,5 min. No suspende solo.
 - [ ] **Step 4: Correrlas.** Expected: PASS.
 - [ ] **Step 5: Verificar en el lab anidado** una notificación normal y una crítica, con capturas. hyprlock **no** se prueba en la sesión real sin avisar: se prueba en el anidado y luego en la Tarea 9.
-- [ ] **Step 6: Commit** — `feat(hypr): notificaciones, bloqueo y capturas del lab`
+- [ ] **Step 6: Commit** — `feat(hypr): notificaciones y bloqueo del lab`
 
 ### Task 9: Sesión de SDDM y prueba completa
 
