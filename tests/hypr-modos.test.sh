@@ -96,6 +96,26 @@ es borrar_sin_resultados_no_borra "" "$(cat "$TMP/log")"
 correr portapapeles.sh "20 0"
 es portapapeles_riel "20 " "$rc $(cat "$TMP/log")"
 
+# imágenes: miniatura en la fila, caché que se limpia y Ctrl+V también en terminales
+cat >"$TMP/bin/cliphist" <<'F'
+#!/bin/bash
+case $1 in
+  list) printf '9\t[[ binary data 212 KiB png 1920x1080 ]]\n8\ta <b>\n' ;;
+  decode) l=$(cat); echo "decode ${l%%$'\t'*}" >>"$TMP/log"; printf 'PNG' ;;
+esac
+F
+mini="$TMP/home/.cache/hypr-rofi/portapapeles"
+mkdir -p "$mini"; echo vieja >"$mini/3-vieja"
+CLASE=kitty correr portapapeles.sh "0 0"
+es imagen_se_pega_con_ctrl_v 'wtype -M ctrl v|' "$(tail -1 "$TMP/log")"
+es imagen_fila "Imagen · 1920x1080 · 212 KiB · png" "$(head -1 "$TMP/filas.1" | tr '\0' '\n' | head -1)"
+icono=$(head -1 "$TMP/filas.1" | tr '\0\037' '\n\n' | tail -1)
+es imagen_miniatura "PNG 700" "$(cat "$icono" 2>/dev/null) $(stat -c %a "$mini")"
+es texto_sin_escapar_de_mas 'a <b>' "$(sed -n 2p "$TMP/filas.1" | tr '\0' '\n' | head -1)"
+es cache_limpia 1 "$(ls "$mini" | wc -l)"
+correr portapapeles.sh "1"
+es miniatura_en_cache "" "$(cat "$TMP/log")"
+
 # --- sesión --- (orden: Bloquear, Suspender, Salir, Reiniciar, Apagar; confirmar: Cancelar, acción)
 correr sesion.sh "0 0"; es sesion_bloquear 'loginctl lock-session' "$(cat "$TMP/log")"
 correr sesion.sh "0 1"; es sesion_suspender 'systemctl suspend' "$(cat "$TMP/log")"

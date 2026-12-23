@@ -54,7 +54,7 @@ modo. En todos, Escape cierra y Enter sin resultados no hace nada.
 | `calc` | calcula; Enter otra vez copia el resultado |
 | `emoji` | lo copia y lo escribe (busca en español, con o sin tildes) |
 | `bitwarden` | copia la contraseña |
-| `portapapeles` | pega la entrada; Alt+D la borra |
+| `portapapeles` | pega la entrada, sea texto o imagen, con vista previa; Alt+D la borra |
 | `sesion` | bloquear, suspender, salir, reiniciar o apagar; los tres últimos piden confirmación |
 | `captura` (Print) | una tecla por opción: `a` área, `v` ventana, `p` esta pantalla, `e` todo el escritorio, `r` repetir la última área |
 | `notificaciones` | historial (solo con mako, en el lab) |
@@ -63,8 +63,9 @@ Las capturas se copian y se guardan en `Imágenes/Capturas de pantalla`. Al eleg
 un área, un clic sin arrastrar toma la ventana de debajo.
 
 Necesitan además `python-gobject`, `libqalculate`, `cliphist`, `wtype`,
-`grim`, `slurp` e `hyprpicker`. Los
-nombres de los emoji vienen de Unicode CLDR (`comun/rofi/emoji.LICENSE`).
+`grim`, `slurp` e `hyprpicker`. Los iconos de
+las apps son [Tela](https://github.com/vinceliuice/Tela-icon-theme) (`Tela-dark`).
+Los nombres de los emoji vienen de Unicode CLDR (`comun/rofi/emoji.LICENSE`).
 
 ## Bitwarden (Super+B)
 
