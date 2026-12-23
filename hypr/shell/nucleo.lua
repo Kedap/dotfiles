@@ -195,6 +195,9 @@ local function reglas()
 end
 
 return function(perfil)
+    -- GDM puede iniciar la sesión sin el directorio de pipx (rofi-rbw).
+    local bin, path = os.getenv("HOME") .. "/.local/bin", os.getenv("PATH") or "/usr/local/bin:/usr/bin"
+    if not (":" .. path .. ":"):find(":" .. bin .. ":", 1, true) then hl.env("PATH", path .. ":" .. bin) end
     hl.env("HYPR_PERFIL", perfil)
     hl.env("DOTFILES", DOTFILES) -- las órdenes de la barra lo usan
     hl.env("HYPR_ESQUEMA", CACHE .. "/esquema.json") -- colores de rofi (comun/rofi/comun.sh)

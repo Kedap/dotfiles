@@ -47,7 +47,9 @@ bloquear() { : >"$TMP/log"; XDG_RUNTIME_DIR="$TMP" HOME="$TMP/$1" PATH="$TMP/bin
 es bloquea_con_su_config "hyprlock --config $CACHE/hyprlock.conf" "$(bloquear home 2>&1)"
 es forma_de_los_puntos 1 "$(wc -m <"$TMP/forma" | awk '{print $1 - 1}')"
 es formas_sin_repetir 0 "$(for _ in {1..25}; do bloquear home >/dev/null; cat "$TMP/forma"; done | uniq -d | wc -l)"
-es bloquea_sin_colores "hyprlock --config /usr/share/hypr/hyprlock.conf" "$(bloquear vacio 2>&1)"
+ejemplo=/usr/share/hypr/hyprlock.conf
+[ -s "$ejemplo" ] || ejemplo=/usr/share/doc/hyprlock/example.conf
+es bloquea_sin_colores "hyprlock --config $ejemplo" "$(bloquear vacio 2>&1)"
 es no_bloquea_dos_veces "" "$(YA=1 bloquear home 2>&1)"
 
 # --- en el lab bloquea Quickshell y hyprlock es la red de seguridad ---

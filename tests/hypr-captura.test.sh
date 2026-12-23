@@ -102,7 +102,7 @@ es sin_grabar - "$(grabando)"
 sin_borrar detener; es detener_sin_grabar "0 0" "$rc $(grep -c aviso "$TMP/log")"
 AREA='5,-6 70x80' correr grabar-area
 es graba_area "1 grabando" "$(grep -c -- '^gsr -w region -region 70x80+5+-6 ' "$TMP/log") $(grabando)"
-es sin_sonido_salvo_que_lo_pidas 0 "$(grep -c -- ' -a ' "$TMP/log")"
+es sin_sonido_salvo_que_lo_pidas 0 "$(grep -c '^gsr .* -a ' "$TMP/log")"
 es avisa_a_la_barra 1 "$(grep -c 'pkill -RTMIN+10 -x waybar' "$TMP/log")"
 sin_borrar grabar; es no_graba_dos_a_la_vez "0 0 grabando" "$rc $(grep -c ^gsr "$TMP/log") $(grabando)"
 sin_borrar detener

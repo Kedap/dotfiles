@@ -16,7 +16,10 @@ if [ -n "${HYPR_PERFIL:-}" ] && command -v "$qs" >/dev/null; then
 fi
 
 conf="$HOME/.cache/hypr-shell/hyprlock.conf"
-[ -s "$conf" ] || conf=/usr/share/hypr/hyprlock.conf
+if [ ! -s "$conf" ]; then
+  conf=/usr/share/hypr/hyprlock.conf
+  [ -s "$conf" ] || conf=/usr/share/doc/hyprlock/example.conf # Fedora
+fi
 # hyprlock repite una sola forma en todos los puntos: que cambie en cada bloqueo
 formas=(󰝬 󰝧 󰫢 󰉊 󰠖 󰋑 󱓻)
 turno="${XDG_RUNTIME_DIR:-/tmp}/hypr-bloqueo-forma"

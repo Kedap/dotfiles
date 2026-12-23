@@ -76,7 +76,10 @@ end
 local pruebas = {}
 
 function pruebas.lite_ligera()
+    entorno.PATH = "/usr/bin"
     cargar("lite")
+    assert(r.env.PATH == "/usr/bin:" .. tmp .. "/.local/bin")
+    entorno.PATH = nil
     assert(r.env.HYPR_PERFIL == "lite", "perfil: " .. tostring(r.env.HYPR_PERFIL))
     assert(not r.decoracion.blur.enabled and not r.decoracion.shadow.enabled, "la lite no lleva blur ni sombras")
     for hoja, a in pairs(r.animaciones) do assert(a.speed <= 2, hoja .. " tarda " .. a.speed) end

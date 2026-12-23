@@ -6,6 +6,7 @@ SHELL_DIR=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
 cache="$HOME/.cache/hypr-shell"
 fondos="$HOME/Wallpapers"
 export DOTFILES="${DOTFILES:-$(cd "$SHELL_DIR/../.." && pwd)}"
+[ -d "$fondos" ] || fondos="$DOTFILES/wallpapers"
 
 lanzar() { # PROGRAMA ARGS...
   if command -v "$1" >/dev/null; then

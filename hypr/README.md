@@ -6,7 +6,7 @@ Diseño: `docs/superpowers/specs/2026-12-22-hyprland-tres-perfiles-design.md`.
 | --- | --- | --- |
 | caelestia | CachyOS (laptop y escritorio) | caelestia tal cual, extendido solo por sus archivos de usuario |
 | lab | sesión SDDM aparte en CachyOS | espacio libre para explorar |
-| lite | Fedora (laptop y PC del trabajo) | el código del lab sin blur, sin isla y con animaciones cortas: unos 28 MB entre barra, avisos y fondo |
+| lite | sesión aparte en GDM, Fedora (laptop y PC del trabajo) | el código del lab sin blur, sin isla y con animaciones cortas |
 
 - `comun/`: lo compartido por los tres perfiles (tabla de atajos `atajos.lua`, `teclado.lua`, rofi, wallpaper).
 - `shell/`: el escritorio del lab y la lite (Hyprland, barra, notificaciones, bloqueo, colores).
@@ -68,8 +68,7 @@ un área, un clic sin arrastrar toma la ventana de debajo.
 
 Las grabaciones van a `Vídeos/Grabaciones` y, al terminar, el archivo queda copiado para
 pegarlo en un chat. Se terminan con Print y `g`, o con un clic en el punto rojo de la barra
-(lab y lite). Necesitan `gpu-screen-recorder`; sin él, el menú no las ofrece. En Fedora no lo
-pone `instalar.sh`: falta elegir de dónde sacarlo.
+(lab y lite). Necesitan `gpu-screen-recorder`. Sin él, el menú no las ofrece.
 
 Necesitan además `python-gobject`, `libqalculate`, `cliphist`, `wtype`,
 `grim`, `slurp` e `hyprpicker`. Los iconos de
@@ -147,19 +146,25 @@ cd ~/Documentos/repos/dotfiles
 hypr/shell/instalar.sh lite   # o lab
 ```
 
-Instala los paquetes, las letras (Google Sans Flex y CaskaydiaCove Nerd Font) y la
-entrada «Hyprland (lite)». Para quitarla:
+El instalador añade los paquetes y las fuentes Google Sans Flex y CaskaydiaCove Nerd Font.
+Verifica la configuración Lua antes de registrar la sesión. En GDM, cierra sesión,
+selecciona tu usuario y abre el engrane para elegir **Hyprland (lite)**. La opción
+**Hyprland** sigue usando tu configuración habitual. Conserva el repositorio en
+su ruta porque la entrada carga `hypr/shell/lite.lua` directamente.
+
+Para quitar solo la entrada lite, ejecuta
 `sudo rm /usr/local/share/wayland-sessions/hyprland-lite.desktop`.
 
-- **Fedora 44 y 45:** Hyprland y matugen salen del COPR `lionheartp/Hyprland`, que
-  mantiene un particular. ML4W usa `.conf` y Hyprland 0.57 ya no los lee: al
-  actualizarlo, la sesión de ML4W puede dejar de abrir. Guarda antes una copia de
-  `~/.config/hypr`; para volver, `sudo dnf history undo last`.
+- **Fedora 44 y 45** usa el COPR `lionheartp/Hyprland`, mantenido por un particular.
+  El instalador pide también `gpu-screen-recorder` y `tela-icon-theme` si están en
+  los repositorios habilitados. Si aún usas ML4W con archivos `.conf`, revisa la
+  compatibilidad con Lua antes de actualizar el compositor que comparten las sesiones.
 - **Isla y letras animadas del bloqueo:** necesitan `quickshell` (está en ese COPR) y
   `qt6-m3shapes` (solo en AUR; sin él bloquea hyprlock).
 - **Bitwarden:** `rbw config set email …` y `rbw config set base_url …`, y después
   `rbw login`. Esos datos no van en el repo.
-- **Fondos:** `~/Wallpapers/diurno` y `~/Wallpapers/nocturno`.
+- **Fondos** en `~/Wallpapers/diurno` y `~/Wallpapers/nocturno`. Si falta
+  `~/Wallpapers`, se usan las carpetas de `wallpapers/` del repositorio.
 
 ### Teclado de la laptop
 

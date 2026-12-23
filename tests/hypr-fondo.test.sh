@@ -95,9 +95,14 @@ con "$ROOT/hypr/shell/bin/fondo.sh" '#33aa55' >/dev/null 2>&1; es foto_rota_no_e
 rm "$TMP/home/.face"
 
 # --- arranque ---
+printf '#!/bin/bash\necho "$2" >>"$TMP/fondos"\n' >"$TMP/bin/fish"
+chmod +x "$TMP/bin/fish"
 : >"$TMP/log"; con "$ROOT/hypr/shell/bin/arranque.sh" >/dev/null 2>&1; rc=$?; sleep .5
+es fondos_del_repo "$ROOT/wallpapers" "$(cat "$TMP/fondos")"
+mkdir "$TMP/home/Wallpapers"
 es arranque "0 waybar mako hypridle gammastep mpris-proxy wl-paste gnome-keyring-daemon" "$rc $(for p in waybar mako hypridle gammastep mpris-proxy wl-paste gnome-keyring-daemon; do grep -q "^$p " "$TMP/log" && printf '%s ' $p; done | sed 's/ $//')"
 : >"$TMP/log"; HYPR_SIN_SERVICIOS=1 con "$ROOT/hypr/shell/bin/arranque.sh" >/dev/null 2>&1; sleep .5
+es fondos_del_usuario "$TMP/home/Wallpapers" "$(tail -1 "$TMP/fondos")"
 es sin_servicios "2 0" "$(grep -c -e '^waybar ' -e '^mako ' "$TMP/log") $(grep -c -e '^hypridle' -e '^wl-paste' -e '^gnome-keyring' -e '^gammastep' "$TMP/log")"
 arrancado() { : >"$TMP/log"; HYPR_PERFIL=$1 HYPR_SIN_SERVICIOS=1 con "$ROOT/hypr/shell/bin/arranque.sh" >/dev/null 2>&1; sleep .5; sed -nE 's|^(mako) .*|\1|p; s|^(quickshell) -p .*/(isla)\.qml$|\2|p; s|^waybar -c .*/(config[^ ]*) .*|\1|p' "$TMP/log" | sort | xargs; }
 es lab_con_isla "config-isla.jsonc isla" "$(arrancado lab)"
