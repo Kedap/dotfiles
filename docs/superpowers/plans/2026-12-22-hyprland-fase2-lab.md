@@ -215,7 +215,7 @@ seguir; Super+Alt+N mandar; Ctrl+Super+N ir al grupo; Ctrl+Super+Alt+N mandar al
 - [ ] **Step 1: Pedir al usuario** que corra:
 
 ```sh
-sudo pacman -S --needed waybar mako matugen swaybg hyprlock hypridle thunderbird thunderbird-i18n-es-mx
+sudo pacman -S --needed waybar mako matugen swaybg hyprlock hypridle thunderbird thunderbird-i18n-es-es
 ```
 
 - [ ] **Step 2: Comprobar.** Run: `pacman -Q waybar mako matugen swaybg hyprlock hypridle` — Expected: seis versiones (y Thunderbird, que hoy no está instalado). Instalar mako no cambia caelestia: solo se activa si nadie atiende las notificaciones.

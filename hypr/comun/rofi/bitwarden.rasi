@@ -7,4 +7,4 @@
     seleccion: @tertiary-container;
     sobre-seleccion: @surface;
 }
-textbox-bitwarden { background-color: @acento; text-color: @sobre-acento; }
+button-bitwarden { background-color: @acento; text-color: @sobre-acento; }

@@ -20,17 +20,15 @@ case "${1:-}" in
   --nombre-sesion) nombre_sesion "$2"; exit ;;
 esac
 
-esquema="$HOME/.local/state/caelestia/scheme.json"
-colores="$HOME/.cache/hypr-rofi/colores.rasi"
-if [ "$esquema" -nt "$colores" ]; then "$AQUI/colores.sh" "$esquema" "$colores" || [ -e "$colores" ]; fi # si falla, sirven los anteriores
+source "$AQUI/comun.sh"
+preparar_colores
 
 mapfile -t repos < <(listar "$REPOS")
 i=$(for r in "${repos[@]}"; do
   rama=$(git -C "$REPOS/$r" symbolic-ref --short -q HEAD 2>/dev/null || echo "sin rama")
   printf '%s\n%s\0' "$r" "$rama" |
     sed -z 's/&/\&amp;/g; s/</\&lt;/g; s/\(.*\)\n\(.*\)/<b>\1<\/b>\n<small>\2<\/small>/'
-done | rofi -dmenu -i -p Proyectos -sep '\0' -eh 2 -markup-rows -no-custom \
-  -format i -theme "$AQUI/proyectos.rasi") || exit 0
+done | elegir proyectos -p Proyectos -sep '\0' -eh 2 -markup-rows) || exit $?
 
 r=${repos[$i]}
 exec kitty -e tmux new-session -A -s "$(nombre_sesion "$r")" -c "$REPOS/$r"

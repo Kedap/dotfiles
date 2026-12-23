@@ -43,9 +43,17 @@ cmp "$TMP/esperado" "$TMP/filas" && ok filas_dos_lineas || fail filas_dos_lineas
 # el código de salida indica qué atajo se pulsó: no se puede perder
 [ $rc = 12 ] && ok filas_conserva_codigo || fail "filas_conserva_codigo (rc=$rc)"
 
-# sin -no-custom, buscar algo inexistente y dar Enter devuelve -1, que rofi-rbw
-# toma como la última entrada: escribiría la contraseña de otra cuenta
-grep -qxF -- -no-custom "$TMP/args" && ok sin_coincidencia_no_elige || fail sin_coincidencia_no_elige
+# Sin resultados, rofi devuelve -1, que rofi-rbw toma como la última entrada:
+# usaría la contraseña de otra cuenta. El riel (20-25) también debe cancelar.
+filtro() { # código salida → "código [salida]" que ve rofi-rbw
+  printf '#!/bin/sh\ncat >/dev/null\n[ -n "%s" ] && echo "%s"\nexit %s\n' "$2" "$2" "$1" >"$TMP/bin/rofi-real"
+  local s; s=$(echo '<b>x</b>' | RIEL="$TMP/riel" ROFI_REAL="$TMP/bin/rofi-real" "$ROOT/hypr/comun/rofi/filas/rofi" -dmenu); echo "$? [$s]"
+}
+bien=1
+for c in 0 10 11 12 13 14; do [ "$(filtro $c -1)" = "1 []" ] || { bien=0; echo "      código $c: $(filtro $c -1)"; }; done
+[ $bien = 1 ] && ok sin_resultado_no_elige || fail sin_resultado_no_elige
+[ "$(filtro 13 3) $(filtro 0 0)" = "13 [3] 0 [0]" ] && ok atajos_de_rbw_intactos || fail atajos_de_rbw_intactos
+[ "$(filtro 24 3) $(cat "$TMP/riel" 2>/dev/null)" = "1 [] 24" ] && ok riel_cancela_rbw || fail riel_cancela_rbw
 
 # un esquema roto no deja Super+B muerto si ya hay colores
 echo '{}' >"$TMP/home/.local/state/caelestia/scheme.json"

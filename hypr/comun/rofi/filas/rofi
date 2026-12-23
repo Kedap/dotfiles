@@ -2,13 +2,22 @@
 # rofi-rbw llama a este "rofi" (bitwarden.sh lo pone primero en PATH).
 # Escapa los nombres, que rofi-rbw manda sin escapar (un "&" rompe la fila),
 # y convierte "<b>nombre</b>  usuario  carpeta" en una fila de dos líneas.
-# -no-custom: sin él, Enter sin coincidencias devuelve -1 y rofi-rbw escribe la
-# contraseña de la última entrada.
 # El orden y el número de filas no cambian: rofi-rbw usa el índice.
-sed -E 's/&/\&amp;/g; s/</\&lt;/g
+source "$(dirname "$(readlink -f "$0")")/../comun.sh"
+
+i=$(sed -E 's/&/\&amp;/g; s/</\&lt;/g
   s|^&lt;b>(.*)&lt;/b> *|<b>\1</b>\x01|
   s/ +$//
   :a; s/(\x01.*[^ ])  +/\1 · /; ta
   s|\x01(.*)|\x01<small>\1</small>|' |
   tr '\n\001' '\0\n' |
-  "${ROFI_REAL:-/usr/bin/rofi}" "$@" -no-custom -sep '\0' -eh 2
+  "${ROFI_REAL:-/usr/bin/rofi}" "$@" -sep '\0' -eh 2)
+rc=$?
+
+# Clic en el riel: rofi-rbw no conoce esos códigos. Para él es cancelar, y
+# bitwarden.sh lee el modo elegido en $RIEL.
+if [ $rc -ge 20 ]; then
+  if [ -n "${RIEL:-}" ]; then echo $rc >"$RIEL"; fi
+  exit 1
+fi
+salida_de_rofi $rc "$i"
