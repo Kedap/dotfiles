@@ -71,6 +71,10 @@ fish_add_path /home/kedap/go/bin
 # Starshiop
 starship init fish | source
 
+# Fish puede traer cd integrado en el binario en vez de un archivo.
+if not test -r "$__fish_data_dir/functions/cd.fish"; and not functions -q __zoxide_cd_internal
+    functions --copy cd __zoxide_cd_internal
+end
 zoxide init fish | source
 
 # pnpm
