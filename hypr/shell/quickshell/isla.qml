@@ -34,6 +34,67 @@ ShellRoot {
         if (abierto === "controles") lector.running = true;
     }
 
+    // --- avance de la canción ---
+    // SimpMusic no dice en Linux cuánto dura ni por dónde va: la duración llega con la
+    // letra y el avance se cuenta aquí. ponytail: si adelantas dentro de SimpMusic no hay
+    // forma de saberlo; se ajusta tocando el verso que suena.
+    readonly property bool ciega: !!reproductor && !(reproductor.lengthSupported && reproductor.length > 0)
+    readonly property bool contando: ciega && reproductor.isPlaying
+    readonly property real dura: !reproductor ? 0 : ciega ? duraLetra : reproductor.length
+    property real duraLetra: 0
+    property string cuentaDe: ""   // canción que se está contando
+    property real contado: 0       // segundos hasta "desde"
+    property real desde: 0
+    property real segundo: 0
+    function medir(): void {
+        segundo = !reproductor ? 0 : ciega ? contado + (contando ? (Date.now() - desde) / 1000 : 0) : reproductor.position;
+    }
+    function contarDesde(s: real): void { contado = s; desde = Date.now(); medir(); }
+    onContandoChanged: { if (contando) desde = Date.now(); else contado += (Date.now() - desde) / 1000; medir(); }
+    // Los datos cambian por partes: se mira cuando ya llegaron todos
+    function otraCancion(): void {
+        if (ciega && cancion !== cuentaDe) { cuentaDe = cancion; contarDesde(0); }
+    }
+
+    // --- letra de la canción ---
+    // Solo se pide con el panel abierto: el título y el artista van a lrclib.net
+    property var letra: []         // [{ t: segundos o -1, texto }]
+    property string letraDe: ""    // de qué canción es "letra"
+    readonly property bool buscandoLetra: letrero.running || esperaLetra.running
+    readonly property string cancion: reproductor ? [reproductor.trackTitle, reproductor.trackArtist, reproductor.trackAlbum].join("\n") : ""
+    readonly property bool quiereLetra: abierto === "media" && cancion !== "" && cancion !== letraDe
+    onQuiereLetraChanged: if (quiereLetra) esperaLetra.restart()
+    onCancionChanged: { letra = []; letraDe = ""; duraLetra = 0; Qt.callLater(otraCancion); if (quiereLetra) esperaLetra.restart(); }
+    // Al cambiar de canción los datos llegan por partes, y puedes estar pasando varias
+    Timer {
+        id: esperaLetra
+        interval: 600
+        onTriggered: {
+            if (!estado.quiereLetra) return;
+            if (letrero.running) { restart(); return; }
+            const p = estado.reproductor;
+            letrero.para = estado.cancion;
+            letrero.command = [Quickshell.shellPath("../bin/letras.sh"), p.trackTitle, p.trackArtist, p.trackAlbum, String(estado.ciega ? 0 : Math.round(p.length))];
+            letrero.running = true;
+        }
+    }
+    Process {
+        id: letrero
+        property string para
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (letrero.para !== estado.cancion) return; // ya suena otra
+                const lineas = text.split("\n").filter(l => l.includes("\t"));
+                if (lineas[0]?.startsWith("=")) estado.duraLetra = Number(lineas.shift().slice(2));
+                estado.letra = lineas.map(l => {
+                    const i = l.indexOf("\t"), t = l.slice(0, i);
+                    return { t: t === "-" ? -1 : Number(t), texto: l.slice(i + 1) };
+                });
+                estado.letraDe = estado.cancion;
+            }
+        }
+    }
+
     // --- volumen y brillo ---
     readonly property var salida: Pipewire.defaultAudioSink
     readonly property var audio: salida?.audio ?? null

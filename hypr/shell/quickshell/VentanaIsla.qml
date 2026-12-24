@@ -14,27 +14,32 @@ PanelWindow {
     readonly property bool aqui: screen.name === raiz.enfocada
     readonly property string panel: raiz.pantalla === screen.name ? raiz.abierto : ""
     readonly property string modo: raiz.nivel && aqui && !panel ? "nivel"
-        : raiz.aviso && aqui ? "aviso" : panel || "reloj"
+        : panel || (raiz.aviso && aqui ? "aviso" : "reloj")
+    // Con un panel abierto, el aviso sale en su burbuja debajo: así no te quita los controles
+    readonly property bool aparte: !!raiz.aviso && aqui && !!panel
+    readonly property bool conAviso: modo === "aviso" || aparte
     readonly property bool esPanel: modo === "media" || modo === "historial" || modo === "controles"
     readonly property var cara: ({ reloj: vReloj, aviso: vAviso, media: vMedia, historial: vHistorial, controles: vControles, nivel: vNivel })[modo]
     // Con una sola acción, el clic es esa: así los avisos de los agentes llevan a su terminal
     readonly property var accion: {
-        const a = modo === "aviso" ? raiz.aviso.actions : [];
+        const a = conAviso ? raiz.aviso.actions : [];
         return a.find(x => x.identifier === "default") ?? (a.length === 1 ? a[0] : null);
     }
     readonly property bool agente: accion?.identifier === "go" // home/.local/bin/tmux-agent
-    readonly property bool critica: modo === "aviso" && raiz.aviso.urgency === 2 && !agente // rojo: solo lo grave
+    readonly property bool critica: conAviso && raiz.aviso.urgency === 2 && !agente // rojo: solo lo grave
 
     anchors.top: true
     implicitWidth: 520
-    implicitHeight: 500
+    implicitHeight: 660 // el panel más alto y una burbuja
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.namespace: "isla"
     // Sobre una app a pantalla completa solo se ven las notificaciones, el volumen y el brillo
-    WlrLayershell.layer: modo === "aviso" || modo === "nivel" ? WlrLayer.Overlay : WlrLayer.Top
+    WlrLayershell.layer: conAviso || modo === "nivel" ? WlrLayer.Overlay : WlrLayer.Top
     WlrLayershell.keyboardFocus: esPanel ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-    mask: Region { item: isla }
+    mask: Region { item: isla; Region { item: burbuja } }
+
+    readonly property color colorAviso: critica ? raiz.tema.error : agente ? Qt.tint(raiz.tema.fondo, Qt.alpha(raiz.tema.lila, 0.18)) : raiz.tema.fondo
 
     HyprlandFocusGrab { // un clic fuera cierra el panel
         windows: [ventana]
@@ -43,10 +48,23 @@ PanelWindow {
     }
 
     component Letra: Text {
-        color: ventana.critica ? "#ffffff" : ventana.raiz.tema.texto
+        color: ventana.raiz.tema.texto
         font { family: "Google Sans Flex"; pixelSize: 15; weight: Font.Medium }
         elide: Text.ElideRight
         textFormat: Text.PlainText
+    }
+    component Tiempo: Text { // minutos de la canción
+        color: ventana.raiz.tema.suave
+        font { family: "Google Sans Flex"; pixelSize: 13; weight: Font.Medium; features: { "tnum": 1 } }
+    }
+    component Velo: Rectangle { // desvanece un borde de la letra
+        property bool arriba
+        width: parent.width; height: 30; z: 2
+        rotation: arriba ? 0 : 180
+        gradient: Gradient {
+            GradientStop { position: 0; color: ventana.raiz.tema.fondo }
+            GradientStop { position: 1; color: Qt.alpha(ventana.raiz.tema.fondo, 0) }
+        }
     }
     component Dibujo: Image { // los iconos de la barra
         property string nombre
@@ -170,7 +188,7 @@ PanelWindow {
 
     // Cada cara de la isla: se funde al entrar y al salir mientras la píldora cambia
     component Cara: Item {
-        property bool visibleAhora: ventana.cara === this
+        property bool visibleAhora: ventana.cara === this || (ventana.aparte && this === vAviso)
         anchors.horizontalCenter: parent.horizontalCenter
         width: implicitWidth; height: implicitHeight
         opacity: visibleAhora ? 1 : 0
@@ -182,17 +200,30 @@ PanelWindow {
     }
 
     Rectangle {
+        id: burbuja
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: isla.y + isla.height + 8
+        width: ventana.aparte ? vAviso.implicitWidth : 0
+        height: ventana.aparte ? vAviso.implicitHeight : 0
+        radius: Math.min(height / 2, 28)
+        color: ventana.colorAviso
+        clip: true
+        visible: height > 0
+        Behavior on height { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
+    }
+
+    Rectangle {
         id: isla
         anchors.horizontalCenter: parent.horizontalCenter
         y: 8
         width: ventana.cara.implicitWidth
         height: ventana.cara.implicitHeight
         radius: Math.min(height / 2, 28)
-        color: ventana.critica ? ventana.raiz.tema.error : ventana.agente ? Qt.tint(ventana.raiz.tema.fondo, Qt.alpha(ventana.raiz.tema.lila, 0.18)) : ventana.raiz.tema.fondo
+        color: ventana.aparte ? ventana.raiz.tema.fondo : ventana.colorAviso
         clip: true
         focus: true
         Keys.onEscapePressed: ventana.raiz.abierto = ""
-        Keys.onPressed: e => { if (ventana.modo === "controles") vControles.tecla(e); }
+        Keys.onPressed: e => { if (ventana.modo === "controles") vControles.tecla(e); else if (ventana.modo === "media") vMedia.tecla(e); }
         // Curva "expressive" de Material 3: se pasa un poco y vuelve
         Behavior on width { NumberAnimation { duration: 420; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.38, 1.21, 0.22, 1, 1, 1] } }
         Behavior on height { NumberAnimation { duration: 420; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.38, 1.21, 0.22, 1, 1, 1] } }
@@ -237,6 +268,7 @@ PanelWindow {
         // --- notificación ---
         Cara {
             id: vAviso
+            parent: ventana.aparte ? burbuja : isla
             // Guarda la última para que no se vacíe mientras se desvanece
             property var n: null
             readonly property var nueva: ventana.raiz.aviso
@@ -281,7 +313,7 @@ PanelWindow {
                         font.pixelSize: 14; wrapMode: Text.Wrap; maximumLineCount: 3
                     }
                 }
-                Letra { visible: ventana.raiz.cola.length > 1; text: "+" + (ventana.raiz.cola.length - 1); color: ventana.raiz.tema.suave; font.pixelSize: 13 }
+                Letra { visible: ventana.raiz.cola.length > 1; text: "+" + (ventana.raiz.cola.length - 1); color: ventana.critica ? "#ffffff" : ventana.raiz.tema.suave; font.pixelSize: 13 }
                 Rectangle { // el clic en cualquier parte hace lo mismo: esto dice qué
                     visible: vAviso.agente
                     implicitWidth: 58; implicitHeight: 36; radius: 18
@@ -348,39 +380,136 @@ PanelWindow {
         Cara {
             id: vMedia
             readonly property var p: ventana.raiz.reproductor
+            readonly property bool abierta: ventana.modo === "media"
+            readonly property bool conLetra: ventana.raiz.letra.length > 0
+            readonly property bool ciega: ventana.raiz.ciega // no dice por dónde va
+            readonly property real dura: ventana.raiz.dura
+            readonly property bool movible: dura > 0 && (ciega || (!!p?.canSeek && !!p?.positionSupported))
             onPChanged: if (!p && ventana.raiz.abierto === "media") ventana.raiz.abierto = ""
-            implicitWidth: 440
-            implicitHeight: 156
-            RowLayout {
-                anchors { fill: parent; margins: 18 }
-                spacing: 18
-                ClippingRectangle {
-                    implicitWidth: 120; implicitHeight: 120; radius: 22
-                    color: ventana.raiz.tema.alto
-                    Text { anchors.centerIn: parent; text: "󰝚"; color: ventana.raiz.tema.suave; font { family: "CaskaydiaCove Nerd Font Propo"; pixelSize: 40 } }
-                    Image { anchors.fill: parent; source: vMedia.p?.trackArtUrl ?? ""; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize { width: 240; height: 240 } }
-                }
-                ColumnLayout {
-                    spacing: 2
-                    Letra { Layout.fillWidth: true; text: vMedia.p?.trackTitle ?? ""; font { pixelSize: 17; weight: Font.Bold } }
-                    Letra { Layout.fillWidth: true; text: vMedia.p?.trackArtist ?? ""; color: ventana.raiz.tema.suave }
-                    Rectangle {
-                        Layout.fillWidth: true; Layout.topMargin: 8; Layout.bottomMargin: 10
-                        implicitHeight: 4; radius: 2; color: ventana.raiz.tema.alto
-                        visible: (vMedia.p?.length ?? 0) > 0
-                        Rectangle {
-                            height: parent.height; radius: 2; color: ventana.raiz.tema.acento
-                            width: parent.width * Math.min(1, (vMedia.p?.position ?? 0) / Math.max(1, vMedia.p?.length ?? 1))
+            function ir(s) {
+                if (!movible) return;
+                s = Math.max(0, Math.min(dura - 1, s));
+                if (ciega) ventana.raiz.contarDesde(s); else p.position = s;
+                ventana.raiz.medir();
+            }
+            function minutos(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+            function tecla(e) {
+                if (e.key === Qt.Key_Space) p?.togglePlaying();
+                else if (e.key === Qt.Key_Left) ir(ventana.raiz.segundo - 5);
+                else if (e.key === Qt.Key_Right) ir(ventana.raiz.segundo + 5);
+                else return;
+                e.accepted = true;
+            }
+            implicitWidth: 460
+            implicitHeight: cuerpo.implicitHeight + 36
+            // position no avisa sola: se pregunta solo con el panel abierto
+            onAbiertaChanged: ventana.raiz.medir()
+            FrameAnimation { running: vMedia.abierta && !!vMedia.p?.isPlaying; onTriggered: { vMedia.p.positionChanged(); ventana.raiz.medir(); } }
+
+            ColumnLayout {
+                id: cuerpo
+                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 18 }
+                spacing: 12
+                RowLayout {
+                    spacing: 18
+                    ClippingRectangle {
+                        implicitWidth: 104; implicitHeight: 104; radius: 22
+                        color: ventana.raiz.tema.alto
+                        Text { anchors.centerIn: parent; text: "󰝚"; color: ventana.raiz.tema.suave; font { family: "CaskaydiaCove Nerd Font Propo"; pixelSize: 40 } }
+                        Image { anchors.fill: parent; source: vMedia.p?.trackArtUrl ?? ""; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize { width: 208; height: 208 } }
+                    }
+                    ColumnLayout {
+                        spacing: 2
+                        Letra { Layout.fillWidth: true; text: vMedia.p?.trackTitle ?? ""; font { pixelSize: 17; weight: Font.Bold } }
+                        Letra { Layout.fillWidth: true; text: vMedia.p?.trackArtist ?? ""; color: ventana.raiz.tema.suave }
+                        RowLayout {
+                            Layout.topMargin: 10
+                            spacing: 8
+                            Boton { glifo: "󰒮"; enabled: !!vMedia.p?.canGoPrevious; onPulsado: vMedia.p.previous() }
+                            Boton { glifo: vMedia.p?.isPlaying ? "󰏤" : "󰐊"; principal: true; onPulsado: vMedia.p.togglePlaying() }
+                            Boton { glifo: "󰒭"; enabled: !!vMedia.p?.canGoNext; onPulsado: vMedia.p.next() }
                         }
-                        // position no avisa sola: se pregunta solo con el panel abierto
-                        Timer { running: ventana.modo === "media" && !!vMedia.p?.isPlaying; interval: 1000; repeat: true; onTriggered: vMedia.p.positionChanged() }
                     }
-                    RowLayout {
-                        spacing: 8
-                        Boton { glifo: "󰒮"; enabled: !!vMedia.p?.canGoPrevious; onPulsado: vMedia.p.previous() }
-                        Boton { glifo: vMedia.p?.isPlaying ? "󰏤" : "󰐊"; principal: true; onPulsado: vMedia.p.togglePlaying() }
-                        Boton { glifo: "󰒭"; enabled: !!vMedia.p?.canGoNext; onPulsado: vMedia.p.next() }
+                }
+                RowLayout {
+                    spacing: 10
+                    Tiempo { text: (vMedia.ciega ? "~" : "") + vMedia.minutos(vMedia.dura > 0 ? progreso.visto * vMedia.dura : ventana.raiz.segundo); Layout.preferredWidth: 42 }
+                    Onda {
+                        id: progreso
+                        Layout.fillWidth: true
+                        valor: vMedia.dura > 0 ? Math.max(0, Math.min(1, ventana.raiz.segundo / vMedia.dura)) : 1
+                        viva: !!vMedia.p?.isPlaying
+                        movible: vMedia.movible
+                        tono: ventana.raiz.tema.acento
+                        onBuscado: v => vMedia.ir(v * vMedia.dura)
                     }
+                    Tiempo { text: vMedia.dura > 0 ? vMedia.minutos(vMedia.dura) : "–:––"; Layout.preferredWidth: 34; horizontalAlignment: Text.AlignRight }
+                }
+                RowLayout {
+                    visible: !vMedia.conLetra
+                    Layout.alignment: Qt.AlignHCenter
+                    spacing: 8
+                    Dibujo { nombre: "fantasma-dormido"; sourceSize { width: 20; height: 20 } }
+                    Letra { text: ventana.raiz.buscandoLetra ? "Buscando la letra…" : "Sin letra para esta canción"; color: ventana.raiz.tema.suave; font.pixelSize: 13 }
+                }
+                Letra {
+                    visible: vMedia.ciega && versos.sincronizada
+                    Layout.fillWidth: true
+                    text: "¿Va corrida? Toca el verso que suena"
+                    horizontalAlignment: Text.AlignHCenter
+                    color: ventana.raiz.tema.suave; font.pixelSize: 12
+                }
+                ListView {
+                    id: versos
+                    visible: vMedia.conLetra
+                    Layout.fillWidth: true
+                    implicitHeight: 156
+                    topMargin: 30; bottomMargin: 30 // fuera de los velos
+                    clip: true
+                    spacing: 10
+                    readonly property bool sincronizada: vMedia.conLetra && ventana.raiz.letra[0].t >= 0
+                    // Un poco antes, para alcanzar a leerla
+                    readonly property int suena: {
+                        if (!sincronizada) return -1;
+                        const s = ventana.raiz.segundo + 0.25, l = ventana.raiz.letra;
+                        let i = -1;
+                        while (i + 1 < l.length && l[i + 1].t <= s) i++;
+                        return i;
+                    }
+                    model: vMedia.visible ? ventana.raiz.letra : []
+                    currentIndex: suena
+                    preferredHighlightBegin: height / 2 - 14; preferredHighlightEnd: height / 2 + 14
+                    highlightRangeMode: sincronizada ? ListView.ApplyRange : ListView.NoHighlightRange
+                    highlightMoveDuration: 380; highlightMoveVelocity: -1
+                    // Al cambiar la lista, ListView vuelve al primero: se lleva al que suena
+                    function acomodar() {
+                        forceLayout();
+                        currentIndex = Qt.binding(() => suena);
+                        if (suena < 0) positionViewAtBeginning(); else positionViewAtIndex(suena, ListView.Center);
+                    }
+                    onModelChanged: Qt.callLater(acomodar)
+                    onHeightChanged: Qt.callLater(acomodar) // al llegar la letra aún mide 0
+                    delegate: Letra {
+                        id: verso
+                        required property int index
+                        required property var modelData
+                        readonly property bool ahora: index === versos.suena
+                        width: vMedia.implicitWidth - 36 // la lista mide 0 hasta que se muestra
+                        text: modelData.texto || "•  •  •" // un trozo sin voz
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.Wrap
+                        font { pixelSize: 17; weight: Font.Bold }
+                        color: ahora ? ventana.raiz.tema.acento : ventana.raiz.tema.texto
+                        opacity: ahora || !versos.sincronizada ? 1 : index < versos.suena ? 0.3 : 0.5
+                        scale: ahora ? 1 : 0.88
+                        Behavior on scale { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
+                        Behavior on opacity { NumberAnimation { duration: 320 } }
+                        Behavior on color { ColorAnimation { duration: 320 } }
+                        TapHandler { enabled: versos.sincronizada && vMedia.movible; onTapped: vMedia.ir(verso.modelData.t) }
+                    }
+                    // Se desvanece arriba y abajo
+                    Velo { parent: versos; arriba: true }
+                    Velo { parent: versos; anchors.bottom: parent.bottom }
                 }
             }
         }
