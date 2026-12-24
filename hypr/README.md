@@ -56,7 +56,7 @@ anterior. En todos, Escape cierra. Enter sin resultados no hace nada, salvo en `
 | Modo | Enter o clic |
 | --- | --- |
 | `apps` | abre la app; las que más usas salen primero |
-| `proyectos` | abre el repo en su sesión de tmux |
+| `proyectos` | abre el repo en su sesión de tmux; si es nueva, con tres paneles (grande, abajo y columna derecha) |
 | `calc` | calcula; Enter otra vez copia el resultado |
 | `emoji` | lo copia y lo escribe (busca en español, con o sin tildes); flechas o Ctrl+d/r/t/n para moverse |
 | `bitwarden` | copia la contraseña |

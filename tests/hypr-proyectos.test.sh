@@ -25,11 +25,16 @@ mkdir -p "$R/b_c/.git"; es sesion_sin_choques "b_c b_c_" "$(HOME="$TMP/home" "$P
 mkdir -p "$TMP/bin"
 printf '#!/bin/sh\ncat >/dev/null\n[ -n "$ELEGIR" ] || exit 1\necho "$ELEGIR"\n' >"$TMP/bin/rofi"
 printf '#!/bin/sh\nprintf "%%s|" "$@" >"$TMP/kitty.log"\n' >"$TMP/bin/kitty"
+printf '#!/bin/sh\n[ "$*" = "has-session -t =$SESION" ]\n' >"$TMP/bin/tmux"
 chmod +x "$TMP/bin/"*
 correr() { rm -f "$TMP/kitty.log"; HOME="$TMP/home" XDG_CACHE_HOME= XDG_STATE_HOME= PATH="$TMP/bin:$PATH" ELEGIR=$1 "$PROYECTOS"; }
 
 correr 1
-es abre_el_elegido "-e|tmux|new-session|-A|-s|b_c|-c|$R/b.c|" "$(cat "$TMP/kitty.log" 2>/dev/null)"
+# Sesión nueva: grande a la izquierda (con el cursor), otro debajo y una columna a la derecha
+nueva="-e|tmux|new-session|-A|-s|b_c|-c|$R/b.c|"
+es abre_el_elegido_dividido "$nueva;|split-window|-h|-l|31%|-c|$R/b.c|;|split-window|-v|-l|28%|-t|{left}|-c|$R/b.c|;|select-pane|-t|{top-left}|" "$(cat "$TMP/kitty.log" 2>/dev/null)"
+SESION=b_c correr 1
+es retoma_sin_dividir "$nueva" "$(cat "$TMP/kitty.log" 2>/dev/null)"
 correr ""
 es cancelar_no_abre_nada "" "$(cat "$TMP/kitty.log" 2>/dev/null)"
 

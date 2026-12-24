@@ -35,4 +35,13 @@ i=$(for r in "${repos[@]}"; do
 done | elegir proyectos -p Proyectos -sep '\0' -eh 2 -markup-rows) || exit $?
 
 r=${repos[$i]}
-exec kitty -e tmux new-session -A -s "$(nombre_sesion "$r")" -c "$REPOS/$r"
+dir="$REPOS/$r"
+sesion=$(nombre_sesion "$r")
+# Una sesión nueva empieza con tres paneles: el grande, uno debajo y una columna a la derecha.
+# Los divide el mismo tmux que abre kitty, ya con el tamaño de la ventana.
+dividir=()
+tmux has-session -t "=$sesion" 2>/dev/null ||
+  dividir=(';' split-window -h -l 31% -c "$dir"
+    ';' split-window -v -l 28% -t '{left}' -c "$dir"
+    ';' select-pane -t '{top-left}')
+exec kitty -e tmux new-session -A -s "$sesion" -c "$dir" "${dividir[@]}"
