@@ -262,7 +262,7 @@ function pruebas.alternar_lanza_una_vez()
     alternar = require("especiales").alternar
     r.exec, r.ventanas, r.special = {}, {}, nil
     alternar("musica")
-    assert(#r.exec == 1 and r.exec[1] == "simpmusic", table.concat(r.exec, ", "))
+    assert(#r.exec == 1 and r.exec[1] == "pear-desktop", table.concat(r.exec, ", "))
     r.exec, r.special = {}, { name = "special:musica" }
     alternar("musica")
     assert(#r.exec == 0, "al ocultar el special no se abre nada")

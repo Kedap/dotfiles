@@ -9,7 +9,7 @@ M.apps = {
         { clase = "whatsapp", comando = DOTFILES .. "/hypr/shell/bin/whatsapp.sh" },
     },
     musica = {
-        { clase = "simpmusic", comando = "simpmusic" },
+        { clase = "youtube[ -]music", comando = "pear-desktop" },
     },
     sysmon = {
         { clase = "btop", comando = "kitty --class btop btop" },

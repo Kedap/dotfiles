@@ -1,8 +1,7 @@
-// El avance de una canción: lo que ya sonó ondula, como en Material 3, y Pac-Man va
-// montado en la punta comiéndose lo que falta. En pausa la onda se aplana.
+// El avance de una canción: lo que ya sonó ondula, como en Material 3, con una baya en
+// la punta. En pausa la onda se aplana.
 import QtQuick
 import QtQuick.Shapes
-import Quickshell
 
 Item {
     id: onda
@@ -10,6 +9,7 @@ Item {
     property bool viva: false
     property bool movible: false
     property color tono
+    property color resto
     signal buscado(real v)      // al soltar, no mientras se arrastra
 
     readonly property real visto: zona.pressed ? zona.destino : valor
@@ -39,43 +39,32 @@ Item {
             }
         }
     }
-    Repeater {
-        model: 14
-        Rectangle {
-            required property int index
-            readonly property bool ultima: index === 13
-            x: cabeza.width / 2 + onda.recorrido * (index + 1) / 14 - width / 2
-            anchors.verticalCenter: parent.verticalCenter
-            width: ultima ? 8 : 4; height: width; radius: width / 2
-            color: "#fff0cc" // el de iconos/bolita.svg
-            visible: x > cabeza.x + cabeza.width - 6
-        }
+    Rectangle { // lo que falta
+        x: cabeza.x + cabeza.width + 5
+        anchors.verticalCenter: parent.verticalCenter
+        width: Math.max(0, onda.width - x); height: 4; radius: 2
+        color: onda.resto
     }
-    Item {
+    Rectangle { // la baya
         id: cabeza
-        width: 24; height: 24
+        width: 14; height: 14; radius: 7
         x: onda.recorrido * onda.visto
         y: (parent.height - height) / 2 + onda.alto * Math.sin(2 * Math.PI * (x + width / 2 - (onda.fase - 1) * onda.ciclo) / onda.ciclo)
-        readonly property bool cerrada: onda.viva && Math.floor(onda.fase * 6) % 2 !== 0
-        component Pac: Image {
-            property string nombre
-            anchors.fill: parent
-            source: "file://" + Quickshell.env("HOME") + "/.cache/hypr-shell/iconos/" + nombre + ".svg"
-            sourceSize { width: 48; height: 48 }
-        }
-        Pac { nombre: "pacman"; visible: !parent.cerrada }
-        Pac { nombre: "pacman-cerrado"; visible: parent.cerrada }
+        color: "#fff0cc" // el de iconos/bolita.svg
+        scale: zona.pressed ? 1.3 : zona.containsMouse && onda.movible ? 1.15 : 1
+        Behavior on scale { NumberAnimation { duration: 120 } }
     }
     MouseArea {
         id: zona
         property real destino: 0
         anchors.fill: parent
         enabled: onda.movible
+        hoverEnabled: true
         cursorShape: onda.movible ? Qt.PointingHandCursor : Qt.ArrowCursor
         preventStealing: true
         function llevar(x) { destino = Math.max(0, Math.min(1, (x - cabeza.width / 2) / onda.recorrido)); }
         onPressed: e => llevar(e.x)
-        onPositionChanged: e => llevar(e.x)
+        onPositionChanged: e => { if (pressed) llevar(e.x); }
         onReleased: onda.buscado(destino)
     }
 }

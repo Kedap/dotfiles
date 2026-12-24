@@ -141,7 +141,9 @@ Gtk.CssProvider().load_from_path(sys.argv[1])
 PY
 )"
 
-# Si comparten capa, la que arranca después tapa a la otra: el reloj sale cortado y no recibe clics
-es barra_debajo_de_la_isla '  "layer": "bottom",' "$(grep -oE '^  "layer": "[a-z]+",' "$ROOT/hypr/shell/waybar/config-isla.jsonc")"
+# Si comparten capa, la que arranca después tapa a la otra: el reloj sale cortado y no recibe clics.
+# La barra no puede bajar a "bottom": los menús de la bandeja se abrirían detrás de las ventanas.
+es menus_sobre_las_ventanas '  "layer": "top", 0' "$(grep -oE '^  "layer": "[a-z]+",' "$ROOT/hypr/shell/waybar/config.jsonc") $(grep -cE '^  "layer"' "$ROOT/hypr/shell/waybar/config-isla.jsonc")"
+es isla_encima_de_la_barra 1 "$(grep -cE 'WlrLayershell.layer: tapada && .* \? WlrLayer.Top : WlrLayer.Overlay' "$ROOT/hypr/shell/quickshell/VentanaIsla.qml")"
 
 exit $fails

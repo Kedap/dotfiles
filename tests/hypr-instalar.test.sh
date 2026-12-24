@@ -24,7 +24,7 @@ done
 abre() { jq -r ".toggles.$1 | to_entries[] | select(.value.enable) | .value.command | join(\" \")" "$ROOT/hypr/caelestia/cli.json" 2>/dev/null | xargs; }
 case "$(abre communication)|$(abre music)" in
   *thunderbird*) fail "especiales_como_en_el_lab (Thunderbird solo va en la lite)" ;;
-  *whatsapp.sh*'|simpmusic') ok especiales_como_en_el_lab ;;
+  *whatsapp.sh*'|pear-desktop') ok especiales_como_en_el_lab ;;
   *) fail "especiales_como_en_el_lab ($(abre communication)|$(abre music))" ;;
 esac
 

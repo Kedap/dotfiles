@@ -12,10 +12,10 @@
     },
     "music": {
       "spotify": { "enable": false },
-      "simpmusic": {
+      "pear-desktop": {
         "enable": true,
-        "match": [{ "class": "SimpMusic" }, { "class": "simpmusic" }, { "class": "com-maxrave-simpmusic-MainKt" }],
-        "command": ["simpmusic"],
+        "match": [{ "class": "com.github.th-ch.youtube-music" }],
+        "command": ["pear-desktop"],
         "move": true
       }
     }

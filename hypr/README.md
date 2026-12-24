@@ -236,8 +236,8 @@ La tabla de `shell/especiales.lua` indica qué abre cada atajo. Super+Shift+D
 abre WhatsApp a todo el ancho. La lite abre también Thunderbird: WhatsApp queda a la
 izquierda (62 %) y el correo a la derecha (38 %). En el lab, si abres Thunderbird por
 tu cuenta, va al mismo espacio con ese reparto.
-Super+M abre [SimpMusic](https://github.com/maxrave-dev/SimpMusic): en Arch, `simpmusic-bin`
-(AUR); en Fedora, su AppImage guardada como `simpmusic` en `~/.local/bin`.
+Super+M abre [Pear Desktop](https://github.com/pear-devs/pear-desktop) (YouTube Music), si está
+instalado `pear-desktop`.
 
 Para guardar una ventana de Chrome, enfócala y pulsa Super+Shift+S. Usa Super+S
 desde cualquier escritorio para verla. Solo se mueve la ventana que elegiste.
@@ -346,7 +346,7 @@ mako y el reloj de waybar, como en la lite.
 | Dónde | Acción |
 | --- | --- |
 | Clic en el reloj | historial, con botones para silenciar y borrar |
-| Clic en la canción | carátula, controles, avance y letra; el clic central pausa. Se adelanta arrastrando a Pac-Man, con ←→ (5 s) o con un clic en un verso; Espacio pausa |
+| Clic en la canción | carátula, controles, avance y letra; el clic central pausa. Se adelanta arrastrando la baya, con ←→ (5 s) o con un clic en un verso; Espacio pausa |
 | Clic en el sol | volumen y brillo de cada pantalla: se arrastra a Pac-Man, o rueda (2 en 2), o flechas (1 en 1; con Shift, 10); clic en el altavoz silencia |
 | Cambiar volumen o brillo | la isla lo enseña un momento; también se puede arrastrar ahí |
 | Clic en un aviso | abre la app si lo permite; si no, lo descarta (clic derecho, siempre) |
@@ -358,9 +358,9 @@ La letra viene de [LRCLIB](https://lrclib.net) (`shell/bin/letras.sh`): al abrir
 música se le mandan el título, el artista, el álbum y la duración. Lo encontrado se guarda en
 `~/.cache/hypr-shell/letras`.
 
-SimpMusic no publica en Linux ni la duración ni por dónde va, y tampoco deja adelantar: la
+Algunos reproductores, como SimpMusic, no publican en Linux ni la duración ni por dónde van: la
 duración sale de LRCLIB y el avance lo cuenta la isla (por eso lleva «~»). Si adelantas dentro
-de SimpMusic, toca el verso que suena para volver a cuadrarlo.
+del reproductor, toca el verso que suena para volver a cuadrarlo.
 
 `shell/bin/isla.sh si` o `no` la enciende o la quita al momento y lo recuerda en ese
 equipo (`~/.config/hypr-shell/isla`). Sin elegir: sí en el lab, no en la lite.

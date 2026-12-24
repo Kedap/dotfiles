@@ -1,6 +1,7 @@
 // La isla de un monitor. La ventana no cambia de tamaño: solo la píldora, y los
 // clics fuera de ella pasan a lo que haya debajo.
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
@@ -34,8 +35,10 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.namespace: "isla"
-    // Sobre una app a pantalla completa solo se ven las notificaciones, el volumen y el brillo
-    WlrLayershell.layer: conAviso || modo === "nivel" ? WlrLayer.Overlay : WlrLayer.Top
+    // Encima de la barra, que está en Top para que los menús de la bandeja no queden tras las
+    // ventanas. Sobre una app a pantalla completa solo se ven los avisos, el volumen y el brillo.
+    readonly property bool tapada: Hyprland.monitorFor(screen)?.activeWorkspace?.hasFullscreen ?? false
+    WlrLayershell.layer: tapada && !conAviso && modo !== "nivel" ? WlrLayer.Top : WlrLayer.Overlay
     WlrLayershell.keyboardFocus: esPanel ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     mask: Region { item: isla; Region { item: burbuja } }
 
@@ -70,17 +73,24 @@ PanelWindow {
         property string nombre
         source: "file://" + Quickshell.env("HOME") + "/.cache/hypr-shell/iconos/" + nombre + ".svg"
     }
-    component Boton: Rectangle {
+    component Boton: Item {
         id: boton
         property alias glifo: g.text
         property bool principal: false
+        property real onda: 0
         signal pulsado
         implicitWidth: 72; implicitHeight: 42
-        radius: height / 2
-        color: principal ? ventana.raiz.tema.acento : ventana.raiz.tema.alto
         scale: zona.pressed ? 0.92 : 1
         opacity: enabled ? (zona.containsMouse ? 0.85 : 1) : 0.4
         Behavior on scale { NumberAnimation { duration: 120 } }
+        Ondulado {
+            anchors.fill: parent
+            radio: height / 2
+            crestas: 10
+            onda: boton.onda
+            color: boton.principal ? ventana.raiz.tema.acento : ventana.raiz.tema.alto
+            Behavior on onda { NumberAnimation { duration: 350; easing.type: Easing.OutCubic } }
+        }
         Text {
             id: g
             anchors.centerIn: parent
@@ -412,11 +422,19 @@ PanelWindow {
                 spacing: 12
                 RowLayout {
                     spacing: 18
-                    ClippingRectangle {
-                        implicitWidth: 104; implicitHeight: 104; radius: 22
-                        color: ventana.raiz.tema.alto
-                        Text { anchors.centerIn: parent; text: "󰝚"; color: ventana.raiz.tema.suave; font { family: "CaskaydiaCove Nerd Font Propo"; pixelSize: 40 } }
-                        Image { anchors.fill: parent; source: vMedia.p?.trackArtUrl ?? ""; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize { width: 208; height: 208 } }
+                    Ondulado { // el marco, y dentro la carátula con la misma forma
+                        implicitWidth: 116; implicitHeight: 116
+                        onda: 5
+                        color: ventana.raiz.tema.acento
+                        Item {
+                            anchors { fill: parent; margins: 5 }
+                            layer.enabled: true
+                            layer.effect: MultiEffect { maskEnabled: true; maskSource: molde; maskThresholdMin: 0.5; maskSpreadAtMin: 1 }
+                            Rectangle { anchors.fill: parent; color: ventana.raiz.tema.alto }
+                            Text { anchors.centerIn: parent; text: "󰝚"; color: ventana.raiz.tema.suave; font { family: "CaskaydiaCove Nerd Font Propo"; pixelSize: 40 } }
+                            Image { anchors.fill: parent; source: vMedia.p?.trackArtUrl ?? ""; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize { width: 212; height: 212 } }
+                        }
+                        Ondulado { id: molde; anchors { fill: parent; margins: 5 } onda: 5; color: "white"; layer.enabled: true; visible: false }
                     }
                     ColumnLayout {
                         spacing: 2
@@ -425,9 +443,9 @@ PanelWindow {
                         RowLayout {
                             Layout.topMargin: 10
                             spacing: 8
-                            Boton { glifo: "󰒮"; enabled: !!vMedia.p?.canGoPrevious; onPulsado: vMedia.p.previous() }
-                            Boton { glifo: vMedia.p?.isPlaying ? "󰏤" : "󰐊"; principal: true; onPulsado: vMedia.p.togglePlaying() }
-                            Boton { glifo: "󰒭"; enabled: !!vMedia.p?.canGoNext; onPulsado: vMedia.p.next() }
+                            Boton { glifo: "󰒮"; onda: 2.5; enabled: !!vMedia.p?.canGoPrevious; onPulsado: vMedia.p.previous() }
+                            Boton { glifo: vMedia.p?.isPlaying ? "󰏤" : "󰐊"; principal: true; implicitWidth: 84; implicitHeight: 48; onda: vMedia.p?.isPlaying ? 4 : 0; onPulsado: vMedia.p.togglePlaying() }
+                            Boton { glifo: "󰒭"; onda: 2.5; enabled: !!vMedia.p?.canGoNext; onPulsado: vMedia.p.next() }
                         }
                     }
                 }
@@ -441,6 +459,7 @@ PanelWindow {
                         viva: !!vMedia.p?.isPlaying
                         movible: vMedia.movible
                         tono: ventana.raiz.tema.acento
+                        resto: ventana.raiz.tema.alto
                         onBuscado: v => vMedia.ir(v * vMedia.dura)
                     }
                     Tiempo { text: vMedia.dura > 0 ? vMedia.minutos(vMedia.dura) : "–:––"; Layout.preferredWidth: 34; horizontalAlignment: Text.AlignRight }
