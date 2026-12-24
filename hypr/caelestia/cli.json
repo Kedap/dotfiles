@@ -12,10 +12,10 @@
     },
     "music": {
       "spotify": { "enable": false },
-      "youtube-music": {
+      "simpmusic": {
         "enable": true,
-        "match": [{ "class": "youtube-music" }, { "class": "YouTube Music" }],
-        "command": ["youtube-music-desktop-app"],
+        "match": [{ "class": "SimpMusic" }, { "class": "simpmusic" }, { "class": "com-maxrave-simpmusic-MainKt" }],
+        "command": ["simpmusic"],
         "move": true
       }
     }
