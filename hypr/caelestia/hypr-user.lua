@@ -10,6 +10,7 @@ require("teclado")
 -- y notificaciones los registra caelestia desde hypr-vars.lua.
 local acciones = {
     bitwarden = hl.dsp.exec_cmd(DOTFILES .. "/hypr/comun/rofi/menu.sh bitwarden"),
+    whatsapp = hl.dsp.exec_cmd(DOTFILES .. "/hypr/comun/rofi/menu.sh whatsapp"),
     captura = hl.dsp.exec_cmd(DOTFILES .. "/hypr/comun/rofi/menu.sh captura"),
 }
 for accion, dir in pairs({ izq = "left", abajo = "down", arriba = "up", der = "right" }) do

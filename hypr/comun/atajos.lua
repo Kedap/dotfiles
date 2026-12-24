@@ -17,6 +17,7 @@ M.teclas = {
     { tecla = "CTRL + SUPER + N", accion = "mover_der" },
 
     { tecla = "SUPER + B", accion = "bitwarden" },
+    { tecla = "SUPER + G", accion = "whatsapp" },
     { tecla = "Print", accion = "captura" },
 
     -- De aquí en adelante solo los usan el lab y la lite: son las teclas de

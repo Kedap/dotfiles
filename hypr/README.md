@@ -44,13 +44,14 @@ en otra máquina, busca su nombre con `hyprctl devices` y agrégalo a la lista d
 | Super+Shift+N | panel lateral |
 | Super+B | Bitwarden |
 | Super+H | lanzador |
+| Super+G | chats de WhatsApp |
 
 ## Menús de rofi
 
 `comun/rofi/menu.sh MODO` abre un modo. Un clic en un icono del riel cambia a ese
 modo; con el teclado, **Ctrl+1…6** va directo (apps, proyectos, calculadora, emoji,
 Bitwarden, portapapeles) y **Ctrl+Tab** / **Ctrl+Shift+Tab** pasa al siguiente o al
-anterior. En todos, Escape cierra y Enter sin resultados no hace nada.
+anterior. En todos, Escape cierra. Enter sin resultados no hace nada, salvo en `whatsapp`, que busca el nombre.
 
 | Modo | Enter o clic |
 | --- | --- |
@@ -59,6 +60,7 @@ anterior. En todos, Escape cierra y Enter sin resultados no hace nada.
 | `calc` | calcula; Enter otra vez copia el resultado |
 | `emoji` | lo copia y lo escribe (busca en español, con o sin tildes); flechas o Ctrl+d/r/t/n para moverse |
 | `bitwarden` | copia la contraseña |
+| `whatsapp` (Super+G) | abre el chat, con el cursor en el mensaje; Alt+A le pone un apodo |
 | `portapapeles` | pega la entrada, sea texto o imagen, con vista previa; Alt+D la borra |
 | `sesion` | bloquear, suspender, Despierto (lab y lite), salir, reiniciar o apagar; los tres últimos piden confirmación |
 | `captura` (Print) | una tecla por opción: `a` área, `v` ventana, `p` esta pantalla, `e` todo el escritorio, `r` repetir la última área; `g` grabar un área, `t` esta pantalla, `s` con sonido |
@@ -353,6 +355,22 @@ para lo grave. Las críticas esperan un clic. Memoria con un monitor (Pss): 143 
 Para que nadie lea ni escriba si te alejas, activa el bloqueo de WhatsApp Web una
 sola vez: Ajustes → Privacidad → Bloqueo de la aplicación, con contraseña y
 bloqueo tras 1 minuto. Super+L bloquea toda la pantalla.
+
+Super+G lista los chats con apodo y luego los recientes. Escribe para filtrar, con o sin
+tildes, y Enter abre el chat con el cursor en el mensaje. Si no está en la lista, escribe su
+nombre completo y Enter lo busca en WhatsApp; cuando no hay una coincidencia única, quedan los
+resultados para elegir.
+
+**Alt+A** pone, cambia o quita (dejándolo vacío) el apodo del chat señalado. Se guardan en
+`~/.config/hypr-shell/alias-whatsapp`, uno por línea, y también puedes editarlos a mano:
+
+```
+mamá = María Pérez
+```
+
+La lista guarda hasta 100 nombres, nunca mensajes, en `~/.local/state/hypr-rofi/chats` (solo tú
+puedes leerla). Se actualiza al pulsar Super+G con WhatsApp abierto y crece con el uso; para
+vaciarla, borra el archivo. El primer arranque de WhatsApp puede tardar más de 20 s.
 
 ## Probar sin estorbar
 

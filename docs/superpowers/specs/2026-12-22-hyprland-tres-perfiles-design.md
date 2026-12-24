@@ -423,6 +423,7 @@ ventanas, Super+Return para kitty).
 | Super + Return | terminal (kitty) | antes Super+T |
 | Super + Shift + N | historial de notificaciones (lab/lite) / sidebar (caelestia) | antes Super+N |
 | Super + H | lanzador | antes Ctrl+Super+L |
+| Super + G | chats de WhatsApp | nuevo |
 | Super + W | navegador (en la lite, Firefox Developer Edition) | misma tecla |
 | Super + M, Super + S, Super + B, Super + V, Super + L… | igual que caelestia | sin cambio |
 
