@@ -8,6 +8,7 @@ AQUI=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 source "$AQUI/comun.sh"
 ultima="${XDG_RUNTIME_DIR:-/tmp}/hypr-captura-area" # para "repetir"
 grabacion="${XDG_RUNTIME_DIR:-/tmp}/hypr-grabacion" # "PID ARCHIVO" mientras se graba
+cierre=0.6 # el menú tarda 0.4 s en desvanecerse; con menos sale en la captura
 
 # Ventanas a la vista, la activa primero: "X,Y ANCHOxALTO<TAB>título<TAB>clase"
 ventanas() {
@@ -103,7 +104,7 @@ ventana() {
   i=$(cut -f2,3 <<<"$lista" | escapar |
     awk -F'\t' '{ printf "<b>%s</b>&#10;<span size=\"small\" alpha=\"70%%\">%s</span>\n", $1, $2 }' |
     elegir captura-ventana -p "Capturar ventana" -markup-rows -eh 2) || return $?
-  sleep 0.2 # que el menú desaparezca
+  sleep "$cierre"
   tomar -g "$(sed -n "$((i + 1))p" <<<"$lista" | cut -f1)"
 }
 
@@ -158,5 +159,5 @@ case $rc in
   1[0-7]) i=$((rc - 10)) ;;
   *) exit $rc ;;
 esac
-sleep 0.2 # que el menú desaparezca
+sleep "$cierre"
 if [ -n "${modos[i]:-}" ]; then capturar "${modos[i]}"; fi

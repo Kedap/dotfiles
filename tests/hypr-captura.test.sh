@@ -17,11 +17,11 @@ cat >"$TMP/bin/rofi" <<'F'
 #!/bin/bash
 n=$(($(cat "$TMP/n" 2>/dev/null || echo 0) + 1)); echo $n >"$TMP/n"; cat >"$TMP/filas.$n"
 IFS=' ' read -r rc salida < <(sed -n "${n}p" "$TMP/guion")
-[ -n "$salida" ] && echo "$salida"; exit "${rc:-1}"
+[ -n "$salida" ] && echo "$salida"; date +%s%3N >"$TMP/cierre"; exit "${rc:-1}"
 F
 cat >"$TMP/bin/grim" <<'F'
 #!/bin/bash
-echo "grim ${*:1:$#-1}" >>"$TMP/log"; echo PNG >"${!#}"
+date +%s%3N >"$TMP/foto"; echo "grim ${*:1:$#-1}" >>"$TMP/log"; echo PNG >"${!#}"
 F
 cat >"$TMP/bin/slurp" <<'F'
 #!/bin/bash
@@ -37,7 +37,7 @@ esac
 F
 printf '#!/bin/bash\necho "wl-copy $* $(cat)" >>"$TMP/log"\n' >"$TMP/bin/wl-copy"
 printf '#!/bin/bash\necho aviso >>"$TMP/log"\n' >"$TMP/bin/notify-send"
-printf '#!/bin/bash\necho $$ >"$TMP/congela"\nexec sleep 5\n' >"$TMP/bin/hyprpicker"
+printf '#!/bin/bash\necho $$ >"$TMP/congela"; date +%%s%%3N >"$TMP/foto"\nexec sleep 5\n' >"$TMP/bin/hyprpicker"
 printf '#!/bin/bash\necho "$HOME/Imagenes"\n' >"$TMP/bin/xdg-user-dir"
 chmod +x "$TMP/bin/"*
 correr() { # "args" [respuestas de rofi...]
@@ -83,6 +83,12 @@ es ventana_filas '<b>activa</b>&#10;<span size="small" alpha="70%">librewolf</sp
 correr "" "11 0" "0 1"; es ventana_elegida 'grim -g 10,20 300x200' "$(head -1 "$TMP/log")"
 correr "" "11 0" "1"; es ventana_cancelada "0 " "$(fotos) $(log)"
 correr "" "24 0"; es riel 24 $rc
+
+# rofi tarda 0.4 s en desvanecerse: antes de eso saldría en la foto (o en la pantalla congelada)
+espera() { [ $(($(cat "$TMP/foto") - $(cat "$TMP/cierre"))) -ge 500 ] && echo si || echo "$(($(cat "$TMP/foto") - $(cat "$TMP/cierre"))) ms"; }
+correr "" "12 0"; es sin_menu_en_pantalla si "$(espera)"
+correr "" "11 0" "0 0"; es sin_menu_en_ventana si "$(espera)"
+correr "" "10 0"; es sin_menu_en_area si "$(espera)"
 
 # --- grabación --- (g t s = códigos 15-17)
 cat >"$TMP/bin/gpu-screen-recorder" <<'F'
