@@ -23,7 +23,8 @@ done
 # especiales_como_en_el_lab: caelestia abre las mismas apps que hypr/shell/especiales.lua
 abre() { jq -r ".toggles.$1 | to_entries[] | select(.value.enable) | .value.command | join(\" \")" "$ROOT/hypr/caelestia/cli.json" 2>/dev/null | xargs; }
 case "$(abre communication)|$(abre music)" in
-  *thunderbird*whatsapp.sh*'|youtube-music-desktop-app') ok especiales_como_en_el_lab ;;
+  *thunderbird*) fail "especiales_como_en_el_lab (Thunderbird solo va en la lite)" ;;
+  *whatsapp.sh*'|youtube-music-desktop-app') ok especiales_como_en_el_lab ;;
   *) fail "especiales_como_en_el_lab ($(abre communication)|$(abre music))" ;;
 esac
 

@@ -233,10 +233,9 @@ plantillas están en `shell/matugen/`.
 ### Apps de cada special
 
 La tabla de `shell/especiales.lua` indica qué abre cada atajo. Super+Shift+D
-coloca WhatsApp a la izquierda (38 %) y Thunderbird a la derecha (62 %) en
-dos columnas fijas. Con una sola ventana se aprovecha el ancho completo.
-La lite solo abre WhatsApp; si abres Thunderbird por tu cuenta, va al mismo espacio
-y WhatsApp se queda con el lado grande (62 %).
+abre WhatsApp a todo el ancho. La lite abre también Thunderbird: WhatsApp queda a la
+izquierda (62 %) y el correo a la derecha (38 %). En el lab, si abres Thunderbird por
+tu cuenta, va al mismo espacio con ese reparto.
 Super+M abre YouTube Music si está instalado `youtube-music-desktop-app`.
 
 Para guardar una ventana de Chrome, enfócala y pulsa Super+Shift+S. Usa Super+S

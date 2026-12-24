@@ -418,7 +418,7 @@ ventanas, Super+Return para kitty).
 | Super + d / r / t / n | foco ← / ↓ / ↑ / → | nuevo (Dvorak) |
 | Ctrl + Super + d / r / t / n | mover ventana ← / ↓ / ↑ / → | nuevo (Dvorak) |
 | Super + flechas, Super+Shift + flechas | foco / mover | se quedan |
-| Super + Shift + D | special "comunicación" (en el lab: Thunderbird y WhatsApp Web con perfil propio) | antes Super+D |
+| Super + Shift + D | special "comunicación" (WhatsApp Web con perfil propio; en la lite, también Thunderbird) | antes Super+D |
 | Super + Shift + R | special "todo" | antes Super+R |
 | Super + Return | terminal (kitty) | antes Super+T |
 | Super + Shift + N | historial de notificaciones (lab/lite) / sidebar (caelestia) | antes Super+N |

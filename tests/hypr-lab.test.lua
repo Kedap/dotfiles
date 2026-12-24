@@ -132,24 +132,25 @@ local function comunicacion(perfil, whatsapp)
     r.comunicacion(ctx)
     assert(correo.caja[1] == 1 and correo.caja[2] == 1)
 end
-function pruebas.comunicacion_lab() comunicacion("lab", 0.38) end
+function pruebas.comunicacion_lab() comunicacion("lab", 0.62) end
 function pruebas.comunicacion_lite() comunicacion("lite", 0.62) end
 
--- La lite no abre Thunderbird, pero si lo abres tú va al mismo special.
-function pruebas.lite_sin_thunderbird()
+-- Solo la lite abre Thunderbird; en el lab, si lo abres tú, va al mismo special.
+function pruebas.thunderbird_solo_en_la_lite()
     local function abre(perfil)
         cargar(perfil)
         accion("SUPER+SHIFT+D")()
         return table.concat(r.exec, " ")
     end
-    local lite = abre("lite")
-    assert(lite:find("whatsapp.sh", 1, true) and not lite:find("thunderbird", 1, true), lite)
+    local lab = abre("lab")
+    assert(lab:find("whatsapp.sh", 1, true) and not lab:find("thunderbird", 1, true), lab)
     local regla
     for _, x in ipairs(r.reglas) do
         if x.workspace == "special:comunicacion" and x.match.class:find("thunderbird", 1, true) then regla = true end
     end
     assert(regla, "Thunderbird ya no va a su special")
-    assert(abre("lab"):find("thunderbird", 1, true), "el lab sí lo abre")
+    local lite = abre("lite")
+    assert(lite:find("whatsapp.sh", 1, true) and lite:find("thunderbird", 1, true), lite)
 end
 
 function pruebas.destino()

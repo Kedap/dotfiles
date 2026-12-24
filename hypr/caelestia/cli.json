@@ -2,12 +2,7 @@
   "toggles": {
     "communication": {
       "discord": { "enable": false },
-      "thunderbird": {
-        "enable": true,
-        "match": [{ "class": "thunderbird" }, { "class": "Thunderbird" }],
-        "command": ["thunderbird"],
-        "move": true
-      },
+      "thunderbird": { "enable": false },
       "whatsapp": {
         "enable": true,
         "match": [{ "class": "whatsapp" }],
