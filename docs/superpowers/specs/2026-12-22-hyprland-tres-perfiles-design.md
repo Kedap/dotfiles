@@ -169,12 +169,12 @@ acción** (por ejemplo `"SUPER + B" → "bitwarden"`). Cada perfil entrega una t
 
 - Caelestia: `launcher` → `caelestia:launcher`, `portapapeles` →
   `caelestia clipboard`, etc. Solo se registran atajos que caelestia no define,
-  o los que el usuario ya cambió (Ctrl+Super+L para el lanzador). Así no hay
+  o los que el usuario ya cambió (Super+H para el lanzador). Así no hay
   duplicados con `keybinds.lua` de caelestia.
 - Lab/lite: las mismas acciones apuntan a rofi, hyprlock, grim/slurp, etc.
 
 Teclas: las mismas de `~/.config/hypr/variables.lua` de caelestia, con los
-cambios del usuario (`kbLauncher = CTRL + SUPER + L`). Atajo nuevo en los tres
+cambios del usuario (`kbLauncher = SUPER + H`). Atajo nuevo en los tres
 perfiles: **Super+B → Bitwarden**. Lab y lite reproducen además: workspaces 1–10
 y grupos, mover/redimensionar, special workspaces (Super+S, Super+D
 comunicación, Super+M música, Super+R todo, Ctrl+Shift+Esc btop), Super+V
@@ -333,7 +333,7 @@ título del modo + contador ("3 de 214"), buscador con prompt Pac-Man y filas de
 dos líneas (nombre + descripción) con icono en una cajita tonal. La selección va
 en `primaryContainer`. Radio ~28 px, sombra neutra y contorno sutil.
 
-- **Lanzador** (Ctrl+Super+L): apps. El modo **proyectos** lista los repos y abre
+- **Lanzador** (Super+H): apps. El modo **proyectos** lista los repos y abre
   kitty en la sesión de tmux de ese repo.
 - **Bitwarden** (Super+B): `rbw` + `rofi-rbw`, contra el Vaultwarden propio. El acento cambia a **tertiary
   (rosa)** para dejar claro que se va a escribir un secreto, y se muestra cuánto
@@ -364,7 +364,7 @@ Todo pasa por los archivos de usuario de caelestia y se versiona en
 `hypr/caelestia/`:
 
 1. **Migrar al repo** la configuración vigente: `hypr-user.lua` (latam +
-   wallpaper), `hypr-vars.lua` (kitty, librewolf, Ctrl+Super+L) y `shell.json`.
+   wallpaper), `hypr-vars.lua` (kitty, librewolf, Super+H) y `shell.json`.
    Se reemplaza `caelestia/overwrites/` y se actualiza `caelestia/README.md`.
 2. **Super+B → Bitwarden** con el rofi compartido.
 3. **Acciones en el lanzador de caelestia** (`launcher.actions`): "Bitwarden"
@@ -422,7 +422,9 @@ ventanas, Super+Return para kitty).
 | Super + Shift + R | special "todo" | antes Super+R |
 | Super + Return | terminal (kitty) | antes Super+T |
 | Super + Shift + N | historial de notificaciones (lab/lite) / sidebar (caelestia) | antes Super+N |
-| Super + M, Super + S, Super + B, Super + V… | igual que caelestia | sin cambio |
+| Super + H | lanzador | antes Ctrl+Super+L |
+| Super + W | navegador (en la lite, Firefox Developer Edition) | misma tecla |
+| Super + M, Super + S, Super + B, Super + V, Super + L… | igual que caelestia | sin cambio |
 
 En caelestia, los cambios se hacen con sus variables (`kbCommunicationWs`,
 `kbTodoWs`, `kbTerminal`, `kbShowSidebar` en `hypr-vars.lua`). Super+d/r/t/n y

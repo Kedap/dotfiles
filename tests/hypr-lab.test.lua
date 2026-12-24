@@ -168,6 +168,28 @@ function pruebas.bloquear_con_la_pantalla_bloqueada()
     error("nadie registra SUPER+L")
 end
 
+-- La lite abre Firefox Developer Edition: "firefox-devedition" en el RPM de Mozilla,
+-- "firefox-developer-edition" en Arch. Si falta, avisa en vez de no hacer nada.
+function pruebas.navegador()
+    local function abre(perfil, instalado)
+        cargar(perfil)
+        local bin = tmp .. "/nav"
+        os.execute("rm -rf '" .. bin .. "'; mkdir -p '" .. bin .. "'")
+        for _, n in ipairs({ instalado, "notify-send" }) do
+            escribir(bin .. "/" .. n, "#!/bin/sh\necho " .. n .. "\n")
+        end
+        os.execute("chmod +x '" .. bin .. "/'*")
+        escribir(tmp .. "/nav.sh", accion("SUPER+W")[2])
+        local p = assert(io.popen(("PATH='%s' /bin/sh '%s/nav.sh'"):format(bin, tmp)))
+        local s = p:read("l"); p:close()
+        return s
+    end
+    assert(abre("lab", "librewolf") == "librewolf")
+    assert(abre("lite", "firefox-devedition") == "firefox-devedition")
+    assert(abre("lite", "firefox-developer-edition") == "firefox-developer-edition")
+    assert(abre("lite", "librewolf") == "notify-send")
+end
+
 function pruebas.numeros()
     cargar_lab()
     r.ws = 14

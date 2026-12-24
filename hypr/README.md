@@ -43,6 +43,7 @@ en otra máquina, busca su nombre con `hyprctl devices` y agrégalo a la lista d
 | Super+Shift+R | tareas |
 | Super+Shift+N | panel lateral |
 | Super+B | Bitwarden |
+| Super+H | lanzador |
 
 ## Menús de rofi
 
@@ -78,7 +79,7 @@ Los nombres de los emoji vienen de Unicode CLDR (`comun/rofi/emoji.LICENSE`).
 ## Bitwarden (Super+B)
 
 En Lite y Lab, **Super+B** abre la bóveda. También puedes abrir el lanzador
-con **Ctrl+Super+L** y pulsar **Ctrl+5** o buscar **Bitwarden**.
+con **Super+H** y pulsar **Ctrl+5** o buscar **Bitwarden**.
 La sintaxis `>` pertenece al lanzador de Caelestia.
 
 Con rofi-rbw 1.7 usa rbw y rbw-agent 1.15 o posteriores. Si el paquete de
@@ -110,7 +111,7 @@ portapapeles, para pegarlo en el paso siguiente.
 
 ## Lanzador de caelestia
 
-En el lanzador (Ctrl+Super+L), `>` lista las acciones: Bitwarden, Proyectos,
+En el lanzador (Super+H), `>` lista las acciones: Bitwarden, Proyectos,
 Bloquear bóveda y las de caelestia. `launcher.actions` **reemplaza** la lista de
 fábrica, por eso `shell.json` incluye también las 13 originales (caelestia-shell
 2.6.0). Si una actualización agrega acciones nuevas, hay que copiarlas aquí. Los
@@ -185,6 +186,10 @@ En el USB BY Tech y el teclado virtual de input-remapper, `lite.lua` usa
 AltGr con `´` y `+` escribe `[` y `]`. AltGr con las dos teclas a la derecha
 de la Ñ escribe `{` y `}`. Los Corne siguen con su distribución de firmware.
 
+Super+W abre Firefox Developer Edition, que el instalador no incluye. Está en el
+[repositorio RPM de Mozilla](https://support.mozilla.org/en-US/kb/install-firefox-linux)
+como `firefox-devedition`. WhatsApp sigue usando LibreWolf.
+
 ### Teclado de la laptop
 
 La capa de `<>` y AltGr (flechas, paréntesis, Esc) es de input-remapper:
@@ -203,14 +208,14 @@ Los de arriba, más los de caelestia (`comun/atajos.lua` tiene la lista completa
 
 | Atajo | Acción |
 | --- | --- |
-| Ctrl+Super+L · Super+V · Super+Punto · Ctrl+Alt+Supr | apps · portapapeles · emoji · sesión |
+| Super+H · Super+V · Super+Punto · Ctrl+Alt+Supr | apps · portapapeles · emoji · sesión |
 | Print · Print y luego A · Super+Shift+C | menú de capturas · área · color |
 | Super+Q · F · Alt+F · Espacio · P | cerrar · pantalla completa · maximizar · flotar · fijar |
 | Super+Shift+S · Super+S · Ctrl+Super+Shift+↓ | enviar la ventana al espacio especial · mostrarlo u ocultarlo · devolver la ventana al escritorio actual |
 | Super+1…0 · Super+Shift+1…0 · Super+Alt+1…0 | ir · mandar la ventana sin seguirla · llevarla |
 | Ctrl+Super+1…0 | el mismo lugar en otro grupo de diez |
 | Super+Shift+D · M · Shift+R · S · Ctrl+Shift+Esc | comunicación · música · tareas · special · btop |
-| Super+W · C · E · Return | LibreWolf · editor · Thunar · kitty |
+| Super+W · C · E · Return | LibreWolf (en la lite, Firefox Developer Edition) · editor · Thunar · kitty |
 | Super+L · Super+Shift+L | bloquear · suspender |
 | Ctrl+Alt+C | borrar las notificaciones (el historial se abre con un clic en el reloj) |
 

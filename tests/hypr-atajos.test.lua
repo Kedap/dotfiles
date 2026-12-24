@@ -25,10 +25,18 @@ local function test_aplicar_subconjunto()
     assert(recibidas["SUPER + B"] == "Y", "bitwarden no quedó en SUPER + B")
 end
 
+local function vars_caelestia() return dofile(raiz .. "/hypr/caelestia/hypr-vars.lua") end
+
 local function test_tecla()
     assert(atajos.tecla("comunicacion") == "SUPER + SHIFT + D")
     assert(atajos.tecla("terminal") == "SUPER + Return")
     assert(atajos.tecla("mover_der") == "CTRL + SUPER + N")
+    assert(atajos.tecla("lanzador") == "SUPER + H")
+    -- caelestia usa estas tres de fábrica
+    assert(atajos.tecla("bloquear") == "SUPER + L")
+    assert(vars_caelestia().kbLock == nil)
+    assert(atajos.tecla("portapapeles") == "SUPER + V")
+    assert(atajos.tecla("navegador") == "SUPER + W")
     assert(atajos.tecla("nada") == nil)
 end
 

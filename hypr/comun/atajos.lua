@@ -22,7 +22,7 @@ M.teclas = {
     -- De aquí en adelante solo los usan el lab y la lite: son las teclas de
     -- caelestia, que las registra él mismo. En latam "=" y "\\" piden Shift y no
     -- sirven, por eso tamaño y siguiente canción usan "+" y centrar usa la C.
-    { tecla = "CTRL + SUPER + L", accion = "lanzador" },
+    { tecla = "SUPER + H", accion = "lanzador" },
     { tecla = "SUPER + V", accion = "portapapeles" },
     { tecla = "SUPER + Period", accion = "emoji" },
     { tecla = "CTRL + ALT + Delete", accion = "sesion" },

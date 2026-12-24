@@ -79,7 +79,11 @@ local function teclado()
     hl.gesture({ fingers = 4, direction = "horizontal", action = "workspace" })
 end
 
-local function atajos()
+-- La lite usa Firefox Developer Edition. El RPM de Mozilla y Arch lo llaman distinto.
+local FIREFOX_DEV = [[for n in firefox-devedition firefox-developer-edition; do command -v $n >/dev/null && exec $n; done
+notify-send "Navegador" "Falta Firefox Developer Edition"]]
+
+local function atajos(lite)
     local d, w = hl.dsp, hl.dsp.window
     local function menu(modo) return d.exec_cmd(DOTFILES .. "/hypr/comun/rofi/menu.sh " .. modo) end
     local function special(nombre) return function() especiales.alternar(nombre) end end
@@ -121,7 +125,7 @@ local function atajos()
         ws_siguiente = d.focus({ workspace = "+1" }),
 
         terminal = d.exec_cmd("kitty"),
-        navegador = d.exec_cmd("librewolf"),
+        navegador = d.exec_cmd(lite and FIREFOX_DEV or "librewolf"),
         editor = d.exec_cmd("command -v codium >/dev/null && exec codium || exec kitty nvim"),
         archivos = d.exec_cmd("thunar"),
         audio = d.exec_cmd("pavucontrol"),
@@ -210,7 +214,7 @@ return function(perfil)
     hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
     aspecto(leer_colores(), perfil == "lite")
     teclado()
-    atajos()
+    atajos(perfil == "lite")
     reglas()
     hl.on("hyprland.start", function() hl.exec_cmd(DOTFILES .. "/hypr/shell/bin/arranque.sh") end)
 end
