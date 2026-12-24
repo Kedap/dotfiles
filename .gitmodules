@@ -1,0 +1,4 @@
+[submodule "hypr"]
+	path = hypr
+	url = https://github.com/Kedap/hyprd4n.git
+	branch = main

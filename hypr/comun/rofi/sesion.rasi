@@ -1,7 +1,0 @@
-/* No está en el riel: se abre con su atajo. */
-@import "base.rasi"
-
-listview { lines: 5; }
-element { padding: 7px 14px; }
-/* Mono: todos los iconos ocupan lo mismo y los nombres quedan alineados */
-element-text { font: "CaskaydiaCove Nerd Font Mono 20"; }

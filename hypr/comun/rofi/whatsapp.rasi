@@ -1,6 +1,0 @@
-/* No está en el riel: se abre con su atajo. */
-@import "base.rasi"
-
-entry { placeholder: "Buscar un chat"; }
-textbox-pacman { content: "󰖣"; }
-element { padding: 11px 14px; }

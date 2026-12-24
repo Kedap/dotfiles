@@ -1,7 +1,7 @@
 # Caelestia
 
-La config de Hyprland para caelestia vive ahora en `hypr/` (formato Lua): ver
-[`hypr/README.md`](../hypr/README.md). Aquí quedan las capturas y la config de
+La config de Hyprland para caelestia vive en [hyprd4n](https://github.com/Kedap/hyprd4n), aquí el submódulo `hypr/`: ver
+su README. Aquí quedan las capturas y la config de
 fish (`overwrites/fish-config.fish`).
 
 ## Capturas

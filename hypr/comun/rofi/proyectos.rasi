@@ -1,3 +1,0 @@
-@import "base.rasi"
-
-button-proyectos { background-color: @acento; text-color: @sobre-acento; }

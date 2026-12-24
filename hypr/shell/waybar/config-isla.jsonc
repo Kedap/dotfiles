@@ -1,8 +1,0 @@
-// La misma barra, pero el centro lo dibuja la isla (shell/quickshell)
-{
-  "include": ["$DOTFILES/hypr/shell/waybar/config.jsonc"],
-  // En "top", como la otra: en "bottom" los menús de la bandeja se abren detrás de las ventanas
-  "modules-center": [],
-  "custom/brillo": { "on-click": "quickshell -p $DOTFILES/hypr/shell/quickshell/isla.qml ipc call isla controles", "tooltip-format": "Volumen y brillo" },
-  "pulseaudio": { "on-click-right": "quickshell -p $DOTFILES/hypr/shell/quickshell/isla.qml ipc call isla controles" }
-}
