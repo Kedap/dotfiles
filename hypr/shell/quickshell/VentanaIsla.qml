@@ -12,9 +12,11 @@ PanelWindow {
 
     required property var raiz
     readonly property bool aqui: screen.name === raiz.enfocada
-    readonly property string modo: raiz.aviso && aqui ? "aviso"
-        : raiz.abierto && raiz.pantalla === screen.name ? raiz.abierto : "reloj"
-    readonly property var cara: ({ reloj: vReloj, aviso: vAviso, media: vMedia, historial: vHistorial })[modo]
+    readonly property string panel: raiz.pantalla === screen.name ? raiz.abierto : ""
+    readonly property string modo: raiz.nivel && aqui && !panel ? "nivel"
+        : raiz.aviso && aqui ? "aviso" : panel || "reloj"
+    readonly property bool esPanel: modo === "media" || modo === "historial" || modo === "controles"
+    readonly property var cara: ({ reloj: vReloj, aviso: vAviso, media: vMedia, historial: vHistorial, controles: vControles, nivel: vNivel })[modo]
     // Con una sola acción, el clic es esa: así los avisos de los agentes llevan a su terminal
     readonly property var accion: {
         const a = modo === "aviso" ? raiz.aviso.actions : [];
@@ -29,14 +31,14 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.namespace: "isla"
-    // Sobre una app a pantalla completa solo se ven las notificaciones
-    WlrLayershell.layer: modo === "aviso" ? WlrLayer.Overlay : WlrLayer.Top
-    WlrLayershell.keyboardFocus: modo === "media" || modo === "historial" ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    // Sobre una app a pantalla completa solo se ven las notificaciones, el volumen y el brillo
+    WlrLayershell.layer: modo === "aviso" || modo === "nivel" ? WlrLayer.Overlay : WlrLayer.Top
+    WlrLayershell.keyboardFocus: esPanel ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     mask: Region { item: isla }
 
     HyprlandFocusGrab { // un clic fuera cierra el panel
         windows: [ventana]
-        active: ventana.modo === "media" || ventana.modo === "historial"
+        active: ventana.esPanel
         onCleared: ventana.raiz.abierto = ""
     }
 
@@ -69,6 +71,103 @@ PanelWindow {
         }
         MouseArea { id: zona; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: boton.pulsado() }
     }
+    // Pac-Man es el control: se arrastra o se mueve con la rueda, y se come el camino
+    component Nivel: Item {
+        id: nivel
+        property string dibujo
+        property string nombre
+        property color tono
+        property real valor: 0       // de 0 a 1
+        property bool apagado: false
+        property bool elegido: false // con el teclado
+        signal movido(real v)
+        signal pulsado               // clic en el dibujo
+        implicitHeight: 54
+        readonly property real recorrido: camino.width - cabeza.width
+        // Al arrastrar va pegado al puntero; lo demás llega con suavidad
+        property real visto: valor
+        Behavior on visto { enabled: !arrastre.pressed; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+
+        Rectangle { anchors { fill: parent; margins: -8; topMargin: -4; bottomMargin: -4 } radius: 20; color: ventana.raiz.tema.alto; opacity: nivel.elegido ? 0.45 : 0; Behavior on opacity { NumberAnimation { duration: 120 } } }
+        Dibujo {
+            id: simbolo
+            anchors { left: parent.left; leftMargin: 2; verticalCenter: camino.verticalCenter }
+            nombre: nivel.dibujo
+            sourceSize { width: 24; height: 24 }
+            TapHandler { onTapped: nivel.pulsado() }
+        }
+        Letra {
+            anchors { left: camino.left; leftMargin: 2; right: cifra.left; rightMargin: 12; top: parent.top }
+            text: nivel.nombre; color: ventana.raiz.tema.suave; font.pixelSize: 13
+        }
+        Letra {
+            id: cifra
+            anchors { right: camino.right; rightMargin: 2; top: parent.top }
+            text: Math.round(nivel.valor * 100) + " %"; font { pixelSize: 13; weight: Font.Bold; features: { "tnum": 1 } }
+        }
+        Item {
+            id: camino
+            anchors { left: simbolo.right; leftMargin: 14; right: parent.right; bottom: parent.bottom }
+            height: 30
+            opacity: nivel.apagado ? 0.4 : 1
+            Rectangle { anchors.fill: parent; radius: height / 2; color: ventana.raiz.tema.alto }
+            Rectangle { // lo comido
+                width: cabeza.x + cabeza.width; height: parent.height; radius: height / 2
+                color: Qt.alpha(nivel.tono, 0.3)
+            }
+            Repeater {
+                model: 16
+                Rectangle {
+                    required property int index
+                    readonly property bool ultima: index === 15
+                    x: cabeza.width / 2 + nivel.recorrido * (index + 1) / 16 - width / 2
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: ultima ? 9 : 4; height: width; radius: width / 2 // la última es la grande
+                    color: "#fff0cc" // el de iconos/bolita.svg
+                    visible: x > cabeza.x + cabeza.width - 7
+                }
+            }
+            Item {
+                id: cabeza
+                x: nivel.recorrido * nivel.visto
+                width: 30; height: 30
+                readonly property bool cerrada: Math.floor(nivel.visto * 32) % 2 !== 0 // una vez por bolita
+                Dibujo { anchors { fill: parent; margins: 3 } nombre: "pacman"; visible: !parent.cerrada; sourceSize { width: 48; height: 48 } }
+                Dibujo { anchors { fill: parent; margins: 3 } nombre: "pacman-cerrado"; visible: parent.cerrada; sourceSize { width: 48; height: 48 } }
+            }
+            MouseArea {
+                id: arrastre
+                anchors { fill: parent; topMargin: -6; bottomMargin: -6 }
+                cursorShape: Qt.PointingHandCursor
+                preventStealing: true
+                function llevar(x) { nivel.movido(Math.max(0, Math.min(1, (x - cabeza.width / 2) / nivel.recorrido))); }
+                onPressed: e => llevar(e.x)
+                onPositionChanged: e => { if (pressed) llevar(e.x); }
+            }
+        }
+        // De 2 en 2 con la rueda; un panel táctil manda trozos más pequeños
+        WheelHandler {
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+            onWheel: e => nivel.movido(Math.max(0, Math.min(1, nivel.valor + e.angleDelta.y / 120 * 0.02)))
+        }
+    }
+    component NivelVolumen: Nivel {
+        dibujo: apagado ? "volumen-mudo" : "volumen"
+        nombre: apagado ? "Silenciado" : ventana.raiz.salida?.description || "Volumen"
+        tono: ventana.raiz.tema.cielo
+        valor: Math.min(1, ventana.raiz.audio?.volume ?? 0)
+        apagado: ventana.raiz.audio?.muted ?? true
+        onMovido: v => ventana.raiz.ponerVolumen(v)
+        onPulsado: if (ventana.raiz.audio) ventana.raiz.audio.muted = !ventana.raiz.audio.muted
+    }
+    component NivelBrillo: Nivel {
+        property string pantalla
+        dibujo: "brillo"
+        nombre: /^(eDP|LVDS|DSI)/.test(pantalla) ? "Laptop" : Quickshell.screens.find(s => s.name === pantalla)?.model || pantalla
+        tono: ventana.raiz.tema.mantequilla
+        onMovido: v => ventana.raiz.ponerBrillo(pantalla, v)
+    }
+
     // Cada cara de la isla: se funde al entrar y al salir mientras la píldora cambia
     component Cara: Item {
         property bool visibleAhora: ventana.cara === this
@@ -93,6 +192,7 @@ PanelWindow {
         clip: true
         focus: true
         Keys.onEscapePressed: ventana.raiz.abierto = ""
+        Keys.onPressed: e => { if (ventana.modo === "controles") vControles.tecla(e); }
         // Curva "expressive" de Material 3: se pasa un poco y vuelve
         Behavior on width { NumberAnimation { duration: 420; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.38, 1.21, 0.22, 1, 1, 1] } }
         Behavior on height { NumberAnimation { duration: 420; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.38, 1.21, 0.22, 1, 1, 1] } }
@@ -283,6 +383,61 @@ PanelWindow {
                     }
                 }
             }
+        }
+
+        // --- volumen y brillo ---
+        Cara {
+            id: vControles
+            property int fila: -1 // la elegida con las flechas
+            onVisibleAhoraChanged: if (visibleAhora) fila = -1
+            readonly property var filas: [filaVolumen].concat(Array.from({ length: filasBrillo.count }, (_, i) => filasBrillo.itemAt(i)))
+            function tecla(e) {
+                const lado = { [Qt.Key_Left]: -1, [Qt.Key_Right]: 1 }[e.key], salto = { [Qt.Key_Up]: -1, [Qt.Key_Down]: 1 }[e.key];
+                if (!lado && !salto) return;
+                e.accepted = true;
+                if (salto || fila < 0) fila = Math.max(0, Math.min(filas.length - 1, fila + (salto ?? 1)));
+                if (lado) { const n = filas[fila]; n?.movido(Math.max(0, Math.min(1, n.valor + lado * (e.modifiers & Qt.ShiftModifier ? 0.1 : 0.01)))); }
+            }
+            implicitWidth: 440
+            implicitHeight: columna.implicitHeight + 40
+            Column {
+                id: columna
+                anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 22; rightMargin: 22 }
+                spacing: 16
+                NivelVolumen { id: filaVolumen; width: parent.width; elegido: vControles.fila === 0 }
+                Repeater {
+                    id: filasBrillo
+                    model: ventana.raiz.brillos
+                    NivelBrillo {
+                        required property int index
+                        required property var model
+                        width: columna.width
+                        pantalla: model.pantalla; valor: model.valor
+                        elegido: vControles.fila === index + 1
+                    }
+                }
+            }
+        }
+
+        // --- lo que acaba de cambiar con las teclas ---
+        Cara {
+            id: vNivel
+            property string cual: "volumen" // se queda mientras se desvanece
+            readonly property string nuevo: ventana.raiz.nivel
+            onNuevoChanged: if (nuevo) cual = nuevo
+            implicitWidth: 380
+            implicitHeight: 82
+            NivelVolumen { visible: vNivel.cual === "volumen"; anchors { fill: parent; margins: 14; leftMargin: 20; rightMargin: 20 } }
+            Repeater {
+                model: ventana.raiz.brillos
+                NivelBrillo {
+                    required property var model
+                    visible: vNivel.cual === model.pantalla
+                    anchors { fill: parent; margins: 14; leftMargin: 20; rightMargin: 20 }
+                    pantalla: model.pantalla; valor: model.valor
+                }
+            }
+            HoverHandler { onHoveredChanged: ventana.raiz.sostener(hovered) } // para arrastrar sin prisa
         }
 
         // --- historial ---

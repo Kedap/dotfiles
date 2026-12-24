@@ -1,9 +1,10 @@
 # Plantillas de la pantalla de bloqueo, con los colores de su propio fondo. Las usa bin/fondo.sh.
 [config]
 
-# esquema.json lo pide; el mismo de config.toml
+# esquema.json los pide; los mismos de config.toml
 [config.custom_colors]
 lila = { color = "#c4b5fd", blend = true }
+cielo = { color = "#7fd0ff", blend = true }
 
 [templates.esquema]
 input_path = './esquema.json'

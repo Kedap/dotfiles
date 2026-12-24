@@ -113,6 +113,10 @@ for m, v in c.items():
             ordenes += 1
 assert ordenes >= 5, ordenes
 assert "notificaciones" in c["clock"]["on-click"]
+# lo que la barra le pide a la isla tiene que existir
+isla = open(raiz + "/hypr/shell/quickshell/isla.qml").read()
+pedidos = re.findall(r"ipc call isla (\w+)", open(raiz + "/hypr/shell/waybar/config-isla.jsonc").read() + open(raiz + "/hypr/shell/bin/brillo.sh").read())
+assert set(pedidos) == {"controles", "brillo"} and all(f"function {p}(" in isla for p in pedidos), pedidos
 especiales = re.findall(r"^    (\w+) = \{", open(raiz + "/hypr/shell/especiales.lua").read(), re.M)
 assert len(especiales) == 5, especiales
 css = open(raiz + "/hypr/shell/matugen/waybar.css").read()

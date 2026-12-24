@@ -18,7 +18,7 @@ if command -v dnf >/dev/null; then
   sudo dnf install hyprland hyprlock hypridle hyprpicker hyprpolkitagent xdg-desktop-portal-hyprland matugen \
     waybar mako rofi swaybg cliphist wl-clipboard wtype grim slurp rbw gammastep geoclue2 playerctl jq \
     ImageMagick fzf fish kitty tmux qalculate libnotify pulseaudio-utils nm-connection-editor pavucontrol \
-    brightnessctl python3-gobject at-spi2-core pinentry-gnome3 bubblewrap glycin-loaders librsvg2 pipx gnome-keyring btop Thunar lua curl xdg-user-dirs
+    brightnessctl ddcutil python3-gobject at-spi2-core pinentry-gnome3 bubblewrap glycin-loaders librsvg2 pipx gnome-keyring btop Thunar lua curl xdg-user-dirs
   # Solo si los ofrecen los repositorios habilitados en este equipo.
   sudo dnf install --skip-unavailable gpu-screen-recorder tela-icon-theme
   # rofi-rbw 1.7 necesita el campo uris de rbw list --raw (desde 1.15).
@@ -47,7 +47,7 @@ elif command -v pacman >/dev/null; then
   sudo pacman -S --needed hyprland hyprlock hypridle hyprpicker hyprpolkitagent xdg-desktop-portal-hyprland matugen \
     waybar mako rofi swaybg cliphist wl-clipboard wtype grim slurp gpu-screen-recorder rbw rofi-rbw gammastep playerctl jq \
     imagemagick fzf fish kitty tmux libqalculate libnotify libpulse nm-connection-editor pavucontrol \
-    brightnessctl python-gobject at-spi2-core pinentry gnome-keyring btop thunar lua curl
+    brightnessctl ddcutil python-gobject at-spi2-core pinentry gnome-keyring btop thunar lua curl
 else
   echo "Solo sé instalar con dnf o pacman." >&2; exit 1
 fi

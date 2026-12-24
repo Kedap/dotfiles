@@ -319,12 +319,19 @@ lab y unas cerezas en la lite.
 | Logo | lanzador |
 | Agentes (solo si alguno espera) | va al pane del agente |
 | Candado | bloquea Bitwarden |
-| Volumen | silencia; la rueda cambia de 5 en 5 |
+| Sol | con la isla, panel de volumen y brillo; la rueda cambia el brillo de esa pantalla |
+| Volumen | silencia; la rueda cambia de 5 en 5; con la isla, el clic derecho abre el panel |
 | Red | nm-connection-editor |
 
 El aviso de espera se retira solo cuando ese agente continúa, termina o se
 cierra su panel de tmux. Si ya lo estás viendo, aparece sin sonido ni aviso al
 teléfono. Puedes descartar el aviso a mano y la barra seguirá indicando la espera.
+
+Las teclas de brillo y la rueda sobre el sol van de 5 en 5 y cambian la pantalla donde
+estás (`shell/bin/brillo.sh`): la de la laptop con `brightnessctl` y una externa con
+`ddcutil`. El 0 % es tenue, nunca apagado, y el recorrido es más fino con poca luz. El
+monitor tiene que admitir DDC/CI, que a veces hay que activar en su propio menú; se
+comprueba con `ddcutil detect`. Si no lo admite, como muchas teles, cambia la de la laptop.
 
 Memoria de referencia (Pss, un monitor): waybar 33 MB, swaybg 4 MB.
 
@@ -338,6 +345,8 @@ mako y el reloj de waybar, como en la lite.
 | --- | --- |
 | Clic en el reloj | historial, con botones para silenciar y borrar |
 | Clic en la canción | carátula y controles; el clic central pausa |
+| Clic en el sol | volumen y brillo de cada pantalla: se arrastra a Pac-Man, o rueda (2 en 2), o flechas (1 en 1; con Shift, 10); clic en el altavoz silencia |
+| Cambiar volumen o brillo | la isla lo enseña un momento; también se puede arrastrar ahí |
 | Clic en un aviso | abre la app si lo permite; si no, lo descarta (clic derecho, siempre) |
 | Escape o clic fuera | cierra el panel |
 

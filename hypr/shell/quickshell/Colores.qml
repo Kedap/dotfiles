@@ -26,5 +26,7 @@ QtObject {
     readonly property color sobreAcento: de("onPrimary", "003549")
     readonly property color terciario: de("tertiary", "cdc0e9")
     readonly property color lila: de("lila", "c4b5fd")
+    readonly property color cielo: de("cielo", "7fd0ff")
+    readonly property color mantequilla: "#ffe066" // el de Pac-Man: no cambia con el fondo
     readonly property color error: de("errorContainer", "93000a")
 }

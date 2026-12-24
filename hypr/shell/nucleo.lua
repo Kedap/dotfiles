@@ -143,8 +143,8 @@ local function atajos(lite)
         volumen_baja = d.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume @DEFAULT_AUDIO_SINK@ 10%-"),
         silencio = d.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
         microfono = d.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
-        brillo_sube = d.exec_cmd("brightnessctl set 10%+"),
-        brillo_baja = d.exec_cmd("brightnessctl --min-value=1 set 10%-"),
+        brillo_sube = d.exec_cmd(DOTFILES .. "/hypr/shell/bin/brillo.sh sube"),
+        brillo_baja = d.exec_cmd(DOTFILES .. "/hypr/shell/bin/brillo.sh baja"),
     }
     for sufijo, dir in pairs({ izq = "left", abajo = "down", arriba = "up", der = "right" }) do
         acciones["foco_" .. sufijo] = d.focus({ direction = dir })
