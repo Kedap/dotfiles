@@ -8,7 +8,7 @@
   "reload_style_on_change": false,
   "modules-left": ["custom/distro", "hyprland/workspaces"],
   "modules-center": ["clock", "mpris"],
-  "modules-right": ["custom/grabacion", "custom/modo", "custom/agentes", "custom/boveda", "memory", "custom/brillo", "pulseaudio", "network", "battery"],
+  "modules-right": ["tray", "custom/grabacion", "custom/modo", "custom/agentes", "custom/boveda", "memory", "custom/brillo", "pulseaudio", "network", "battery"],
 
   "custom/distro": {
     "format": " ",
@@ -50,6 +50,9 @@
     "on-click": "$DOTFILES/hypr/comun/rofi/menu.sh media",
     "on-click-middle": "playerctl play-pause"
   },
+
+  // Discord y demás: clic abre la app, clic derecho su menú
+  "tray": { "icon-size": 20, "spacing": 10, "show-passive-items": true },
 
   // Sale solo mientras se graba la pantalla
   "custom/grabacion": {

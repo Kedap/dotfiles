@@ -93,6 +93,13 @@ window#waybar { background: transparent; }
 #memory { background-image: url("iconos/ram.svg"); }
 #pulseaudio { background-image: url("iconos/volumen.svg"); }
 #pulseaudio.muted { background-image: url("iconos/volumen-mudo.svg"); padding: 0 6px; min-width: 22px; }
+/* La bandeja, sin hueco si está vacía */
+#tray { padding: 0; }
+#tray > * { padding: 0 2px; }
+#tray > .needs-attention { background-color: alpha({{colors.lila.default.hex}}, 0.25); border-radius: 99px; }
+#tray menu { background: @surfaceContainer; border: 1px solid @outlineVariant; border-radius: 14px; color: @onSurface; padding: 6px; }
+#tray menu menuitem { border-radius: 9px; padding: 5px 10px; }
+#tray menu menuitem:hover { background-color: @surfaceContainerHighest; }
 #custom-brillo { background-image: url("iconos/brillo.svg"); min-width: 24px; }
 #network { background-image: url("iconos/wifi.svg"); min-width: 24px; }
 #network.ethernet { background-image: url("iconos/cable.svg"); }
