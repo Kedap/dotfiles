@@ -45,6 +45,7 @@ en otra máquina, busca su nombre con `hyprctl devices` y agrégalo a la lista d
 | Super+B | Bitwarden |
 | Super+H | lanzador |
 | Super+G | chats de WhatsApp |
+| Super+A | agendar una reunión |
 
 ## Menús de rofi
 
@@ -61,6 +62,7 @@ anterior. En todos, Escape cierra. Enter sin resultados no hace nada, salvo en `
 | `emoji` | lo copia y lo escribe (busca en español, con o sin tildes); flechas o Ctrl+d/r/t/n para moverse |
 | `bitwarden` | copia la contraseña |
 | `whatsapp` (Super+G) | abre el chat, con el cursor en el mensaje; Alt+A le pone un apodo |
+| `agenda` (Super+A) | frase con huecos «Junta con Ana mañana a las 12pm por 1 hora»: Tab y Enter pasan de hueco y Shift+Tab regresa; un hueco vacío toma lo que muestra, que es lo que más usas. Añade el enlace copiado (Alt+E lo quita) y la abre en Thunderbird para guardarla |
 | `portapapeles` | pega la entrada, sea texto o imagen, con vista previa; Alt+D la borra |
 | `sesion` | bloquear, suspender, Despierto (lab y lite), salir, reiniciar o apagar; los tres últimos piden confirmación |
 | `captura` (Print) | una tecla por opción: `a` área, `v` ventana, `p` esta pantalla, `e` todo el escritorio, `r` repetir la última área; `g` grabar un área, `t` esta pantalla, `s` con sonido |

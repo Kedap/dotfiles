@@ -92,6 +92,7 @@ local function atajos(lite)
         lanzador = menu("apps"),
         bitwarden = menu("bitwarden"),
         whatsapp = menu("whatsapp"),
+        agenda = menu("agenda"),
         portapapeles = menu("portapapeles"),
         emoji = menu("emoji"),
         captura = menu("captura"),

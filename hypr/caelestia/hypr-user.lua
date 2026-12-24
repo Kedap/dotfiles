@@ -11,6 +11,7 @@ require("teclado")
 local acciones = {
     bitwarden = hl.dsp.exec_cmd(DOTFILES .. "/hypr/comun/rofi/menu.sh bitwarden"),
     whatsapp = hl.dsp.exec_cmd(DOTFILES .. "/hypr/comun/rofi/menu.sh whatsapp"),
+    agenda = hl.dsp.exec_cmd(DOTFILES .. "/hypr/comun/rofi/menu.sh agenda"),
     captura = hl.dsp.exec_cmd(DOTFILES .. "/hypr/comun/rofi/menu.sh captura"),
 }
 for accion, dir in pairs({ izq = "left", abajo = "down", arriba = "up", der = "right" }) do

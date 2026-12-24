@@ -33,6 +33,7 @@ local function test_tecla()
     assert(atajos.tecla("mover_der") == "CTRL + SUPER + N")
     assert(atajos.tecla("lanzador") == "SUPER + H")
     assert(atajos.tecla("whatsapp") == "SUPER + G")
+    assert(atajos.tecla("agenda") == "SUPER + A")
     -- caelestia usa estas tres de fábrica
     assert(atajos.tecla("bloquear") == "SUPER + L")
     assert(vars_caelestia().kbLock == nil)

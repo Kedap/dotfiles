@@ -71,6 +71,47 @@ es calc_no_ejecuta no "$([ -e "$TMP/mal" ] && echo si || echo no)"
 correr calc.sh "21 -1 2+2"
 es calc_riel 21 $rc
 
+# --- agenda ---
+printf '#!/bin/sh\nprintf %%s "$COPIADO"\n' >"$TMP/bin/wl-paste"
+printf '#!/bin/sh\necho "thunderbird $*" >>"$TMP/log"\n' >"$TMP/bin/thunderbird"
+printf '#!/bin/sh\n[ "$1" = clients ] && echo "[{\\"class\\":\\"net.thunderbird.Thunderbird\\"}]" || echo "hyprctl $*" >>"$TMP/log"\n' >"$TMP/bin/hyprctl"
+chmod +x "$TMP/bin/"{wl-paste,thunderbird,hyprctl}
+export XDG_RUNTIME_DIR="$TMP" COPIADO='Liga: https://meet.google.com/abc-defg-hij'
+frase() { # apertura: la frase, con el hueco activo entre corchetes
+  python3 - "$TMP/args.$1" <<'P'
+import re, sys
+t = open(sys.argv[1]).read()
+v = dict(re.findall(r'(textbox-\w+|entry) \{ (?:content|placeholder): "(.*)"\n;', t))
+hijos = re.search(r"children: \[ textbox-pacman, (.*), relleno", t)[1].split(", ")
+print(" ".join(f"[{v[h]}]" if h == "entry" else v[h] for h in hijos))
+P
+}
+uso="$TMP/home/.local/state/hypr-rofi/agenda"
+correr agenda.sh "0 -1 " "11 -1 <Ana>" "11 1 mañ" "0 -1 16:30" "0 0 "
+es agenda_frase "Junta con [Ana] hoy a las 12pm por 1 hora" "$(frase 1)"
+es agenda_pide_nombre 1 "$(grep -c 'Escribe con quién' "$TMP/args.2")"
+es agenda_avanza "Junta con <Ana> [hoy] a las 12pm por 1 hora|Junta con <Ana> mañana a las [12pm] por 1 hora" "$(frase 3)|$(frase 4)"
+es agenda_revisa 1 "$(grep -c '<b>Junta con &lt;Ana&gt;</b>.*16:30–17:30.*meet.google.com/abc-defg-hij' "$TMP/filas.5")"
+es agenda_abre 1 "$(grep -c "^thunderbird $TMP/agenda.ics" "$TMP/log")"
+es agenda_se_enfoca 1 "$(grep -c 'hyprctl dispatch .*thunderbird' "$TMP/log")"
+es agenda_privada "600 600" "$(stat -c %a "$TMP/agenda.ics" "$uso" | xargs)"
+# lo usado se propone, y basta aceptar cada hueco
+correr agenda.sh "0 0 " "0 0 " "0 0 " "0 0 "
+es agenda_recuerda "Junta con [<Ana>] mañana a las 16:30 por 1 hora" "$(frase 1)"
+es agenda_solo_enter 1 "$(grep -c '<b>Junta con &lt;Ana&gt;</b>.*16:30–17:30' "$TMP/filas.4")"
+correr agenda.sh "0 -1 conmigo" "0 -1 28/12" "11 -1 11pm" "11 -1 30" "0 0 "
+es agenda_conmigo_y_duracion 1 "$(grep -c '<b>Junta conmigo</b>.*28 de diciembre · 23:00–23:30' "$TMP/filas.5")"
+es agenda_no_recuerda_fechas 0 "$(grep -c '28/12' "$uso")"
+correr agenda.sh "12 -1 " "0 2 " "10 -1 Eva" "0 0 Eva" "0 -1 nunca" "1"
+es agenda_cambia_tipo "Demo con Eva" "$(frase 5 | cut -c1-12)"
+es agenda_sin_enlace 1 "$(grep -c 'Sin enlace' "$TMP/args.4")"
+es agenda_dia_raro 1 "$(grep -c 'No entiendo el día' "$TMP/args.6")"
+correr agenda.sh "0 -1 Demo Ana mañana 16:30" "1"
+es agenda_de_corrido 1 "$(grep -c '<b>Demo Ana</b>.*16:30–17:30' "$TMP/filas.2")"
+rm "$uso"
+correr agenda.sh "21 -1 x"
+es agenda_riel 21 $rc
+
 # --- emoji ---
 es emoji_tabla "si 0" "$([ "$(wc -l <"$M/emoji.tsv")" -gt 1000 ] && echo si) $(awk -F'\t' 'NF!=3||$1==""||$2==""' "$M/emoji.tsv" | wc -l)"
 es emoji_en_espanol 1 "$(grep -P '^😂\t' "$M/emoji.tsv" | grep -c risa)"
