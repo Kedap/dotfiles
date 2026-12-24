@@ -111,8 +111,8 @@ function pruebas.ventana_especial()
     assert(accion("CTRL+SUPER+SHIFT+Down")[2] == "e+0")
 end
 
-function pruebas.comunicacion()
-    cargar("lite")
+local function comunicacion(perfil, whatsapp)
+    cargar(perfil)
     assert(r["special:comunicacion"] == "lua:comunicacion")
     local function destino(clase)
         return { window = { class = clase }, place = function(self, caja) self.caja = caja end }
@@ -125,12 +125,31 @@ function pruebas.comunicacion()
     for _, orden in ipairs({{chat, correo}, {correo, chat}}) do
         ctx.targets = orden
         r.comunicacion(ctx)
-        assert(chat.caja[1] == "left" and chat.caja[2] == 0.38)
-        assert(correo.caja[1] == "right" and correo.caja[2] == 0.62)
+        assert(chat.caja[1] == "left" and chat.caja[2] == whatsapp, perfil .. ": " .. chat.caja[2])
+        assert(correo.caja[1] == "right" and math.abs(correo.caja[2] - (1 - whatsapp)) < 1e-9)
     end
     ctx.targets = {correo}
     r.comunicacion(ctx)
     assert(correo.caja[1] == 1 and correo.caja[2] == 1)
+end
+function pruebas.comunicacion_lab() comunicacion("lab", 0.38) end
+function pruebas.comunicacion_lite() comunicacion("lite", 0.62) end
+
+-- La lite no abre Thunderbird, pero si lo abres tú va al mismo special.
+function pruebas.lite_sin_thunderbird()
+    local function abre(perfil)
+        cargar(perfil)
+        accion("SUPER+SHIFT+D")()
+        return table.concat(r.exec, " ")
+    end
+    local lite = abre("lite")
+    assert(lite:find("whatsapp.sh", 1, true) and not lite:find("thunderbird", 1, true), lite)
+    local regla
+    for _, x in ipairs(r.reglas) do
+        if x.workspace == "special:comunicacion" and x.match.class:find("thunderbird", 1, true) then regla = true end
+    end
+    assert(regla, "Thunderbird ya no va a su special")
+    assert(abre("lab"):find("thunderbird", 1, true), "el lab sí lo abre")
 end
 
 function pruebas.destino()

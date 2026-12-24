@@ -18,6 +18,8 @@ M.apps = {
     special = {},
 }
 
+local lite = false -- la lite no abre Thunderbird y le da a WhatsApp el lado grande
+
 local lanzadas = {} -- clase → hora: una app tarda en abrir su ventana
 
 local function abierta(clase)
@@ -34,7 +36,8 @@ function M.alternar(nombre)
     hl.dispatch(hl.dsp.workspace.toggle_special(nombre))
     if not oculto then return end
     for _, app in ipairs(M.apps[nombre]) do
-        if os.time() - (lanzadas[app.clase] or 0) > 15 and not abierta(app.clase) then
+        local omitir = lite and app.clase == "thunderbird"
+        if not omitir and os.time() - (lanzadas[app.clase] or 0) > 15 and not abierta(app.clase) then
             lanzadas[app.clase] = os.time()
             hl.exec_cmd(app.comando)
         end
@@ -48,8 +51,9 @@ local function comunicacion(ctx)
         local a, b = ventanas[1], ventanas[2]
         if a.window.class:lower():find("thunderbird") then a, b = b, a end
         if a.window.class:lower() == "whatsapp" and b.window.class:lower():find("thunderbird") then
-            a:place(ctx:split(ctx.area, "left", 0.38))
-            b:place(ctx:split(ctx.area, "right", 0.62))
+            local ancho = lite and 0.62 or 0.38
+            a:place(ctx:split(ctx.area, "left", ancho))
+            b:place(ctx:split(ctx.area, "right", 1 - ancho))
             return
         end
     end
@@ -57,7 +61,8 @@ local function comunicacion(ctx)
 end
 
 -- Las apps van a su special aunque se abran desde otro lado.
-function M.reglas()
+function M.reglas(es_lite)
+    lite = es_lite
     hl.layout.register("comunicacion", { recalculate = comunicacion })
     hl.workspace_rule({ workspace = "special:comunicacion", layout = "lua:comunicacion" })
     for nombre, apps in pairs(M.apps) do

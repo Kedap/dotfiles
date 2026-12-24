@@ -173,8 +173,8 @@ local function atajos(lite)
     end
 end
 
-local function reglas()
-    especiales.reglas()
+local function reglas(lite)
+    especiales.reglas(lite)
     local function flotante(match, ancho, alto)
         hl.window_rule({
             match = match,
@@ -216,6 +216,6 @@ return function(perfil)
     aspecto(leer_colores(), perfil == "lite")
     teclado()
     atajos(perfil == "lite")
-    reglas()
+    reglas(perfil == "lite")
     hl.on("hyprland.start", function() hl.exec_cmd(DOTFILES .. "/hypr/shell/bin/arranque.sh") end)
 end
