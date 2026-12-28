@@ -26,11 +26,31 @@ git submodule update --init
 
 Si solo te interesa el escritorio, no necesitas este repo: usa [hyprd4n](https://github.com/Kedap/hyprd4n).
 
+## Instalar un equipo
+
+```sh
+./install.sh --maquina laptop            # o trabajo, o externo
+./install.sh --maquina laptop --simular  # dice qué haría, sin escribir nada
+./install.sh --revisar                   # dice qué falta o cambió en este equipo
+```
+
+| Equipo | Distribución | Sesión |
+| --- | --- | --- |
+| `laptop` | Fedora | lite |
+| `trabajo` | Fedora | lite |
+| `externo` | Arch o derivada, en un disco externo | lab |
+
+Instala el escritorio, la isla, las figuras del bloqueo, tmux con sus plugins, hyprghost y los fondos, y
+enlaza los ajustes de [`maquinas/`](maquinas/README.md). Se puede repetir, no toca `~/.config/hypr` y
+guarda lo que reemplaza en `~/.local/state/dotfiles`. Tú confirmas `sudo` y los paquetes; en Fedora
+usa un COPR de un particular (`lionheartp/Hyprland`).
+
 ## Qué hay
 
 | Carpeta | Qué es |
 | --- | --- |
 | [`hypr/`](https://github.com/Kedap/hyprd4n) | Hyprland: barra, isla, menús, avisos y bloqueo |
+| [`maquinas/`](maquinas/README.md) | ajustes de cada equipo |
 | `nixvim/` | Neovim con Nix |
 | `home/` | copia de `~`: tmux, agentes (Claude Code, Codex, pi) y scripts |
 | `fish/`, `starship.toml`, `ghostty/`, `kitty.conf` | terminal y shell |
@@ -43,10 +63,7 @@ Si solo te interesa el escritorio, no necesitas este repo: usa [hyprd4n](https:/
 
 ## Cambiar algo del escritorio
 
-Para personalizar Hyprland (lite) por equipo, edita
-[`home/.config/hypr-shell/lite-local.lua`](home/.config/hypr-shell/lite-local.lua).
-Enlázalo como `~/.config/hypr-shell/lite-local.lua` (o en `$XDG_CONFIG_HOME` si lo usas).
-Puedes quitar una opción para recuperar el valor del perfil.
+Lo propio de un equipo va en [`maquinas/`](maquinas/README.md). Lo demás está en `hypr/`.
 
 Se hace commit en `hypr/` y luego aquí se guarda a qué versión apunta:
 
@@ -54,3 +71,8 @@ Se hace commit en `hypr/` y luego aquí se guarda a qué versión apunta:
 git -C hypr push
 git commit -m "chore: actualizar hyprd4n" hypr
 ```
+
+## Mochila Mode
+
+Consulta la [guía de Mochila Mode](docs/mochila-mode.md) para usar tmux desde
+Termux con la laptop cerrada y recibir avisos de agentes en Android.

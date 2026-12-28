@@ -1,0 +1,27 @@
+name: pruebas
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    container: registry.fedoraproject.org/fedora:45
+    timeout-minutes: 10
+    steps:
+      - name: Programas
+        run: dnf -y install --setopt=install_weak_deps=False git tmux fish lua diffutils findutils procps-ng which
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Instalador, tmux y fish
+        run: |
+          bash -n install.sh
+          for m in maquinas/*.lua; do lua -e "assert(type(dofile('$m')) == 'table')"; done
+          bash tests/install.test.sh
+          bash tests/tmux-paneles.test.sh
+          fish tests/codex-fish.test.fish

@@ -5,7 +5,7 @@
     "tmux-continuum",
     "tmux-fzf",
     "tmux-fzf-url",
-    "tmux-jump",
+    "tmux-easymotion",
     "tmux-open",
     "tmux-resurrect",
     "tmux-sensible",

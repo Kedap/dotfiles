@@ -8,6 +8,8 @@ Los archivos tradicionales `.gitconfig`, `.tmux.conf`, `zshrc` y `kitty.conf` ta
 
 ## Restauración
 
+El escritorio, tmux y hyprghost se restauran con `./install.sh` (ver [README](README.md#instalar-un-equipo)). Lo demás, a mano:
+
 Seleccionar los archivos necesarios de `home/` y copiarlos a la misma ruta relativa en el usuario destino. Revisar las rutas absolutas y los comandos antes de restaurar. Crear previamente una copia de la configuración de destino. Los archivos con `REPLACE_LOCALLY` requieren completar localmente sus valores de autenticación o entorno; no guardar esos valores en Git.
 
 Las skills compartidas se encuentran en `home/.agents/skills/`. Recrear los enlaces que se necesiten desde Claude. Los plugins de tmux, skills de Gemini y grupos sincronizados de Claude figuran en `backup-inventory.json`; reinstalarlos desde sus fuentes. Los inventarios de plugins de Claude se incluyen en su directorio de configuración.
