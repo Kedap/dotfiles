@@ -40,8 +40,8 @@ mayúscula se abre el agente que más urge.
 3. Desde la laptop, ejecuta `mochila-mode test`. Luego activa el modo, cierra
    la tapa y vuelve a conectar desde Termux para probar el recorrido real.
 
-Con el tema configurado, el teléfono recibe un aviso cuando un agente espera o termina y no lo
-estás viendo. En la Mochila avisa siempre, aunque tmux tenga el foco. Hace falta internet en ese
+Con el tema configurado y la **Mochila encendida**, el teléfono recibe un aviso cuando un agente
+espera o termina, aunque tmux tenga el foco. Sin ella, los avisos se quedan en el escritorio. Hace falta internet en ese
 momento; los fallos quedan en `~/.cache/tmux-agent.log`.
 
 ## Restaurar en Fedora
