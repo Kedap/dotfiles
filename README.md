@@ -43,6 +43,11 @@ Si solo te interesa el escritorio, no necesitas este repo: usa [hyprd4n](https:/
 
 ## Cambiar algo del escritorio
 
+Para personalizar Hyprland (lite) por equipo, edita
+[`home/.config/hypr-shell/lite-local.lua`](home/.config/hypr-shell/lite-local.lua).
+Enlázalo como `~/.config/hypr-shell/lite-local.lua` (o en `$XDG_CONFIG_HOME` si lo usas).
+Puedes quitar una opción para recuperar el valor del perfil.
+
 Se hace commit en `hypr/` y luego aquí se guarda a qué versión apunta:
 
 ```sh
