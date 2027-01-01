@@ -11,5 +11,5 @@ return {
     kitty_tema = "ayu-mirage",
 
     isla = true,
-    isla_avisos_fijos = true, -- Los avisos de tmux-agent esperan un clic.
+    isla_avisos_fijos = false, -- Solo esperan los agentes que necesitan respuesta.
 }
