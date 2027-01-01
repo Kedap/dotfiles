@@ -18,6 +18,7 @@ Para un equipo nuevo, copia uno y cámbiale el nombre. El repo es público: nada
 | `kitty_config_perfil` | `false` usa solo tu `~/.config/kitty` | la lite añade 90 % de opacidad |
 | `isla` | `true` o `false` | sí en el lab, no en la lite |
 | `isla_avisos_fijos` | `true`: los avisos de agentes esperan un clic | caducan |
+| `isla_oido` | `true`: si el catálogo duda del género, decide el sonido | sí en lab, no en lite |
 
 `hyprctl monitors` y `hyprctl devices` dicen los nombres. Si el archivo tiene un error,
 la sesión abre con los valores del perfil y te avisa.
